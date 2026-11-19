@@ -1,0 +1,17 @@
+﻿simpy
+pandas
+numpy
+scikit-learn
+imbalanced-learn
+matplotlib
+seaborn
+joblib
+jupyter
+pymongo
+fastapi
+uvicorn
+pydantic
+argon2-cffi
+pyjwt
+cryptography
+python-dotenv
