@@ -42,6 +42,7 @@ PARAMS_BASE = {
     "prob_rechazo_negocio": 0.02,      # 2 % de pagos rechazados por el banco (fondos, tarjeta) -> 402, no es error del servidor
     "timeout_pasarela_s": 3.0,         # si el banco tarda mas, se responde 504
     "espera_max_bd_s": 2.0,            # si no hay conexion libre en este tiempo, se responde 503
+    "espera_max_api_s": 5.0,           # si ningun worker la toma en este tiempo, la solicitud se abandona (503)
 
     # --- Monitoreo ---
     "intervalo_monitor_s": 5,          # cada cuanto se mide la cola y el uso del pool

@@ -66,3 +66,47 @@ def resumen(df_sol, ventanas, slo_p95_ms=800):
         "minutos_cumplen_slo_latencia_pct": round(100 * (ventanas["latencia_p95"] <= slo_p95_ms).mean(), 2),
         "uso_maximo_conexiones_bd_pct": round(100 * ventanas["uso_conexiones_bd"].max(), 1),
     }
+
+
+def etiquetar(ventanas, fallas, horizonte_min=5):
+    """Agrega las etiquetas a partir de las fallas inyectadas (la 'verdad' del simulador).
+
+    incidente_actual = 1 si la ventana esta dentro de una falla activa
+    incidente_5min   = 1 si una falla empieza en los proximos `horizonte_min` minutos
+                       (y la ventana todavia no esta en incidente)
+    tipo_falla       = tipo de la falla activa, o 'ninguna'
+    """
+    v = ventanas.copy()
+    v["incidente_actual"] = 0
+    v["incidente_5min"] = 0
+    v["tipo_falla"] = "ninguna"
+    v["id_falla"] = 0
+    m = v["minuto"]
+    for f in fallas:
+        ini = f["inicio_s"] / 60
+        fin = f["fin_s"] / 60
+        activa = (m + 1 > ini) & (m < fin)          # la ventana [m, m+1) toca la falla
+        v.loc[activa, "incidente_actual"] = 1
+        v.loc[activa, "tipo_falla"] = f["tipo"]
+        v.loc[activa, "id_falla"] = f["id_falla"]
+        previa = (m + 1 <= ini) & (m + 1 > ini - horizonte_min)
+        v.loc[previa, "incidente_5min"] = 1
+    v.loc[v["incidente_actual"] == 1, "incidente_5min"] = 0
+    return v
+
+
+def tabla_fallas(fallas, id_simulacion):
+    """Catalogo de las fallas inyectadas en un escenario (sirve para medir el MTTD)."""
+    filas = []
+    for f in fallas:
+        filas.append({
+            "id_simulacion": id_simulacion,
+            "id_falla": f["id_falla"],
+            "tipo": f["tipo"],
+            "inicio_min": round(f["inicio_s"] / 60, 2),
+            "fin_min": round(f["fin_s"] / 60, 2),
+            "duracion_min": round((f["fin_s"] - f["inicio_s"]) / 60, 2),
+            "precursor_min": round(f["precursor_s"] / 60, 2),
+            "severidad": f["severidad"],
+        })
+    return pd.DataFrame(filas)

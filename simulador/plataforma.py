@@ -14,6 +14,7 @@ import random
 import pandas as pd
 import simpy
 
+from simulador import fallas as catalogo_fallas
 from simulador.config import PARAMS_BASE, SEGUNDOS_DIA
 
 
@@ -25,7 +26,7 @@ def lognormal(rng, media, cv):
 
 
 class PlataformaPagos:
-    def __init__(self, id_simulacion, semilla, dias=1, dia_inicio=1, params=None):
+    def __init__(self, id_simulacion, semilla, dias=1, dia_inicio=1, params=None, fallas=None):
         self.id_simulacion = id_simulacion
         self.semilla = semilla
         self.dias = dias
@@ -41,8 +42,8 @@ class PlataformaPagos:
         v = self.p["variacion_diaria"]
         self.factor_dia = [self.rng.uniform(1 - v, 1 + v) for _ in range(dias)]
 
-        # Fallas programadas: se llenan en el paso 2.2
-        self.fallas = []
+        # Fallas programadas (lista de diccionarios, ver simulador/fallas.py)
+        self.fallas = fallas or []
 
         self.solicitudes = []
         self.monitor = []
@@ -68,13 +69,24 @@ class PlataformaPagos:
 
     # ------------------------------------------------------------------ fallas
     def modificadores(self, t):
-        """Ajustes que las fallas activas aplican al sistema en el instante t.
-        Sin fallas devuelve los valores normales (se amplia en el paso 2.2)."""
-        return {
-            "factor_bd": 1.0,
-            "factor_pasarela": 1.0,
-            "prob_error_pasarela": self.p["prob_error_pasarela"],
-        }
+        """Ajustes que las fallas activas aplican al sistema en el instante t."""
+        return catalogo_fallas.modificadores(self.fallas, t, self.p)
+
+    def fuga_conexiones(self, falla):
+        """Falla de saturacion: toma conexiones del pool y no las devuelve hasta que termina."""
+        yield self.env.timeout(max(0, falla["inicio_s"] - falla["precursor_s"]))
+        tomadas = []
+        while self.env.now < falla["fin_s"]:
+            objetivo = catalogo_fallas.conexiones_fugadas(falla, self.env.now)
+            while len(tomadas) < objetivo:
+                req = self.pool_bd.request()
+                yield req
+                tomadas.append(req)
+            while len(tomadas) > objetivo:
+                self.pool_bd.release(tomadas.pop())
+            yield self.env.timeout(10)
+        for req in tomadas:
+            self.pool_bd.release(req)
 
     # ------------------------------------------------------------------ procesos
     def generador_llegadas(self):
@@ -83,43 +95,51 @@ class PlataformaPagos:
             self.env.process(self.atender(self.elegir_operacion()))
 
     def atender(self, operacion):
-        env, p, rng = self.env, self.p, self.rng
+        env, p = self.env, self.p
         t_llegada = env.now
         cola_al_llegar = len(self.workers.queue)
-        codigo = 200
 
         with self.workers.request() as worker:
-            yield worker
-            mod = self.modificadores(env.now)
-
-            # 1. Logica de la aplicacion
-            yield env.timeout(lognormal(rng, p["tiempo_app_ms"][operacion], p["cv_tiempos"]) / 1000)
-
-            # 2. Base de datos: se espera una conexion libre hasta un maximo
-            with self.pool_bd.request() as conexion:
-                resultado = yield conexion | env.timeout(p["espera_max_bd_s"])
-                if conexion not in resultado:
-                    codigo = 503
-                else:
-                    t_bd = lognormal(rng, p["tiempo_bd_ms"][operacion], p["cv_tiempos"]) * mod["factor_bd"]
-                    yield env.timeout(t_bd / 1000)
-
-            # 3. Pasarela del banco (solo pagos y reembolsos)
-            if codigo == 200 and operacion != "consultar_estado":
-                t_pas = lognormal(rng, p["tiempo_pasarela_ms"], p["cv_tiempos"]) * mod["factor_pasarela"] / 1000
-                if t_pas > p["timeout_pasarela_s"]:
-                    yield env.timeout(p["timeout_pasarela_s"])
-                    codigo = 504
-                else:
-                    yield env.timeout(t_pas)
-                    if rng.random() < mod["prob_error_pasarela"]:
-                        codigo = 502
-                    elif operacion == "autorizar_pago" and rng.random() < p["prob_rechazo_negocio"]:
-                        codigo = 402
+            # Si la API no puede atender en el tiempo maximo, la solicitud se abandona (503)
+            resultado = yield worker | env.timeout(p["espera_max_api_s"])
+            if worker not in resultado:
+                codigo = 503
+            else:
+                codigo = yield from self.procesar(operacion)
 
         self.solicitudes.append(
             (t_llegada, (env.now - t_llegada) * 1000, codigo, operacion, cola_al_llegar)
         )
+
+    def procesar(self, operacion):
+        """Trabajo que hace un worker de la API con una solicitud. Devuelve el codigo HTTP."""
+        env, p, rng = self.env, self.p, self.rng
+        mod = self.modificadores(env.now)
+        codigo = 200
+
+        # 1. Logica de la aplicacion
+        yield env.timeout(lognormal(rng, p["tiempo_app_ms"][operacion], p["cv_tiempos"]) / 1000)
+
+        # 2. Base de datos: se espera una conexion libre hasta un maximo
+        with self.pool_bd.request() as conexion:
+            resultado = yield conexion | env.timeout(p["espera_max_bd_s"])
+            if conexion not in resultado:
+                return 503
+            t_bd = lognormal(rng, p["tiempo_bd_ms"][operacion], p["cv_tiempos"]) * mod["factor_bd"]
+            yield env.timeout(t_bd / 1000)
+
+        # 3. Pasarela del banco (solo pagos y reembolsos)
+        if operacion != "consultar_estado":
+            t_pas = lognormal(rng, p["tiempo_pasarela_ms"], p["cv_tiempos"]) * mod["factor_pasarela"] / 1000
+            if t_pas > p["timeout_pasarela_s"]:
+                yield env.timeout(p["timeout_pasarela_s"])
+                return 504
+            yield env.timeout(t_pas)
+            if rng.random() < mod["prob_error_pasarela"]:
+                codigo = 502
+            elif operacion == "autorizar_pago" and rng.random() < p["prob_rechazo_negocio"]:
+                codigo = 402
+        return codigo
 
     def proceso_monitor(self):
         while True:
@@ -135,6 +155,9 @@ class PlataformaPagos:
     def simular(self):
         self.env.process(self.generador_llegadas())
         self.env.process(self.proceso_monitor())
+        for falla in self.fallas:
+            if falla["tipo"] == "saturacion":
+                self.env.process(self.fuga_conexiones(falla))
         self.env.run(until=self.dias * SEGUNDOS_DIA)
 
         df_sol = pd.DataFrame(
