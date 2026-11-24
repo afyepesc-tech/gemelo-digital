@@ -15,3 +15,5 @@ argon2-cffi
 pyjwt
 cryptography
 python-dotenv
+pyarrow
+pyarrow

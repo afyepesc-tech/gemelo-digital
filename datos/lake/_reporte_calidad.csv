@@ -1,0 +1,27 @@
+capa,tabla,chequeo,filas_afectadas,accion
+plata,telemetria,"Duplicados por (id_simulacion, minuto)",0,Se elimina la copia
+plata,telemetria,"tasa_error fuera de [0, 1]",0,Se recorta al rango
+plata,telemetria,"exito_transacciones fuera de [0, 1]",0,Se recorta al rango
+plata,telemetria,"uso_conexiones_bd fuera de [0, 1]",0,Se recorta al rango
+plata,telemetria,solicitudes_por_min negativa,0,Se marca como nulo
+plata,telemetria,latencia_media negativa,0,Se marca como nulo
+plata,telemetria,latencia_p95 negativa,0,Se marca como nulo
+plata,telemetria,latencia_desv negativa,0,Se marca como nulo
+plata,telemetria,longitud_cola negativa,0,Se marca como nulo
+plata,telemetria,latencia_desv nula (minuto con 1 solicitud),0,Mediana del mismo escenario y hora
+plata,telemetria,exito_transacciones nula (minuto sin pagos),0,1 - tasa_error
+plata,telemetria,latencia_media nula,0,Mediana del mismo escenario y hora
+plata,telemetria,latencia_p95 nula,0,Mediana del mismo escenario y hora
+plata,telemetria,longitud_cola nula,0,Mediana del mismo escenario y hora
+plata,telemetria,uso_conexiones_bd nula,0,Mediana del mismo escenario y hora
+plata,telemetria,tasa_error nula,0,Mediana del mismo escenario y hora
+plata,telemetria,Escenarios con minutos faltantes,0,Se reporta
+plata,telemetria,Filas de entrada -> salida,0,"172,800 -> 172,800"
+plata,fallas,"Duplicados por (id_simulacion, id_falla)",0,Se elimina la copia
+plata,fallas,Fallas con fin <= inicio,0,Se eliminan
+plata,request_logs,Latencia negativa,0,Se eliminan
+plata,nab,Valores nulos,0,Se tratan como hueco
+plata,nab,Marcas de tiempo duplicadas,45,Se promedian en un solo punto
+plata,nab,Puntos faltantes en la malla regular,4155,Se crea el punto vacio
+plata,nab,Puntos interpolados (huecos <= 3 puntos),111,Interpolacion lineal
+plata,nab,Puntos que quedan como hueco largo,4044,Se marcan (hueco = 1)

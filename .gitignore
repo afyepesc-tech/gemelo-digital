@@ -6,3 +6,6 @@ __pycache__/
 datos/*.csv
 *.joblib
 datos/NAB/
+datos/lake/bronce/
+datos/lake/plata/
+datos/lake/oro/

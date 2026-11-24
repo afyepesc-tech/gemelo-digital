@@ -1,0 +1,134 @@
+{
+  "ejecucion": "2026-11-23T19:55:19",
+  "origen_simulador": "MongoDB",
+  "formato": "parquet",
+  "segundos": 17.6,
+  "tablas": [
+    {
+      "capa": "bronce",
+      "tabla": "telemetry",
+      "filas": 172800,
+      "columnas": 18,
+      "bytes": 5639518,
+      "sha256": "ad0c6c95e064ecc1",
+      "fuente": "MongoDB"
+    },
+    {
+      "capa": "bronce",
+      "tabla": "fallas",
+      "filas": 289,
+      "columnas": 8,
+      "bytes": 13791,
+      "sha256": "e65c5323a09b425f",
+      "fuente": "MongoDB"
+    },
+    {
+      "capa": "bronce",
+      "tabla": "escenarios",
+      "filas": 120,
+      "columnas": 12,
+      "bytes": 18991,
+      "sha256": "0a58803a6ee93b60",
+      "fuente": "MongoDB"
+    },
+    {
+      "capa": "bronce",
+      "tabla": "request_logs",
+      "filas": 223538,
+      "columnas": 6,
+      "bytes": 2239022,
+      "sha256": "009d860389c668af",
+      "fuente": "MongoDB"
+    },
+    {
+      "capa": "bronce",
+      "tabla": "nab_series",
+      "filas": 137301,
+      "columnas": 4,
+      "bytes": 1317837,
+      "sha256": "4da12be81712527f",
+      "fuente": "NAB (GitHub numenta/NAB)"
+    },
+    {
+      "capa": "bronce",
+      "tabla": "nab_ventanas",
+      "filas": 49,
+      "columnas": 4,
+      "bytes": 4522,
+      "sha256": "8fa1344916a97164",
+      "fuente": "NAB (GitHub numenta/NAB)"
+    },
+    {
+      "capa": "plata",
+      "tabla": "telemetria",
+      "filas": 172800,
+      "columnas": 20,
+      "bytes": 6227480,
+      "sha256": "e45fc1ce58e2886b",
+      "fuente": "bronce.telemetry"
+    },
+    {
+      "capa": "plata",
+      "tabla": "fallas",
+      "filas": 289,
+      "columnas": 9,
+      "bytes": 14445,
+      "sha256": "7230f563c62ccdb6",
+      "fuente": "bronce.fallas"
+    },
+    {
+      "capa": "plata",
+      "tabla": "request_logs",
+      "filas": 223538,
+      "columnas": 9,
+      "bytes": 2267559,
+      "sha256": "e55e17962cf53a08",
+      "fuente": "bronce.request_logs"
+    },
+    {
+      "capa": "plata",
+      "tabla": "nab",
+      "filas": 141408,
+      "columnas": 9,
+      "bytes": 2148488,
+      "sha256": "fd8f55ee1984139b",
+      "fuente": "bronce.nab_series + bronce.nab_ventanas"
+    },
+    {
+      "capa": "oro",
+      "tabla": "telemetria_minuto",
+      "filas": 172800,
+      "columnas": 20,
+      "bytes": 6227480,
+      "sha256": "e45fc1ce58e2886b",
+      "fuente": "plata.telemetria"
+    },
+    {
+      "capa": "oro",
+      "tabla": "incidentes",
+      "filas": 289,
+      "columnas": 23,
+      "bytes": 45661,
+      "sha256": "9879eae064901325",
+      "fuente": "plata.telemetria + plata.fallas"
+    },
+    {
+      "capa": "oro",
+      "tabla": "kpi_slo_escenario",
+      "filas": 120,
+      "columnas": 9,
+      "bytes": 10879,
+      "sha256": "a8d6465157606800",
+      "fuente": "plata.telemetria + plata.fallas"
+    },
+    {
+      "capa": "oro",
+      "tabla": "nab_validacion",
+      "filas": 137364,
+      "columnas": 9,
+      "bytes": 2135037,
+      "sha256": "451fc9d9408955de",
+      "fuente": "plata.nab"
+    }
+  ]
+}
