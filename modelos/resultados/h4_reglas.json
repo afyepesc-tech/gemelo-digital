@@ -1,0 +1,297 @@
+{
+  "limites": {
+    "latencia_p95_p99_normal": 781.4997128411704,
+    "latencia_media_p99_normal": 345.91331685211003,
+    "tasa_error_p99_normal": 0.0227272727,
+    "uso_conexiones_bd_p99_normal": 0.1666666667,
+    "longitud_cola_p99_normal": 0.6666666667,
+    "demanda_p90_normal": 217.0
+  },
+  "reglas_incidente_minuto": [
+    {
+      "si": "cola alta, error alto, pool BD alto",
+      "entonces": "INCIDENTE",
+      "support": 0.0087,
+      "confidence": 1.0,
+      "lift": 25.3041
+    },
+    {
+      "si": "error alto, latencia alta, pool BD alto",
+      "entonces": "INCIDENTE",
+      "support": 0.0091,
+      "confidence": 0.9988,
+      "lift": 25.2744
+    },
+    {
+      "si": "error alto, p95 > 800 ms (SLO), pool BD alto",
+      "entonces": "INCIDENTE",
+      "support": 0.0091,
+      "confidence": 0.9988,
+      "lift": 25.2744
+    },
+    {
+      "si": "cola alta, error alto",
+      "entonces": "INCIDENTE",
+      "support": 0.009,
+      "confidence": 0.9988,
+      "lift": 25.2742
+    },
+    {
+      "si": "cola alta, error alto, latencia alta",
+      "entonces": "INCIDENTE",
+      "support": 0.009,
+      "confidence": 0.9988,
+      "lift": 25.2742
+    },
+    {
+      "si": "cola alta, error alto, p95 > 800 ms (SLO)",
+      "entonces": "INCIDENTE",
+      "support": 0.009,
+      "confidence": 0.9988,
+      "lift": 25.2742
+    },
+    {
+      "si": "cola alta, error alto, quincena",
+      "entonces": "INCIDENTE",
+      "support": 0.0037,
+      "confidence": 0.9971,
+      "lift": 25.2306
+    },
+    {
+      "si": "cola alta, demanda alta, error alto",
+      "entonces": "INCIDENTE",
+      "support": 0.003,
+      "confidence": 0.9964,
+      "lift": 25.2134
+    },
+    {
+      "si": "cola alta, error alto, hora pico",
+      "entonces": "INCIDENTE",
+      "support": 0.0029,
+      "confidence": 0.9964,
+      "lift": 25.2121
+    },
+    {
+      "si": "error alto, hora pico, pool BD alto",
+      "entonces": "INCIDENTE",
+      "support": 0.0028,
+      "confidence": 0.9963,
+      "lift": 25.2094
+    },
+    {
+      "si": "error alto, latencia alta, p95 > 800 ms (SLO)",
+      "entonces": "INCIDENTE",
+      "support": 0.0102,
+      "confidence": 0.9958,
+      "lift": 25.1987
+    },
+    {
+      "si": "error alto, pool BD alto",
+      "entonces": "INCIDENTE",
+      "support": 0.0092,
+      "confidence": 0.9954,
+      "lift": 25.1867
+    },
+    {
+      "si": "error alto, latencia alta",
+      "entonces": "INCIDENTE",
+      "support": 0.011,
+      "confidence": 0.9952,
+      "lift": 25.1815
+    },
+    {
+      "si": "error alto, p95 > 800 ms (SLO)",
+      "entonces": "INCIDENTE",
+      "support": 0.0102,
+      "confidence": 0.9948,
+      "lift": 25.1729
+    },
+    {
+      "si": "error alto, hora pico, latencia alta",
+      "entonces": "INCIDENTE",
+      "support": 0.0033,
+      "confidence": 0.9936,
+      "lift": 25.1419
+    }
+  ],
+  "reglas_falsa_alarma": [
+    {
+      "si": "demanda alta, hora pico, p95 > 800 ms (SLO)",
+      "entonces": "NORMAL",
+      "support": 0.0057,
+      "confidence": 0.8521,
+      "lift": 0.8871
+    },
+    {
+      "si": "hora pico, p95 > 800 ms (SLO), quincena",
+      "entonces": "NORMAL",
+      "support": 0.0057,
+      "confidence": 0.8418,
+      "lift": 0.8764
+    },
+    {
+      "si": "demanda alta, p95 > 800 ms (SLO), quincena",
+      "entonces": "NORMAL",
+      "support": 0.0079,
+      "confidence": 0.6767,
+      "lift": 0.7046
+    },
+    {
+      "si": "demanda alta, p95 > 800 ms (SLO)",
+      "entonces": "NORMAL",
+      "support": 0.0079,
+      "confidence": 0.6761,
+      "lift": 0.7039
+    },
+    {
+      "si": "demanda alta, latencia alta, p95 > 800 ms (SLO)",
+      "entonces": "NORMAL",
+      "support": 0.0064,
+      "confidence": 0.6304,
+      "lift": 0.6563
+    },
+    {
+      "si": "hora pico, p95 > 800 ms (SLO)",
+      "entonces": "NORMAL",
+      "support": 0.0059,
+      "confidence": 0.6127,
+      "lift": 0.6379
+    },
+    {
+      "si": "p95 > 800 ms (SLO), quincena",
+      "entonces": "NORMAL",
+      "support": 0.0081,
+      "confidence": 0.6126,
+      "lift": 0.6378
+    },
+    {
+      "si": "hora pico, latencia alta, p95 > 800 ms (SLO)",
+      "entonces": "NORMAL",
+      "support": 0.0051,
+      "confidence": 0.5791,
+      "lift": 0.6029
+    },
+    {
+      "si": "latencia alta, p95 > 800 ms (SLO), quincena",
+      "entonces": "NORMAL",
+      "support": 0.0065,
+      "confidence": 0.5586,
+      "lift": 0.5816
+    },
+    {
+      "si": "cola alta, demanda alta, p95 > 800 ms (SLO)",
+      "entonces": "NORMAL",
+      "support": 0.0034,
+      "confidence": 0.526,
+      "lift": 0.5476
+    }
+  ],
+  "contexto_p95": [
+    {
+      "index": "todos",
+      "minutos con p95 > 800": 2610,
+      "% que son incidente": 0.6915708812260536
+    },
+    {
+      "index": "en quincena",
+      "minutos con p95 > 800": 1239,
+      "% que son incidente": 0.387409200968523
+    },
+    {
+      "index": "en día normal",
+      "minutos con p95 > 800": 1371,
+      "% que son incidente": 0.9664478482859227
+    },
+    {
+      "index": "con demanda alta, sin pool ni errores altos",
+      "minutos con p95 > 800": 647,
+      "% que son incidente": 0.0015455950540958269
+    }
+  ],
+  "reglas_diagnostico": [
+    {
+      "si": "latencia normal (<= 800 ms), pool BD normal",
+      "entonces": "tipo = errores",
+      "support": 0.2076,
+      "confidence": 1.0,
+      "lift": 3.3218
+    },
+    {
+      "si": "error alto, latencia normal (<= 800 ms), pool BD normal",
+      "entonces": "tipo = errores",
+      "support": 0.2076,
+      "confidence": 1.0,
+      "lift": 3.3218
+    },
+    {
+      "si": "larga (> 20 min), latencia normal (<= 800 ms), pool BD normal",
+      "entonces": "tipo = errores",
+      "support": 0.1176,
+      "confidence": 1.0,
+      "lift": 3.3218
+    },
+    {
+      "si": "cola alta, error bajo (<= 2 %)",
+      "entonces": "tipo = latencia",
+      "support": 0.0484,
+      "confidence": 0.875,
+      "lift": 2.7486
+    },
+    {
+      "si": "cola alta, error bajo (<= 2 %), latencia alta",
+      "entonces": "tipo = latencia",
+      "support": 0.0484,
+      "confidence": 0.875,
+      "lift": 2.7486
+    },
+    {
+      "si": "cola alta, error bajo (<= 2 %), latencia > 800 ms",
+      "entonces": "tipo = latencia",
+      "support": 0.0484,
+      "confidence": 0.875,
+      "lift": 2.7486
+    },
+    {
+      "si": "aviso previo, pool BD normal",
+      "entonces": "tipo = lentitud_pasarela",
+      "support": 0.0208,
+      "confidence": 1.0,
+      "lift": 22.2308
+    },
+    {
+      "si": "aviso previo, latencia alta, pool BD normal",
+      "entonces": "tipo = lentitud_pasarela",
+      "support": 0.0208,
+      "confidence": 1.0,
+      "lift": 22.2308
+    },
+    {
+      "si": "aviso previo, latencia > 800 ms, pool BD normal",
+      "entonces": "tipo = lentitud_pasarela",
+      "support": 0.0208,
+      "confidence": 1.0,
+      "lift": 22.2308
+    },
+    {
+      "si": "pool BD saturado (> 90 %)",
+      "entonces": "tipo = saturacion",
+      "support": 0.1626,
+      "confidence": 1.0,
+      "lift": 2.9794
+    },
+    {
+      "si": "latencia alta, pool BD saturado (> 90 %)",
+      "entonces": "tipo = saturacion",
+      "support": 0.1626,
+      "confidence": 1.0,
+      "lift": 2.9794
+    },
+    {
+      "si": "latencia > 800 ms, pool BD saturado (> 90 %)",
+      "entonces": "tipo = saturacion",
+      "support": 0.1626,
+      "confidence": 1.0,
+      "lift": 2.9794
+    }
+  ]
+}
