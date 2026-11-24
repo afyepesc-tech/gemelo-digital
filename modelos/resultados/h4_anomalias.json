@@ -1,0 +1,564 @@
+{
+  "simulado": {
+    "validación": [
+      {
+        "modelo": "Umbral fijo",
+        "precision": 0.9572139303482587,
+        "recall": 0.7714514835605453,
+        "fallas": 52,
+        "recall_incidentes": 0.8461538461538461,
+        "anticipadas": 10,
+        "mttd_min": 1.8181818181818181,
+        "falsas_alarmas_dia": 0.8181818181818182
+      },
+      {
+        "modelo": "XGBoost (supervisado)",
+        "precision": 0.9804421768707483,
+        "recall": 0.9246190858059342,
+        "fallas": 52,
+        "recall_incidentes": 1.0,
+        "anticipadas": 13,
+        "mttd_min": 1.0961538461538463,
+        "falsas_alarmas_dia": 0.36363636363636365
+      },
+      {
+        "modelo": "Isolation Forest",
+        "precision": 0.9855595667870036,
+        "recall": 0.43785084202085006,
+        "fallas": 52,
+        "recall_incidentes": 0.5,
+        "anticipadas": 2,
+        "mttd_min": 2.923076923076923,
+        "falsas_alarmas_dia": 0.09090909090909091
+      },
+      {
+        "modelo": "LOF",
+        "precision": 0.9125295508274232,
+        "recall": 0.9286287089013633,
+        "fallas": 52,
+        "recall_incidentes": 0.9807692307692307,
+        "anticipadas": 29,
+        "mttd_min": -0.1568627450980392,
+        "falsas_alarmas_dia": 0.45454545454545453
+      }
+    ],
+    "prueba": [
+      {
+        "modelo": "Umbral fijo",
+        "precision": 0.910135841170324,
+        "recall": 0.769434628975265,
+        "fallas": 49,
+        "recall_incidentes": 0.8571428571428571,
+        "anticipadas": 11,
+        "mttd_min": 1.4761904761904763,
+        "falsas_alarmas_dia": 1.7619047619047619
+      },
+      {
+        "modelo": "XGBoost (supervisado)",
+        "precision": 0.975071907957814,
+        "recall": 0.8984098939929329,
+        "fallas": 49,
+        "recall_incidentes": 1.0,
+        "anticipadas": 12,
+        "mttd_min": 0.9591836734693877,
+        "falsas_alarmas_dia": 0.23809523809523808
+      },
+      {
+        "modelo": "Isolation Forest",
+        "precision": 0.9496124031007752,
+        "recall": 0.43286219081272087,
+        "fallas": 49,
+        "recall_incidentes": 0.5714285714285714,
+        "anticipadas": 1,
+        "mttd_min": 2.9642857142857144,
+        "falsas_alarmas_dia": 0.6666666666666666
+      },
+      {
+        "modelo": "LOF",
+        "precision": 0.9203935599284436,
+        "recall": 0.9090106007067138,
+        "fallas": 49,
+        "recall_incidentes": 0.9795918367346939,
+        "anticipadas": 24,
+        "mttd_min": -0.041666666666666664,
+        "falsas_alarmas_dia": 0.2857142857142857
+      }
+    ],
+    "no visto": [
+      {
+        "modelo": "Umbral fijo",
+        "precision": 0.9392361111111112,
+        "recall": 0.8453125,
+        "fallas": 26,
+        "recall_incidentes": 0.8846153846153846,
+        "anticipadas": 8,
+        "mttd_min": 0.9565217391304348,
+        "falsas_alarmas_dia": 1.25
+      },
+      {
+        "modelo": "XGBoost (supervisado)",
+        "precision": 0.9790322580645161,
+        "recall": 0.9484375,
+        "fallas": 26,
+        "recall_incidentes": 1.0,
+        "anticipadas": 7,
+        "mttd_min": 0.8076923076923077,
+        "falsas_alarmas_dia": 0.16666666666666666
+      },
+      {
+        "modelo": "Isolation Forest",
+        "precision": 0.9739583333333334,
+        "recall": 0.584375,
+        "fallas": 26,
+        "recall_incidentes": 0.6538461538461539,
+        "anticipadas": 4,
+        "mttd_min": 2.235294117647059,
+        "falsas_alarmas_dia": 0.0
+      },
+      {
+        "modelo": "LOF",
+        "precision": 0.9247311827956989,
+        "recall": 0.940625,
+        "fallas": 26,
+        "recall_incidentes": 1.0,
+        "anticipadas": 17,
+        "mttd_min": -0.46153846153846156,
+        "falsas_alarmas_dia": 0.0
+      }
+    ]
+  },
+  "recall_por_tipo": {
+    "prueba|errores": {
+      "Umbral fijo": 1.0,
+      "XGBoost (supervisado)": 1.0,
+      "Isolation Forest": 0.214,
+      "LOF": 0.929
+    },
+    "prueba|latencia": {
+      "Umbral fijo": 1.0,
+      "XGBoost (supervisado)": 1.0,
+      "Isolation Forest": 0.85,
+      "LOF": 1.0
+    },
+    "prueba|saturacion": {
+      "Umbral fijo": 0.533,
+      "XGBoost (supervisado)": 1.0,
+      "Isolation Forest": 0.533,
+      "LOF": 1.0
+    },
+    "no visto|errores": {
+      "Umbral fijo": 1.0,
+      "XGBoost (supervisado)": 1.0,
+      "Isolation Forest": 0.25,
+      "LOF": 1.0
+    },
+    "no visto|latencia": {
+      "Umbral fijo": 1.0,
+      "XGBoost (supervisado)": 1.0,
+      "Isolation Forest": 0.667,
+      "LOF": 1.0
+    },
+    "no visto|lentitud_pasarela": {
+      "Umbral fijo": 1.0,
+      "XGBoost (supervisado)": 1.0,
+      "Isolation Forest": 0.846,
+      "LOF": 1.0
+    },
+    "no visto|saturacion": {
+      "Umbral fijo": 0.5,
+      "XGBoost (supervisado)": 1.0,
+      "Isolation Forest": 0.5,
+      "LOF": 1.0
+    }
+  },
+  "nab_totales": [
+    {
+      "metodo": "Isolation Forest",
+      "ventanas": 48,
+      "detectadas": 35,
+      "falsas_alarmas": 645,
+      "dias": 815.0138888888889,
+      "% ventanas detectadas": 72.91666666666667,
+      "falsas alarmas por día": 0.7913975562788637
+    },
+    {
+      "metodo": "Regla z > 3",
+      "ventanas": 48,
+      "detectadas": 12,
+      "falsas_alarmas": 134,
+      "dias": 815.0138888888889,
+      "% ventanas detectadas": 25.0,
+      "falsas alarmas por día": 0.16441437603312825
+    }
+  ],
+  "nab_por_serie": [
+    {
+      "serie": "ec2_cpu_utilization_24ae8d",
+      "metodo": "Isolation Forest",
+      "ventanas": 2,
+      "detectadas": 1,
+      "falsas_alarmas": 11,
+      "dias": 11.899305555555555
+    },
+    {
+      "serie": "ec2_cpu_utilization_24ae8d",
+      "metodo": "Regla z > 3",
+      "ventanas": 2,
+      "detectadas": 0,
+      "falsas_alarmas": 0,
+      "dias": 11.899305555555555
+    },
+    {
+      "serie": "ec2_cpu_utilization_53ea38",
+      "metodo": "Isolation Forest",
+      "ventanas": 2,
+      "detectadas": 2,
+      "falsas_alarmas": 4,
+      "dias": 11.899305555555555
+    },
+    {
+      "serie": "ec2_cpu_utilization_53ea38",
+      "metodo": "Regla z > 3",
+      "ventanas": 2,
+      "detectadas": 0,
+      "falsas_alarmas": 0,
+      "dias": 11.899305555555555
+    },
+    {
+      "serie": "ec2_cpu_utilization_5f5533",
+      "metodo": "Isolation Forest",
+      "ventanas": 2,
+      "detectadas": 2,
+      "falsas_alarmas": 30,
+      "dias": 11.899305555555555
+    },
+    {
+      "serie": "ec2_cpu_utilization_5f5533",
+      "metodo": "Regla z > 3",
+      "ventanas": 2,
+      "detectadas": 0,
+      "falsas_alarmas": 0,
+      "dias": 11.899305555555555
+    },
+    {
+      "serie": "ec2_cpu_utilization_77c1ca",
+      "metodo": "Isolation Forest",
+      "ventanas": 1,
+      "detectadas": 0,
+      "falsas_alarmas": 1,
+      "dias": 11.899305555555555
+    },
+    {
+      "serie": "ec2_cpu_utilization_77c1ca",
+      "metodo": "Regla z > 3",
+      "ventanas": 1,
+      "detectadas": 1,
+      "falsas_alarmas": 12,
+      "dias": 11.899305555555555
+    },
+    {
+      "serie": "ec2_cpu_utilization_825cc2",
+      "metodo": "Isolation Forest",
+      "ventanas": 1,
+      "detectadas": 1,
+      "falsas_alarmas": 90,
+      "dias": 11.902777777777779
+    },
+    {
+      "serie": "ec2_cpu_utilization_825cc2",
+      "metodo": "Regla z > 3",
+      "ventanas": 1,
+      "detectadas": 0,
+      "falsas_alarmas": 0,
+      "dias": 11.902777777777779
+    },
+    {
+      "serie": "ec2_cpu_utilization_ac20cd",
+      "metodo": "Isolation Forest",
+      "ventanas": 1,
+      "detectadas": 1,
+      "falsas_alarmas": 0,
+      "dias": 11.913194444444445
+    },
+    {
+      "serie": "ec2_cpu_utilization_ac20cd",
+      "metodo": "Regla z > 3",
+      "ventanas": 1,
+      "detectadas": 0,
+      "falsas_alarmas": 0,
+      "dias": 11.913194444444445
+    },
+    {
+      "serie": "ec2_cpu_utilization_fe7f93",
+      "metodo": "Isolation Forest",
+      "ventanas": 3,
+      "detectadas": 2,
+      "falsas_alarmas": 15,
+      "dias": 11.899305555555555
+    },
+    {
+      "serie": "ec2_cpu_utilization_fe7f93",
+      "metodo": "Regla z > 3",
+      "ventanas": 3,
+      "detectadas": 0,
+      "falsas_alarmas": 2,
+      "dias": 11.899305555555555
+    },
+    {
+      "serie": "ec2_disk_write_bytes_1ef3de",
+      "metodo": "Isolation Forest",
+      "ventanas": 1,
+      "detectadas": 1,
+      "falsas_alarmas": 32,
+      "dias": 13.965277777777779
+    },
+    {
+      "serie": "ec2_disk_write_bytes_1ef3de",
+      "metodo": "Regla z > 3",
+      "ventanas": 1,
+      "detectadas": 1,
+      "falsas_alarmas": 29,
+      "dias": 13.965277777777779
+    },
+    {
+      "serie": "ec2_disk_write_bytes_c0d644",
+      "metodo": "Isolation Forest",
+      "ventanas": 3,
+      "detectadas": 2,
+      "falsas_alarmas": 10,
+      "dias": 11.899305555555555
+    },
+    {
+      "serie": "ec2_disk_write_bytes_c0d644",
+      "metodo": "Regla z > 3",
+      "ventanas": 3,
+      "detectadas": 2,
+      "falsas_alarmas": 28,
+      "dias": 11.899305555555555
+    },
+    {
+      "serie": "ec2_network_in_257a54",
+      "metodo": "Isolation Forest",
+      "ventanas": 1,
+      "detectadas": 1,
+      "falsas_alarmas": 10,
+      "dias": 11.902777777777779
+    },
+    {
+      "serie": "ec2_network_in_257a54",
+      "metodo": "Regla z > 3",
+      "ventanas": 1,
+      "detectadas": 0,
+      "falsas_alarmas": 0,
+      "dias": 11.902777777777779
+    },
+    {
+      "serie": "ec2_network_in_5abac7",
+      "metodo": "Isolation Forest",
+      "ventanas": 2,
+      "detectadas": 1,
+      "falsas_alarmas": 0,
+      "dias": 13.965277777777779
+    },
+    {
+      "serie": "ec2_network_in_5abac7",
+      "metodo": "Regla z > 3",
+      "ventanas": 2,
+      "detectadas": 2,
+      "falsas_alarmas": 26,
+      "dias": 13.965277777777779
+    },
+    {
+      "serie": "elb_request_count_8c0756",
+      "metodo": "Isolation Forest",
+      "ventanas": 2,
+      "detectadas": 2,
+      "falsas_alarmas": 1,
+      "dias": 11.92013888888889
+    },
+    {
+      "serie": "elb_request_count_8c0756",
+      "metodo": "Regla z > 3",
+      "ventanas": 2,
+      "detectadas": 0,
+      "falsas_alarmas": 0,
+      "dias": 11.92013888888889
+    },
+    {
+      "serie": "grok_asg_anomaly",
+      "metodo": "Isolation Forest",
+      "ventanas": 3,
+      "detectadas": 2,
+      "falsas_alarmas": 21,
+      "dias": 13.635416666666666
+    },
+    {
+      "serie": "grok_asg_anomaly",
+      "metodo": "Regla z > 3",
+      "ventanas": 3,
+      "detectadas": 1,
+      "falsas_alarmas": 1,
+      "dias": 13.635416666666666
+    },
+    {
+      "serie": "iio_us-east-1_i-a2eb1cd9_NetworkIn",
+      "metodo": "Isolation Forest",
+      "ventanas": 2,
+      "detectadas": 0,
+      "falsas_alarmas": 0,
+      "dias": 3.6666666666666665
+    },
+    {
+      "serie": "iio_us-east-1_i-a2eb1cd9_NetworkIn",
+      "metodo": "Regla z > 3",
+      "ventanas": 2,
+      "detectadas": 0,
+      "falsas_alarmas": 1,
+      "dias": 3.6666666666666665
+    },
+    {
+      "serie": "rds_cpu_utilization_cc0c53",
+      "metodo": "Isolation Forest",
+      "ventanas": 2,
+      "detectadas": 2,
+      "falsas_alarmas": 18,
+      "dias": 11.902777777777779
+    },
+    {
+      "serie": "rds_cpu_utilization_cc0c53",
+      "metodo": "Regla z > 3",
+      "ventanas": 2,
+      "detectadas": 0,
+      "falsas_alarmas": 0,
+      "dias": 11.902777777777779
+    },
+    {
+      "serie": "rds_cpu_utilization_e47b3b",
+      "metodo": "Isolation Forest",
+      "ventanas": 2,
+      "detectadas": 2,
+      "falsas_alarmas": 205,
+      "dias": 11.899305555555555
+    },
+    {
+      "serie": "rds_cpu_utilization_e47b3b",
+      "metodo": "Regla z > 3",
+      "ventanas": 2,
+      "detectadas": 0,
+      "falsas_alarmas": 0,
+      "dias": 11.899305555555555
+    },
+    {
+      "serie": "ambient_temperature_system_failure",
+      "metodo": "Isolation Forest",
+      "ventanas": 2,
+      "detectadas": 1,
+      "falsas_alarmas": 13,
+      "dias": 281.9166666666667
+    },
+    {
+      "serie": "ambient_temperature_system_failure",
+      "metodo": "Regla z > 3",
+      "ventanas": 2,
+      "detectadas": 0,
+      "falsas_alarmas": 0,
+      "dias": 281.9166666666667
+    },
+    {
+      "serie": "cpu_utilization_asg_misconfiguration",
+      "metodo": "Isolation Forest",
+      "ventanas": 1,
+      "detectadas": 1,
+      "falsas_alarmas": 112,
+      "dias": 53.270833333333336
+    },
+    {
+      "serie": "cpu_utilization_asg_misconfiguration",
+      "metodo": "Regla z > 3",
+      "ventanas": 1,
+      "detectadas": 1,
+      "falsas_alarmas": 6,
+      "dias": 53.270833333333336
+    },
+    {
+      "serie": "ec2_request_latency_system_failure",
+      "metodo": "Isolation Forest",
+      "ventanas": 3,
+      "detectadas": 3,
+      "falsas_alarmas": 34,
+      "dias": 11.864583333333334
+    },
+    {
+      "serie": "ec2_request_latency_system_failure",
+      "metodo": "Regla z > 3",
+      "ventanas": 3,
+      "detectadas": 0,
+      "falsas_alarmas": 0,
+      "dias": 11.864583333333334
+    },
+    {
+      "serie": "machine_temperature_system_failure",
+      "metodo": "Isolation Forest",
+      "ventanas": 3,
+      "detectadas": 3,
+      "falsas_alarmas": 16,
+      "dias": 66.94444444444444
+    },
+    {
+      "serie": "machine_temperature_system_failure",
+      "metodo": "Regla z > 3",
+      "ventanas": 3,
+      "detectadas": 0,
+      "falsas_alarmas": 0,
+      "dias": 66.94444444444444
+    },
+    {
+      "serie": "nyc_taxi",
+      "metodo": "Isolation Forest",
+      "ventanas": 5,
+      "detectadas": 4,
+      "falsas_alarmas": 1,
+      "dias": 182.72916666666666
+    },
+    {
+      "serie": "nyc_taxi",
+      "metodo": "Regla z > 3",
+      "ventanas": 5,
+      "detectadas": 0,
+      "falsas_alarmas": 0,
+      "dias": 182.72916666666666
+    },
+    {
+      "serie": "rogue_agent_key_hold",
+      "metodo": "Isolation Forest",
+      "ventanas": 2,
+      "detectadas": 0,
+      "falsas_alarmas": 2,
+      "dias": 14.461805555555555
+    },
+    {
+      "serie": "rogue_agent_key_hold",
+      "metodo": "Regla z > 3",
+      "ventanas": 2,
+      "detectadas": 2,
+      "falsas_alarmas": 11,
+      "dias": 14.461805555555555
+    },
+    {
+      "serie": "rogue_agent_key_updown",
+      "metodo": "Isolation Forest",
+      "ventanas": 2,
+      "detectadas": 1,
+      "falsas_alarmas": 19,
+      "dias": 15.756944444444445
+    },
+    {
+      "serie": "rogue_agent_key_updown",
+      "metodo": "Regla z > 3",
+      "ventanas": 2,
+      "detectadas": 2,
+      "falsas_alarmas": 18,
+      "dias": 15.756944444444445
+    }
+  ]
+}
