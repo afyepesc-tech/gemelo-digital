@@ -1,0 +1,238 @@
+{
+  "prueba": [
+    {
+      "modelo": "Umbral fijo",
+      "pr_auc": null,
+      "precision": 0.910135841170324,
+      "recall": 0.769434628975265,
+      "f1": 0.8338918142651986,
+      "fallas": 49,
+      "recall_incidentes": 0.8571428571428571,
+      "anticipadas": 11,
+      "mttd_min": 1.4761904761904763,
+      "falsas_alarmas_dia": 1.7619047619047619
+    },
+    {
+      "modelo": "Regresión logística",
+      "pr_auc": 0.9627046148011201,
+      "precision": 0.9650283553875236,
+      "recall": 0.9019434628975265,
+      "f1": 0.9324200913242009,
+      "fallas": 49,
+      "recall_incidentes": 1.0,
+      "anticipadas": 10,
+      "mttd_min": 1.2653061224489797,
+      "falsas_alarmas_dia": 1.1428571428571428
+    },
+    {
+      "modelo": "Árbol de decisión",
+      "pr_auc": 0.941854453773683,
+      "precision": 0.9613572101790764,
+      "recall": 0.901060070671378,
+      "f1": 0.9302325581395349,
+      "fallas": 49,
+      "recall_incidentes": 0.9795918367346939,
+      "anticipadas": 16,
+      "mttd_min": 0.4791666666666667,
+      "falsas_alarmas_dia": 0.6190476190476191
+    },
+    {
+      "modelo": "Random Forest",
+      "pr_auc": 0.9656539774676489,
+      "precision": 0.96,
+      "recall": 0.911660777385159,
+      "f1": 0.9352061622111464,
+      "fallas": 49,
+      "recall_incidentes": 1.0,
+      "anticipadas": 19,
+      "mttd_min": 0.4489795918367347,
+      "falsas_alarmas_dia": 0.42857142857142855
+    },
+    {
+      "modelo": "XGBoost",
+      "pr_auc": 0.9636314245775809,
+      "precision": 0.975071907957814,
+      "recall": 0.8984098939929329,
+      "f1": 0.9351724137931035,
+      "fallas": 49,
+      "recall_incidentes": 1.0,
+      "anticipadas": 12,
+      "mttd_min": 0.9591836734693877,
+      "falsas_alarmas_dia": 0.23809523809523808
+    }
+  ],
+  "intervalos_95": [
+    {
+      "modelo": "Umbral fijo",
+      "IC 95 % recall_incidentes": "0.71 – 0.96",
+      "IC 95 % mttd_min": "0.88 – 1.96",
+      "IC 95 % falsas_alarmas_dia": "0.45 – 3.52"
+    },
+    {
+      "modelo": "Regresión logística",
+      "IC 95 % recall_incidentes": "1.00 – 1.00",
+      "IC 95 % mttd_min": "0.78 – 1.68",
+      "IC 95 % falsas_alarmas_dia": "0.74 – 1.64"
+    },
+    {
+      "modelo": "Árbol de decisión",
+      "IC 95 % recall_incidentes": "0.93 – 1.00",
+      "IC 95 % mttd_min": "-0.13 – 1.07",
+      "IC 95 % falsas_alarmas_dia": "0.33 – 1.05"
+    },
+    {
+      "modelo": "Random Forest",
+      "IC 95 % recall_incidentes": "1.00 – 1.00",
+      "IC 95 % mttd_min": "-0.17 – 1.07",
+      "IC 95 % falsas_alarmas_dia": "0.14 – 0.76"
+    },
+    {
+      "modelo": "XGBoost",
+      "IC 95 % recall_incidentes": "1.00 – 1.00",
+      "IC 95 % mttd_min": "0.45 – 1.43",
+      "IC 95 % falsas_alarmas_dia": "0.05 – 0.48"
+    }
+  ],
+  "recall_por_tipo_prueba": {
+    "n_fallas": {
+      "errores": 14,
+      "latencia": 20,
+      "saturacion": 15
+    },
+    "Umbral fijo": {
+      "errores": 1.0,
+      "latencia": 1.0,
+      "saturacion": 0.533
+    },
+    "Regresión logística": {
+      "errores": 1.0,
+      "latencia": 1.0,
+      "saturacion": 1.0
+    },
+    "Árbol de decisión": {
+      "errores": 0.929,
+      "latencia": 1.0,
+      "saturacion": 1.0
+    },
+    "Random Forest": {
+      "errores": 1.0,
+      "latencia": 1.0,
+      "saturacion": 1.0
+    },
+    "XGBoost": {
+      "errores": 1.0,
+      "latencia": 1.0,
+      "saturacion": 1.0
+    }
+  },
+  "falsas_alarmas_por_tipo_dia": {
+    "día normal": {
+      "Random Forest": 0.562,
+      "Regresión logística": 1.438,
+      "Umbral fijo": 0.625,
+      "XGBoost": 0.312,
+      "Árbol de decisión": 0.75
+    },
+    "quincena": {
+      "Random Forest": 0.0,
+      "Regresión logística": 0.2,
+      "Umbral fijo": 5.4,
+      "XGBoost": 0.0,
+      "Árbol de decisión": 0.2
+    }
+  },
+  "no_visto": [
+    {
+      "modelo": "Umbral fijo",
+      "pr_auc": null,
+      "precision": 0.9392361111111112,
+      "recall": 0.8453125,
+      "f1": 0.8898026315789473,
+      "fallas": 26,
+      "recall_incidentes": 0.8846153846153846,
+      "anticipadas": 8,
+      "mttd_min": 0.9565217391304348,
+      "falsas_alarmas_dia": 1.25
+    },
+    {
+      "modelo": "Regresión logística",
+      "pr_auc": 0.9736072162712981,
+      "precision": 0.9511400651465798,
+      "recall": 0.9125,
+      "f1": 0.9314194577352473,
+      "fallas": 26,
+      "recall_incidentes": 1.0,
+      "anticipadas": 9,
+      "mttd_min": 0.8461538461538461,
+      "falsas_alarmas_dia": 1.25
+    },
+    {
+      "modelo": "Árbol de decisión",
+      "pr_auc": 0.9638112976722044,
+      "precision": 0.967409948542024,
+      "recall": 0.88125,
+      "f1": 0.9223221586263287,
+      "fallas": 26,
+      "recall_incidentes": 1.0,
+      "anticipadas": 8,
+      "mttd_min": 0.46153846153846156,
+      "falsas_alarmas_dia": 0.4166666666666667
+    },
+    {
+      "modelo": "Random Forest",
+      "pr_auc": 0.9853687515065577,
+      "precision": 0.9668769716088328,
+      "recall": 0.9578125,
+      "f1": 0.9623233908948194,
+      "fallas": 26,
+      "recall_incidentes": 1.0,
+      "anticipadas": 13,
+      "mttd_min": 0.0,
+      "falsas_alarmas_dia": 0.25
+    },
+    {
+      "modelo": "XGBoost",
+      "pr_auc": 0.9846529632123209,
+      "precision": 0.9790322580645161,
+      "recall": 0.9484375,
+      "f1": 0.9634920634920635,
+      "fallas": 26,
+      "recall_incidentes": 1.0,
+      "anticipadas": 7,
+      "mttd_min": 0.8076923076923077,
+      "falsas_alarmas_dia": 0.16666666666666666
+    }
+  ],
+  "no_visto_recall_por_tipo": {
+    "Umbral fijo": {
+      "errores": 1.0,
+      "latencia": 1.0,
+      "lentitud_pasarela": 1.0,
+      "saturacion": 0.5
+    },
+    "Regresión logística": {
+      "errores": 1.0,
+      "latencia": 1.0,
+      "lentitud_pasarela": 1.0,
+      "saturacion": 1.0
+    },
+    "Árbol de decisión": {
+      "errores": 1.0,
+      "latencia": 1.0,
+      "lentitud_pasarela": 1.0,
+      "saturacion": 1.0
+    },
+    "Random Forest": {
+      "errores": 1.0,
+      "latencia": 1.0,
+      "lentitud_pasarela": 1.0,
+      "saturacion": 1.0
+    },
+    "XGBoost": {
+      "errores": 1.0,
+      "latencia": 1.0,
+      "lentitud_pasarela": 1.0,
+      "saturacion": 1.0
+    }
+  }
+}
