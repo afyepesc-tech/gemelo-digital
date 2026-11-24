@@ -1,0 +1,35 @@
+{
+  "logistica": {
+    "regularizacion": "L1",
+    "C": 0.1,
+    "umbral": 0.9770269986226445,
+    "pr_auc": 0.9677331615632527,
+    "roc_auc": 0.9904262063474073,
+    "precision": 0.9744897959183674,
+    "recall": 0.9190056134723336,
+    "f1": 0.945934791580685,
+    "fallas": 52.0,
+    "recall_incidentes": 1.0,
+    "anticipadas": 10.0,
+    "mttd_min": 1.4038461538461537,
+    "falsas_alarmas_dia": 0.8181818181818182
+  },
+  "umbral_fijo_validacion": {
+    "precision": 0.9572139303482587,
+    "recall": 0.7714514835605453,
+    "f1": 0.8543516873889876,
+    "fallas": 52.0,
+    "recall_incidentes": 0.8461538461538461,
+    "anticipadas": 10.0,
+    "mttd_min": 1.8181818181818181,
+    "falsas_alarmas_dia": 0.8181818181818182
+  },
+  "regresion_latencia": {
+    "modelo": "Lasso",
+    "alpha": 0.01,
+    "RMSE_ms": 255.07098301643288,
+    "MAE_ms": 65.38489452830093,
+    "R2": 0.8351179464949674
+  },
+  "l1_variables_en_cero_mejor": 0
+}
