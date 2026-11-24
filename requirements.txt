@@ -16,3 +16,4 @@ pyjwt
 cryptography
 python-dotenv
 pyarrow
+xgboost

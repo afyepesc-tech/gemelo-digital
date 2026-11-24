@@ -1,0 +1,103 @@
+{
+  "validacion": [
+    {
+      "modelo": "Árbol de decisión",
+      "parametros": "{'max_depth': 12, 'min_samples_leaf': np.int64(20)}",
+      "umbral": 0.9521192095062594,
+      "pr_auc": 0.9601666863240305,
+      "roc_auc": 0.9792680891735539,
+      "precision": 0.9619520264681555,
+      "recall": 0.9326383319967922,
+      "f1": 0.9470684039087948,
+      "fallas": 52,
+      "recall_incidentes": 1.0,
+      "anticipadas": 23,
+      "mttd_min": 0.38461538461538464,
+      "falsas_alarmas_dia": 0.5454545454545454
+    },
+    {
+      "modelo": "Random Forest",
+      "parametros": "{'max_depth': 14, 'min_samples_leaf': np.int64(10)}",
+      "umbral": 0.79625347104529,
+      "pr_auc": 0.9707743188268884,
+      "roc_auc": 0.9915777229857293,
+      "precision": 0.9680672268907563,
+      "recall": 0.9238171611868484,
+      "f1": 0.9454247025030775,
+      "fallas": 52,
+      "recall_incidentes": 1.0,
+      "anticipadas": 22,
+      "mttd_min": 0.46153846153846156,
+      "falsas_alarmas_dia": 0.3181818181818182
+    },
+    {
+      "modelo": "XGBoost",
+      "parametros": "{'max_depth': np.float64(3.0), 'learning_rate': np.float64(0.05)}",
+      "umbral": 0.9664692282676697,
+      "pr_auc": 0.9731546129727543,
+      "roc_auc": 0.9912796988855137,
+      "precision": 0.9804421768707483,
+      "recall": 0.9246190858059342,
+      "f1": 0.9517127527858027,
+      "fallas": 52,
+      "recall_incidentes": 1.0,
+      "anticipadas": 13,
+      "mttd_min": 1.0961538461538463,
+      "falsas_alarmas_dia": 0.36363636363636365
+    },
+    {
+      "modelo": "Regresión logística",
+      "parametros": "Regresión logística L1 C=0.1",
+      "umbral": 0.9770269986226445,
+      "pr_auc": 0.9677331615632527,
+      "roc_auc": 0.9904262063474073,
+      "precision": 0.9744897959183674,
+      "recall": 0.9190056134723336,
+      "f1": 0.945934791580685,
+      "fallas": 52,
+      "recall_incidentes": 1.0,
+      "anticipadas": 10,
+      "mttd_min": 1.4038461538461537,
+      "falsas_alarmas_dia": 0.8181818181818182
+    },
+    {
+      "modelo": "Umbral fijo",
+      "parametros": "p95>800 o error>2 %, 2 min",
+      "umbral": null,
+      "pr_auc": null,
+      "roc_auc": null,
+      "precision": 0.9572139303482587,
+      "recall": 0.7714514835605453,
+      "f1": 0.8543516873889876,
+      "fallas": 52,
+      "recall_incidentes": 0.8461538461538461,
+      "anticipadas": 10,
+      "mttd_min": 1.8181818181818181,
+      "falsas_alarmas_dia": 0.8181818181818182
+    }
+  ],
+  "importancia_permutacion": {
+    "Random Forest": {
+      "es_quincena": 0.00013,
+      "longitud_cola": 0.00041,
+      "latencia_p95": 0.00554,
+      "hora": 0.00146,
+      "latencia_desv": 0.0097,
+      "solicitudes_por_min": 0.00607,
+      "latencia_media": 0.02657,
+      "uso_conexiones_bd": 0.28197,
+      "tasa_error": 0.26702
+    },
+    "XGBoost": {
+      "es_quincena": 2e-05,
+      "longitud_cola": 0.0001,
+      "latencia_p95": 0.00044,
+      "hora": 0.0005,
+      "latencia_desv": 0.00656,
+      "solicitudes_por_min": 0.00845,
+      "latencia_media": 0.02742,
+      "uso_conexiones_bd": 0.24831,
+      "tasa_error": 0.27611
+    }
+  }
+}
