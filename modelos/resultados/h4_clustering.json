@@ -1,0 +1,274 @@
+{
+  "pca_minutos_varianza": {
+    "varianza_explicada": {
+      "PC1": 0.6921,
+      "PC2": 0.1379,
+      "PC3": 0.0808,
+      "PC4": 0.0509,
+      "PC5": 0.0247,
+      "PC6": 0.0109,
+      "PC7": 0.0027
+    },
+    "acumulada": {
+      "PC1": 0.6921,
+      "PC2": 0.83,
+      "PC3": 0.9108,
+      "PC4": 0.9617,
+      "PC5": 0.9864,
+      "PC6": 0.9973,
+      "PC7": 1.0
+    }
+  },
+  "pca_cargas": {
+    "PC1": {
+      "solicitudes_por_min": 0.178,
+      "latencia_media": 0.436,
+      "latencia_p95": 0.436,
+      "latencia_desv": 0.402,
+      "tasa_error": 0.35,
+      "longitud_cola": 0.417,
+      "uso_conexiones_bd": 0.361
+    },
+    "PC2": {
+      "solicitudes_por_min": 0.897,
+      "latencia_media": -0.105,
+      "latencia_p95": 0.054,
+      "latencia_desv": 0.099,
+      "tasa_error": -0.408,
+      "longitud_cola": -0.052,
+      "uso_conexiones_bd": -0.035
+    },
+    "PC3": {
+      "solicitudes_por_min": 0.289,
+      "latencia_media": -0.207,
+      "latencia_p95": -0.313,
+      "latencia_desv": -0.516,
+      "tasa_error": 0.469,
+      "longitud_cola": 0.062,
+      "uso_conexiones_bd": 0.534
+    }
+  },
+  "seleccion_k": [
+    {
+      "k": 2,
+      "inercia": 1486.2482,
+      "silueta": 0.5383,
+      "ARI_vs_tipo": 0.1217
+    },
+    {
+      "k": 3,
+      "inercia": 934.8882,
+      "silueta": 0.5409,
+      "ARI_vs_tipo": 0.2429
+    },
+    {
+      "k": 4,
+      "inercia": 543.0765,
+      "silueta": 0.585,
+      "ARI_vs_tipo": 0.5013
+    },
+    {
+      "k": 5,
+      "inercia": 411.5268,
+      "silueta": 0.5736,
+      "ARI_vs_tipo": 0.6745
+    },
+    {
+      "k": 6,
+      "inercia": 317.6376,
+      "silueta": 0.5796,
+      "ARI_vs_tipo": 0.6503
+    },
+    {
+      "k": 7,
+      "inercia": 245.636,
+      "silueta": 0.5714,
+      "ARI_vs_tipo": 0.6262
+    },
+    {
+      "k": 8,
+      "inercia": 203.5322,
+      "silueta": 0.5856,
+      "ARI_vs_tipo": 0.6306
+    },
+    {
+      "k": 9,
+      "inercia": 168.3544,
+      "silueta": 0.574,
+      "ARI_vs_tipo": 0.59
+    },
+    {
+      "k": 10,
+      "inercia": 149.579,
+      "silueta": 0.5523,
+      "ARI_vs_tipo": 0.5642
+    }
+  ],
+  "k": 8,
+  "concordancia_kmeans": {
+    "ARI": 0.6306000916783844,
+    "NMI": 0.7579925776552827,
+    "homogeneidad": 0.9560259545566544,
+    "completitud": 0.6279231559821299
+  },
+  "concordancia_jerarquico": {
+    "ARI": 0.6441964556508495,
+    "NMI": 0.7673817814251783,
+    "homogeneidad": 0.964655263491354,
+    "completitud": 0.637094897074752
+  },
+  "concordancia_k_tipos": {
+    "ARI": 0.5012819374548071,
+    "NMI": 0.6511036254990211,
+    "homogeneidad": 0.666777714050229,
+    "completitud": 0.6361495205451153
+  },
+  "tabla_cluster_tipo": {
+    "errores": {
+      "0": 0,
+      "1": 86,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 0,
+      "7": 1
+    },
+    "latencia": {
+      "0": 26,
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 26,
+      "6": 0,
+      "7": 40
+    },
+    "lentitud_pasarela": {
+      "0": 0,
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 10,
+      "5": 0,
+      "6": 0,
+      "7": 3
+    },
+    "saturacion": {
+      "0": 0,
+      "1": 0,
+      "2": 38,
+      "3": 50,
+      "4": 0,
+      "5": 0,
+      "6": 9,
+      "7": 0
+    }
+  },
+  "perfil": [
+    {
+      "cluster": 0,
+      "latencia_p95_max": 5811.88786938985,
+      "tasa_error_max": 0.07392073605,
+      "uso_conexiones_bd_max": 0.5972222222000001,
+      "longitud_cola_max": 6.91666666665,
+      "duracion_min": 20.41,
+      "latencia_p95_previo": 587.4973561423499,
+      "uso_conexiones_bd_previo": 0.07777777778000002,
+      "tipo_mayoritario": "latencia",
+      "pureza": 1.0,
+      "n": 26
+    },
+    {
+      "cluster": 1,
+      "latencia_p95_max": 737.80974874445,
+      "tasa_error_max": 0.19256858605,
+      "uso_conexiones_bd_max": 0.1111111111,
+      "longitud_cola_max": 0.1666666667,
+      "duracion_min": 23.975,
+      "latencia_p95_previo": 493.61045917066997,
+      "uso_conexiones_bd_previo": 0.04444444444,
+      "tipo_mayoritario": "errores",
+      "pureza": 1.0,
+      "n": 86
+    },
+    {
+      "cluster": 2,
+      "latencia_p95_max": 6992.11047696155,
+      "tasa_error_max": 1.0,
+      "uso_conexiones_bd_max": 1.0,
+      "longitud_cola_max": 13.0833333333,
+      "duracion_min": 21.04,
+      "latencia_p95_previo": 503.28434556391994,
+      "uso_conexiones_bd_previo": 0.36388888888,
+      "tipo_mayoritario": "saturacion",
+      "pureza": 1.0,
+      "n": 38
+    },
+    {
+      "cluster": 3,
+      "latencia_p95_max": 599.0507563679,
+      "tasa_error_max": 0.00907258065,
+      "uso_conexiones_bd_max": 0.7638888889,
+      "longitud_cola_max": 0.1666666667,
+      "duracion_min": 25.619999999999997,
+      "latencia_p95_previo": 483.36127063026004,
+      "uso_conexiones_bd_previo": 0.32500000000000007,
+      "tipo_mayoritario": "saturacion",
+      "pureza": 1.0,
+      "n": 50
+    },
+    {
+      "cluster": 4,
+      "latencia_p95_max": 7203.1834602054005,
+      "tasa_error_max": 0.45110298455,
+      "uso_conexiones_bd_max": 0.125,
+      "longitud_cola_max": 14.1666666667,
+      "duracion_min": 23.89,
+      "latencia_p95_previo": 827.9685223471399,
+      "uso_conexiones_bd_previo": 0.06944444444,
+      "tipo_mayoritario": "lentitud_pasarela",
+      "pureza": 1.0,
+      "n": 10
+    },
+    {
+      "cluster": 5,
+      "latencia_p95_max": 6508.8157008791495,
+      "tasa_error_max": 0.38763068955,
+      "uso_conexiones_bd_max": 0.6111111111,
+      "longitud_cola_max": 15.3333333333,
+      "duracion_min": 22.515,
+      "latencia_p95_previo": 798.94561921487,
+      "uso_conexiones_bd_previo": 0.13055555555000004,
+      "tipo_mayoritario": "latencia",
+      "pureza": 1.0,
+      "n": 26
+    },
+    {
+      "cluster": 6,
+      "latencia_p95_max": 5383.7346736777,
+      "tasa_error_max": 1.0,
+      "uso_conexiones_bd_max": 1.0,
+      "longitud_cola_max": 0.6666666667,
+      "duracion_min": 18.53,
+      "latencia_p95_previo": 450.77846138046,
+      "uso_conexiones_bd_previo": 0.33888888885999996,
+      "tipo_mayoritario": "saturacion",
+      "pureza": 1.0,
+      "n": 9
+    },
+    {
+      "cluster": 7,
+      "latencia_p95_max": 2618.68298839555,
+      "tasa_error_max": 0.012347561,
+      "uso_conexiones_bd_max": 0.2361111111,
+      "longitud_cola_max": 0.25,
+      "duracion_min": 20.585,
+      "latencia_p95_previo": 601.86546999066,
+      "uso_conexiones_bd_previo": 0.03333333336000001,
+      "tipo_mayoritario": "latencia",
+      "pureza": 0.9090909090909091,
+      "n": 44
+    }
+  ]
+}
