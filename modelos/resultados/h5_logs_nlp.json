@@ -1,0 +1,132 @@
+{
+  "lineas": 107902,
+  "plantillas": 29,
+  "vocabulario": 190,
+  "documentos": {
+    "entrenamiento": 3716,
+    "prueba": 1188
+  },
+  "resultados": [
+    {
+      "modelo": "Solo numérico (regresión logística)",
+      "F1 macro": 0.9386,
+      "exactitud": 0.9756,
+      "F1 tipo de falla (solo minutos con falla)": 0.786
+    },
+    {
+      "modelo": "Texto: Naive Bayes",
+      "F1 macro": 0.9074,
+      "exactitud": 0.963,
+      "F1 tipo de falla (solo minutos con falla)": 0.75
+    },
+    {
+      "modelo": "Texto: regresión logística",
+      "F1 macro": 0.8912,
+      "exactitud": 0.9327,
+      "F1 tipo de falla (solo minutos con falla)": 1.0
+    },
+    {
+      "modelo": "Texto + numérico",
+      "F1 macro": 0.9368,
+      "exactitud": 0.9663,
+      "F1 tipo de falla (solo minutos con falla)": 1.0
+    }
+  ],
+  "reporte_mejor": {
+    "errores": {
+      "precision": 0.6557377049180327,
+      "recall": 1.0,
+      "f1-score": 0.7920792079207921,
+      "support": 40.0
+    },
+    "latencia": {
+      "precision": 0.8791946308724832,
+      "recall": 1.0,
+      "f1-score": 0.9357142857142857,
+      "support": 131.0
+    },
+    "lentitud_pasarela": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 40.0
+    },
+    "ninguna": {
+      "precision": 1.0,
+      "recall": 0.9581151832460733,
+      "f1-score": 0.9786096256684492,
+      "support": 955.0
+    },
+    "saturacion": {
+      "precision": 0.9565217391304348,
+      "recall": 1.0,
+      "f1-score": 0.9777777777777777,
+      "support": 22.0
+    },
+    "accuracy": 0.9663299663299664,
+    "macro avg": {
+      "precision": 0.8982908149841901,
+      "recall": 0.9916230366492147,
+      "f1-score": 0.936836179416261,
+      "support": 1188.0
+    },
+    "weighted avg": {
+      "precision": 0.9742823931834058,
+      "recall": 0.9663299663299664,
+      "f1-score": 0.9683039085605079,
+      "support": 1188.0
+    }
+  },
+  "top_terminos": {
+    "errores": [
+      "<banco> error",
+      "<num> error",
+      "returned <num>",
+      "returned",
+      "upstream bank",
+      "upstream",
+      "<id> bank",
+      "<num> bad"
+    ],
+    "latencia": [
+      "slow query",
+      "table",
+      "on",
+      "on table",
+      "query on",
+      "query",
+      "duration_ms",
+      "db slow"
+    ],
+    "lentitud_pasarela": [
+      "response",
+      "bank response",
+      "slow bank",
+      "response slow",
+      "gateway bank",
+      "warn gateway",
+      "<banco> latency_ms",
+      "<id> warn"
+    ],
+    "ninguna": [
+      "gateway",
+      "error",
+      "error gateway",
+      "bank",
+      "<banco>",
+      "<num>",
+      "notification",
+      "notification webhook"
+    ],
+    "saturacion": [
+      "pool",
+      "usage high",
+      "usage",
+      "high",
+      "<num> waiting",
+      "waiting <num>",
+      "db connection",
+      "connection pool"
+    ]
+  }
+}

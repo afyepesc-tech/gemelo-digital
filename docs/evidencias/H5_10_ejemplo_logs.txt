@@ -1,0 +1,11 @@
+Falla de tipo 'errores' en logs_00, minuto 457
+
+2026-11-04T07:37:30.230 ERROR gateway upstream bank returned 502 Bad Gateway request_id=737fe3 bank=banco_2
+2026-11-04T07:37:40.763 ERROR gateway upstream bank returned 502 Bad Gateway request_id=190c8f bank=banco_1
+2026-11-04T07:37:45.080 ERROR api unexpected error processing request request_id=c20382
+2026-11-04T07:37:45.657 ERROR gateway upstream bank returned 502 Bad Gateway request_id=283667 bank=banco_3
+2026-11-04T07:38:00.866 ERROR gateway upstream bank returned 502 Bad Gateway request_id=cefad8 bank=banco_1
+2026-11-04T07:38:37.305 ERROR gateway upstream bank returned 502 Bad Gateway request_id=21f094 bank=banco_3
+2026-11-04T07:38:38.011 ERROR gateway connection reset by peer host=banco_3.api attempt=3
+2026-11-04T07:38:43.712 ERROR gateway upstream bank returned 502 Bad Gateway request_id=d30b9e bank=banco_3
+2026-11-04T07:38:47.551 ERROR gateway upstream bank returned 502 Bad Gateway request_id=6401a6 bank=banco_1
