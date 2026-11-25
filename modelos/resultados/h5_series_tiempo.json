@@ -1,0 +1,93 @@
+{
+  "pronostico_demanda": [
+    {
+      "index": "Holt-Winters",
+      "MAE": 22.804,
+      "MAPE_%": 6.243,
+      "RMSE": 28.991
+    },
+    {
+      "index": "Ingenuo estacional",
+      "MAE": 56.045,
+      "MAPE_%": 11.629,
+      "RMSE": 67.518
+    }
+  ],
+  "deteccion_series": [
+    {
+      "index": "Umbral fijo (p95 > 800 ms)",
+      "fallas": 12.0,
+      "detectadas_%": 50.0,
+      "MTTD_min": 8.333,
+      "falsas_alarmas_dia": 2.0
+    },
+    {
+      "index": "Desviación de Holt-Winters (k=4)",
+      "fallas": 12.0,
+      "detectadas_%": 50.0,
+      "MTTD_min": 9.167,
+      "falsas_alarmas_dia": 2.0
+    },
+    {
+      "index": "Holt-Winters + ARIMA (k=4)",
+      "fallas": 12.0,
+      "detectadas_%": 50.0,
+      "MTTD_min": 8.333,
+      "falsas_alarmas_dia": 2.0
+    }
+  ],
+  "sigma_hw": 0.08285991363728759,
+  "sigma_arima": 0.08285187255406766,
+  "k": 4,
+  "fallas_prueba": [
+    {
+      "tipo": "errores",
+      "duracion_min": 32.4
+    },
+    {
+      "tipo": "errores",
+      "duracion_min": 7.8
+    },
+    {
+      "tipo": "saturacion",
+      "duracion_min": 26.8
+    },
+    {
+      "tipo": "errores",
+      "duracion_min": 23.9
+    },
+    {
+      "tipo": "errores",
+      "duracion_min": 37.4
+    },
+    {
+      "tipo": "saturacion",
+      "duracion_min": 7.3
+    },
+    {
+      "tipo": "errores",
+      "duracion_min": 7.7
+    },
+    {
+      "tipo": "latencia",
+      "duracion_min": 5.8
+    },
+    {
+      "tipo": "saturacion",
+      "duracion_min": 27.0
+    },
+    {
+      "tipo": "latencia",
+      "duracion_min": 23.1
+    },
+    {
+      "tipo": "errores",
+      "duracion_min": 18.6
+    },
+    {
+      "tipo": "saturacion",
+      "duracion_min": 23.5
+    }
+  ],
+  "estacionalidad_explica_%": 93.27025545097398
+}
