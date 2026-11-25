@@ -1,0 +1,180 @@
+{
+  "anticipacion": {
+    "prueba": [
+      {
+        "modelo": "Umbral fijo",
+        "fallas": 49,
+        "anticipadas_%": 22.448979591836736,
+        "anticipadas_con_precursor_%": 31.428571428571427,
+        "anticipadas_sin_precursor_%": 0.0,
+        "minutos_antes_promedio": 2.4545454545454546,
+        "falsas_alarmas_dia": 1.7619047619047619
+      },
+      {
+        "modelo": "XGBoost detección (hito 3)",
+        "fallas": 49,
+        "anticipadas_%": 24.489795918367346,
+        "anticipadas_con_precursor_%": 34.285714285714285,
+        "anticipadas_sin_precursor_%": 0.0,
+        "minutos_antes_promedio": 2.5833333333333335,
+        "falsas_alarmas_dia": 0.23809523809523808
+      },
+      {
+        "modelo": "Anticipación: Sin memoria (9 variables)",
+        "fallas": 49,
+        "anticipadas_%": 55.10204081632652,
+        "anticipadas_con_precursor_%": 77.14285714285715,
+        "anticipadas_sin_precursor_%": 0.0,
+        "minutos_antes_promedio": 3.962962962962963,
+        "falsas_alarmas_dia": 0.5714285714285714
+      },
+      {
+        "modelo": "Anticipación: Con variables temporales (47)",
+        "fallas": 49,
+        "anticipadas_%": 59.183673469387756,
+        "anticipadas_con_precursor_%": 82.85714285714286,
+        "anticipadas_sin_precursor_%": 0.0,
+        "minutos_antes_promedio": 3.7586206896551726,
+        "falsas_alarmas_dia": 0.5238095238095238
+      }
+    ],
+    "no visto": [
+      {
+        "modelo": "Umbral fijo",
+        "fallas": 26,
+        "anticipadas_%": 30.76923076923077,
+        "anticipadas_con_precursor_%": 40.0,
+        "anticipadas_sin_precursor_%": 0.0,
+        "minutos_antes_promedio": 2.375,
+        "falsas_alarmas_dia": 1.25
+      },
+      {
+        "modelo": "XGBoost detección (hito 3)",
+        "fallas": 26,
+        "anticipadas_%": 26.923076923076923,
+        "anticipadas_con_precursor_%": 35.0,
+        "anticipadas_sin_precursor_%": 0.0,
+        "minutos_antes_promedio": 2.142857142857143,
+        "falsas_alarmas_dia": 0.16666666666666666
+      },
+      {
+        "modelo": "Anticipación: Sin memoria (9 variables)",
+        "fallas": 26,
+        "anticipadas_%": 57.692307692307686,
+        "anticipadas_con_precursor_%": 75.0,
+        "anticipadas_sin_precursor_%": 0.0,
+        "minutos_antes_promedio": 3.7333333333333334,
+        "falsas_alarmas_dia": 0.6666666666666666
+      },
+      {
+        "modelo": "Anticipación: Con variables temporales (47)",
+        "fallas": 26,
+        "anticipadas_%": 61.53846153846154,
+        "anticipadas_con_precursor_%": 80.0,
+        "anticipadas_sin_precursor_%": 0.0,
+        "minutos_antes_promedio": 3.75,
+        "falsas_alarmas_dia": 0.3333333333333333
+      }
+    ]
+  },
+  "deteccion": [
+    {
+      "modelo": "XGBoost hito 3 (9 variables)",
+      "pr_auc": 0.9636314245775809,
+      "precision": 0.975071907957814,
+      "recall": 0.8984098939929329,
+      "f1": 0.9351724137931035,
+      "recall_incidentes": 1.0,
+      "mttd_min": 0.9591836734693877,
+      "falsas_alarmas_dia": 0.23809523809523808
+    },
+    {
+      "modelo": "XGBoost temporal (47 variables)",
+      "pr_auc": 0.9892059204855705,
+      "precision": 0.9730215827338129,
+      "recall": 0.9558303886925795,
+      "f1": 0.964349376114082,
+      "recall_incidentes": 1.0,
+      "mttd_min": 1.1428571428571428,
+      "falsas_alarmas_dia": 0.047619047619047616
+    }
+  ],
+  "combinado": [
+    {
+      "index": "Umbral fijo",
+      "fallas": 49.0,
+      "recall_incidentes": 0.8571428571428571,
+      "anticipadas": 11.0,
+      "mttd_min": 1.4761904761904763,
+      "falsas_alarmas_dia": 1.7619047619047619
+    },
+    {
+      "index": "XGBoost hito 3",
+      "fallas": 49.0,
+      "recall_incidentes": 1.0,
+      "anticipadas": 12.0,
+      "mttd_min": 0.9591836734693877,
+      "falsas_alarmas_dia": 0.23809523809523808
+    },
+    {
+      "index": "Combinado (detección temporal + anticipación)",
+      "fallas": 49.0,
+      "recall_incidentes": 1.0,
+      "anticipadas": 30.0,
+      "mttd_min": -0.8571428571428571,
+      "falsas_alarmas_dia": 0.5714285714285714
+    }
+  ],
+  "minutos_antes": [
+    1.0,
+    5.0,
+    5.0,
+    5.0,
+    3.0,
+    5.0,
+    4.0,
+    4.0,
+    4.0,
+    3.0,
+    5.0,
+    2.0,
+    3.0,
+    5.0,
+    2.0,
+    5.0,
+    5.0,
+    1.0,
+    5.0,
+    4.0,
+    2.0,
+    5.0,
+    1.0,
+    5.0,
+    3.0,
+    5.0,
+    4.0,
+    3.0,
+    5.0
+  ],
+  "importancia": {
+    "latencia_media_media_5": 0.3163999915122986,
+    "uso_conexiones_bd_media_5": 0.16769999265670776,
+    "tasa_error_media_5": 0.1348000019788742,
+    "uso_conexiones_bd": 0.07890000194311142,
+    "tasa_error": 0.05400000140070915,
+    "latencia_media": 0.03819999843835831,
+    "solicitudes_por_min_media_15": 0.025699999183416367,
+    "tasa_error_media_15": 0.01600000075995922,
+    "latencia_desv": 0.01489999983459711,
+    "uso_conexiones_bd_rezago_1": 0.013899999670684338,
+    "solicitudes_por_min_media_5": 0.011800000444054604,
+    "latencia_media_rezago_1": 0.011599999852478504,
+    "tasa_error_rezago_1": 0.010999999940395355,
+    "latencia_p95_rezago_1": 0.00839999970048666,
+    "solicitudes_por_min": 0.007300000172108412
+  },
+  "umbrales": {
+    "Sin memoria (9 variables)": 0.958545516282826,
+    "Con variables temporales (47)": 0.8985089189127341
+  }
+}
