@@ -1,0 +1,118 @@
+{
+  "resultados": [
+    {
+      "motor": "pandas",
+      "factor": 1,
+      "filas": 172800,
+      "segundos": 0.16484332084655762,
+      "memoria_MB": 11.577732,
+      "control": 1089445.4895723735
+    },
+    {
+      "motor": "pandas",
+      "factor": 5,
+      "filas": 864000,
+      "segundos": 1.3606362342834473,
+      "memoria_MB": 60.480132,
+      "control": 5447227.447861867
+    },
+    {
+      "motor": "pandas",
+      "factor": 10,
+      "filas": 1728000,
+      "segundos": 3.196850538253784,
+      "memoria_MB": 120.960132,
+      "control": 10894454.895723736
+    },
+    {
+      "motor": "pandas",
+      "factor": 25,
+      "filas": 4320000,
+      "segundos": 9.487910509109497,
+      "memoria_MB": 304.992132,
+      "control": 27236137.239309333
+    },
+    {
+      "motor": "pandas",
+      "factor": 50,
+      "filas": 8640000,
+      "segundos": 19.164475440979004,
+      "memoria_MB": 611.712132,
+      "control": 54472274.47861867
+    },
+    {
+      "motor": "Spark local[*]",
+      "factor": 1,
+      "filas": 172800,
+      "segundos": 4.581560134887695,
+      "memoria_MB": null,
+      "control": 1089445.4895723735
+    },
+    {
+      "motor": "Spark local[*]",
+      "factor": 5,
+      "filas": 864000,
+      "segundos": 12.364798069000244,
+      "memoria_MB": null,
+      "control": 5447227.447861873
+    },
+    {
+      "motor": "Spark local[*]",
+      "factor": 10,
+      "filas": 1728000,
+      "segundos": 15.25204062461853,
+      "memoria_MB": null,
+      "control": 10894454.895723872
+    },
+    {
+      "motor": "Spark local[*]",
+      "factor": 25,
+      "filas": 4320000,
+      "segundos": 33.22529911994934,
+      "memoria_MB": null,
+      "control": 27236137.239309076
+    },
+    {
+      "motor": "Spark local[*]",
+      "factor": 50,
+      "filas": 8640000,
+      "segundos": 65.94256544113159,
+      "memoria_MB": null,
+      "control": 54472274.47861567
+    }
+  ],
+  "nucleos": 8,
+  "version_spark": "4.3.0",
+  "control": [
+    {
+      "factor": 1,
+      "Spark local[*]": 1089445.4895723735,
+      "pandas": 1089445.4895723735,
+      "diferencia_relativa": 0.0
+    },
+    {
+      "factor": 5,
+      "Spark local[*]": 5447227.447861873,
+      "pandas": 5447227.447861867,
+      "diferencia_relativa": 1.0258311225624028e-15
+    },
+    {
+      "factor": 10,
+      "Spark local[*]": 10894454.895723872,
+      "pandas": 10894454.895723736,
+      "diferencia_relativa": 1.2480945324509231e-14
+    },
+    {
+      "factor": 25,
+      "Spark local[*]": 27236137.239309076,
+      "pandas": 27236137.239309333,
+      "diferencia_relativa": 9.437646327574106e-15
+    },
+    {
+      "factor": 50,
+      "Spark local[*]": 54472274.47861567,
+      "pandas": 54472274.47861867,
+      "diferencia_relativa": 5.498454816934479e-14
+    }
+  ]
+}
