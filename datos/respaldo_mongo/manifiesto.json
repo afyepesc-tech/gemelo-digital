@@ -1,0 +1,59 @@
+{
+  "fecha": "2026-11-24T19:58:24",
+  "base": "gemelo_digital",
+  "version_mongodb": "9.0.4",
+  "formato": "Extended JSON (relaxed), una linea por documento, gzip",
+  "colecciones": [
+    {
+      "coleccion": "escenarios",
+      "documentos": 120,
+      "archivo": "escenarios.jsonl.gz",
+      "megabytes": 0.01,
+      "sha256": "dac10d8a138dcb5097aa8c00ae90b76eeedafefa8018315e1a9ee4d1f01554de",
+      "indices": [
+        {
+          "id_simulacion": 1
+        }
+      ]
+    },
+    {
+      "coleccion": "fallas",
+      "documentos": 289,
+      "archivo": "fallas.jsonl.gz",
+      "megabytes": 0.01,
+      "sha256": "b468d73181cc65f551727fb22227cb82c246ebb1dcf4d8a28e14418994453143",
+      "indices": [
+        {
+          "id_simulacion": 1,
+          "id_falla": 1
+        }
+      ]
+    },
+    {
+      "coleccion": "telemetry",
+      "documentos": 172800,
+      "archivo": "telemetry.jsonl.gz",
+      "megabytes": 6.2,
+      "sha256": "80dfb578de71a0fb5b7cb5e13829e45827a5e22c7a9fec0ee464df60cf5a3958",
+      "indices": [
+        {
+          "id_simulacion": 1,
+          "minuto": 1
+        }
+      ]
+    },
+    {
+      "coleccion": "request_logs",
+      "documentos": 223538,
+      "archivo": "request_logs.jsonl.gz",
+      "megabytes": 2.03,
+      "sha256": "8edca56bb7d9786d456c47f5bdf4dbc0578d03a39db35dbef77eb25d35307370",
+      "indices": [
+        {
+          "id_simulacion": 1,
+          "t_llegada": 1
+        }
+      ]
+    }
+  ]
+}
