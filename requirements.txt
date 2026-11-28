@@ -7,6 +7,7 @@ matplotlib
 seaborn
 joblib
 jupyter
+ipykernel
 pymongo
 fastapi
 uvicorn
@@ -19,3 +20,7 @@ pyarrow
 xgboost
 mlxtend
 statsmodels
+pyspark
+pytest
+python-multipart
+httpx

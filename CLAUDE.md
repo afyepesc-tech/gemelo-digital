@@ -1,0 +1,149 @@
+# CLAUDE.md: contexto del proyecto para Claude Code
+
+Este archivo resume una conversación larga de trabajo (noviembre de 2026) en la que se construyó el proyecto paso a paso. Léelo completo antes de continuar.
+
+## 1. Qué es el proyecto
+
+**Gemelo digital de una plataforma de pagos para detectar y anticipar incidentes con minería de datos.** Es el proyecto integrador de la materia **Minería de datos** (Universidad San Mateo), con apoyo de Modelado y Simulación y de SRE + Observabilidad.
+
+- **Equipo:** Andres Felipe Yepes Castillo (dueño del repo, usuario GitHub `afyepesc-tech`, correo afyepesc@sanmateo.edu.co) y Yurley Molina González. Hay invitaciones también a `ymolinag-wq`, `bccubillosa-arch` y `cenevaa-design`.
+- **Repositorio:** https://github.com/afyepesc-tech/gemelo-digital (privado). En local está en `C:\proyectos\gemelo-digital`.
+- **Pregunta:** ¿un modelo de minería de datos detecta y anticipa incidentes mejor que la alerta por umbral fijo (p95 > 800 ms o error > 2 % durante 2 minutos), medido en recall de incidentes, falsas alarmas por día y MTTD?
+- **Hipótesis:**
+  - **H1:** las variables temporales permiten anticipar el incidente.
+  - **H2:** un detector entrenado solo con tráfico normal encuentra fallas nunca vistas.
+  - **H3:** los incidentes se agrupan solos según su causa.
+
+**Las tres hipótesis ya están confirmadas.**
+
+## 2. Entorno (Windows 11, PowerShell 5.1)
+
+- **Equipo:** portátil ASUS VivoBook, i5-1035G1 (8 hilos), 20 GB de RAM.
+- **Software:** Python 3.13.14 en `.venv`, MongoDB Server 9.0.4 (servicio de Windows) + Compass, Java OpenJDK 17 (`JAVA_HOME` de usuario), PySpark 4.3.0 en `local[*]`, VS Code con las extensiones Python y Jupyter.
+- **Kernel de Jupyter:** `.venv` o "Python (gemelo-digital)". **Nunca** el Python de WindowsApps.
+- **`.env`:** `MONGO_URI=mongodb://localhost:27017` y `MONGO_DB=gemelo_digital`. Se crea con `Set-Content -Encoding ascii`; con `utf8`, PowerShell 5.1 agrega un BOM y python-dotenv falla.
+- **Notebooks:** se ejecutan desde la terminal con `jupyter nbconvert --to notebook --execute --inplace analisis\NN_x.ipynb --ExecutePreprocessor.timeout=1800`. Ejecutarlos en VS Code dio problemas: no guardaba las salidas.
+- **Avisos normales que no son errores:** Spark muestra `winutils.exe` y `NativeCodeLoader`; PySpark avisa que no soporta del todo pandas 3; joblib muestra un `KeyError` del resource_tracker en Windows. **Spark no debe escribir archivos** (no hay winutils): solo lee Parquet y hace `collect()`.
+- **Iniciar todo:**
+  ```powershell
+  cd C:\proyectos\gemelo-digital; .\.venv\Scripts\Activate.ps1; if ((Get-Service MongoDB).Status -ne "Running") { Start-Process powershell -Verb RunAs -Wait -ArgumentList "-Command Start-Service MongoDB" }; git pull; code .
+  ```
+- **Apagar todo:**
+  ```powershell
+  Stop-Process -Name Code -ErrorAction SilentlyContinue; Start-Process powershell -Verb RunAs -Wait -ArgumentList "-Command Stop-Service MongoDB"; deactivate
+  ```
+
+## 3. Estructura del repositorio
+
+| Carpeta o archivo | Contenido |
+|---|---|
+| `simulador/` | SimPy: `config.py` (parámetros), `plataforma.py` (modelo de colas: 2 workers API, pool BD de 3, pasarela del banco), `fallas.py` (4 tipos de falla con precursor y rampa), `agregacion.py` (ventanas de 1 min y etiquetas), `generar_escenarios.py` (120 escenarios hacia MongoDB, en paralelo), `validar.py`, `logs.py` (logs de texto), `correr_base.py`, `correr_fallas.py` |
+| `lakehouse/` | `pipeline_elt.py` (bronce → plata → oro en Parquet, con manifiesto SHA-256 y reporte de calidad) y `diagrama.py` |
+| `modelos/` | `preparacion.py` (partición por escenarios, semilla 42), `variables_temporales.py` (47 variables), `metricas.py` (por minuto y por evento), `datos.py` (carga), `artefactos/` (`*.joblib` ignorados por git; `particion.json` y `variables_temporales.json` sí se suben), `resultados/h*.json` |
+| `analisis/` | Notebooks 01–13: EDA simulada, EDA del NAB, regresión, árboles, evaluación en prueba, anomalías, PCA y clustering, reglas de asociación, anticipación, series de tiempo, NLP de logs, escalabilidad y recomendador |
+| `scripts/` | `respaldo_mongo.py` (exportar o restaurar), `prueba_spark.py`, `reconstruir.ps1` (reconstruye todo en un PC nuevo) |
+| `datos/` | `respaldo_mongo/` (8 MB, sí se sube). `NAB/`, `lake/bronce|plata|oro/` y `*.csv` están en `.gitignore` |
+| `docs/` | Documentos de cada hito (00 a 08), `evidencias/` (PNG), `presentaciones/Corte1_gemelo_digital.pptx`, `Guia_levantar_proyecto.docx` |
+| `api/` | API FastAPI del hito 7 (ver `api/README.md`) |
+| `tablero/` | Tablero HTML del hito 7 (lo sirve la API en `/tablero/`) |
+| `tests/` | Pruebas de la API con pytest |
+| `INSTALACION.md` | Guía completa para levantar el proyecto en otro PC |
+
+**MongoDB `gemelo_digital`:**
+
+| Colección | Documentos |
+|---|---|
+| `escenarios` | 120 |
+| `telemetry` | 172.800 (índice único `id_simulacion + minuto`) |
+| `fallas` | 289 |
+| `request_logs` | 223.538 (un escenario de muestra) |
+| `logs_aplicacion` | 107.902 (índice de texto) |
+| `prueba` | 1 (la prueba de conexión del inicio) |
+
+## 4. Plan en 8 hitos y estado (avance total: 87 %)
+
+| Hito | Peso | Estado |
+|---|---|---|
+| 1. Equipos y dataset | 15 % | ✔ |
+| 2. Lakehouse, ELT, datos limpios y EDA | 12 % | ✔ |
+| 3. Primer modelo (regresión regularizada, árboles, RF, XGBoost) | 15 % | ✔ |
+| 4. Anomalías, PCA, clustering, reglas y presentación del Corte 1 | 13 % | ✔ |
+| 5. Variables temporales, series de tiempo y NLP | 13 % | ✔ |
+| 6. Escalabilidad (PySpark) y recomendador | 10 % | ✔ (documento `docs/08_escalabilidad.md`) |
+| 7. FastAPI segura, tablero, MLOps, ética y gobernanza | 15 % | 7.1 API ✔, 7.2 tablero ✔ y 7.3 MLOps ✔ (= 87 %, cada una de las 5 partes vale 3 %); faltan ficha/ética (7.4) y pruebas/runbook/postmortem (7.5), y el documento del hito 7 |
+| 8. Informe final y sustentación | 7 % | Pendiente |
+
+**Pendiente inmediato:**
+1. Hacer commit de `INSTALACION.md`, `README.md`, `requirements.txt`, `scripts/reconstruir.ps1` y `docs/Guia_levantar_proyecto.docx`. Están en el disco pero todavía no tienen commit.
+2. ~~Paso 6.3, recomendador~~ ✔ hecho: `modelos/runbook.py`, `modelos/recomendador.py`, `analisis/13_recomendador.ipynb`, `h6_recomendador.json`, `modelo_recomendador.joblib`, figuras H6_02 a H6_04.
+3. ~~Documento del hito 6~~ ✔ `docs/08_escalabilidad.md` (78 %).
+4. **Hito 7:**
+   - ~~API FastAPI~~ ✔ 7.1: `api/` (aplicacion.py, main.py, seguridad.py, esquemas.py, almacen.py, servicio_modelos.py, README.md), `tests/test_api.py` (20 pruebas), `scripts/configurar_api.py`, `scripts/crear_usuario.py`. Roles admin/operador/analista. Usuarios y auditoría en MongoDB (`usuarios`, `auditoria`). Se ejecuta con `uvicorn api.main:app --host 127.0.0.1 --port 8000`. Necesita `JWT_SECRETO` en `.env`.
+   - ~~Tablero~~ ✔ 7.2: `tablero/` (index.html, estilos.css, app.js; Chart.js 4.4.1 de cdnjs, CSP estricta), servido por la API en `/tablero/`; datos en `api/tablero_datos.py` (`/datos/escenarios`). Evidencias H7_01 a H7_03 (capturas del navegador).
+   - ~~MLOps~~ ✔ 7.3: `modelos/registro.py` (registrar, verificar, recalcular, promover, retirar, listar) → `modelos/registro/registro_modelos.json` (en git) + `README.md`; `modelos/deriva.py` (PSI) → `h7_deriva.json`, figura H7_04. La API verifica el SHA-256 de cada .joblib contra el registro ANTES de cargarlo (`ModeloNoConfiable`); ruta `/modelos/registro`. 23 pruebas.
+   - **Error corregido en 7.3:** `modelo_anticipacion.joblib` 1.0.0 contenía el modelo de detección (variable `m` reutilizada en la celda 12 del notebook 09). Se corrigió el notebook, se reejecutó (métricas del hito 5 idénticas; solo cambió la importancia de variables, H5_04, y la frase de `docs/07`), versión 1.1.0 en producción y 1.0.0 retirada. Las capturas H7_01-03 se rehicieron con el modelo correcto.
+   - Ficha del modelo (model card), análisis de sesgos (quincena frente a día normal) y gobernanza.
+   - Pruebas de seguridad, runbook y postmortem.
+5. **Hito 8:** informe final sobre la plantilla de la Universidad San Mateo (todavía no la tenemos) y sustentación.
+
+## 5. Resultados clave (para no recalcular)
+
+- **Dataset:**
+  - 120 escenarios de 1 día: 96 estándar, 12 normales y 12 con la falla no vista.
+  - 172.800 minutos y 289 fallas. Incidente activo en el 3,89 % de los minutos e `incidente_5min` en el 0,84 %.
+  - El 67 % de las fallas tiene precursor.
+- **Partición:** 65 escenarios de entrenamiento, 22 de validación, 21 de prueba y 12 no vistos (estratificada por grupo y quincena).
+- **Variables del primer modelo:** 9. Sin `exito_transacciones`, que es redundante con `tasa_error` (Spearman −0,97).
+- **Prueba (49 fallas):**
+
+| Modelo | Fallas detectadas | MTTD | Falsas alarmas/día | Precisión |
+|---|---|---|---|---|
+| Umbral fijo | 85,7 % | 1,48 min | 1,76 | — |
+| **XGBoost (elegido)** | 100 % | 0,96 min | **0,24** | **0,975** |
+| Random Forest | 100 % | **0,45 min** | 0,43 | — |
+
+  El umbral fijo detecta solo el 53 % de las saturaciones y da 5,4 falsas alarmas por día en quincena (los modelos, 0).
+- **Anomalías (H2):**
+  - LOF: 98 % de las fallas en prueba y 100 % en los escenarios no vistos, con MTTD negativo.
+  - Isolation Forest: 57 % en el simulador, pero 73 % de las ventanas del NAB (la regla z > 3 da 25 %).
+- **Clustering (H3):** k = 8 por silueta. Homogeneidad 0,956, completitud 0,63 (los grupos separan además la severidad). La falla no vista forma su propio grupo (10 de 13). PCA: 3 componentes explican el 91 %.
+- **Anticipación (H1):**
+  - El modelo temporal avisa antes el 82,9 % de las fallas con precursor (frente a 34 % del modelo de detección), con unos 4 minutos de anticipación y 0,52 falsas alarmas por día.
+  - Sistema combinado: MTTD de −0,86 min.
+  - Detección con variables temporales: PR-AUC 0,989 y 0,05 falsas alarmas por día.
+- **Series de tiempo:**
+  - Holt-Winters: MAPE de 6,2 % en la demanda (el ingenuo, 11,6 %).
+  - ARIMA no aportó (el residuo ya es ruido blanco).
+  - Una serie de una sola variable detecta solo el 50 %.
+- **NLP:** 107.902 líneas reducidas a 29 plantillas. TF-IDF + regresión logística da F1 = 1,0 en el tipo de falla de los minutos con falla. Lo numérico es mejor para decir si hay o no falla; combinados dan lo mejor.
+- **Recomendador (6.3):** k-NN (k = 5) sobre 12 síntomas de los primeros 3 minutos + reglas H4 + k-means H4 + logs H5 (voto 0,5/0,2/0,2/0,6). Novedad si la distancia al vecino supera el cuantil 0,99 de la base o si los logs dicen una causa que no está en la base. Base: 214 incidentes (entrenamiento + validación). Prueba: 100 % de acciones correctas desde el minuto 2. No vistos a 3 min: 84,6 % (9 de 13 `lentitud_pasarela` se escalan, 4 se confunden con latencia). Postmortem: 80,8 %. 10 escenarios nuevos con logs (semillas 9000+): 84,8 % sin logs, 100 % con logs. Las reglas solas aciertan poco (~50 %).
+- **Deriva (7.3):** PSI ≤ 0,03 en validación/prueba/no vistos. Crecimiento hipotético de 30 % (demanda ×1,3, latencias ×1,15): PSI 0,28 en demanda y 1,0-1,8 en latencias; la detección temporal mantiene recall 100 % pero las falsas alarmas suben de 0,05 a 3,1/día.
+- **Escalabilidad:** a 8,64 millones de filas, pandas tarda 19,2 s y Spark 65,9 s; los dos calculan lo mismo (diferencia < 1e-13). Al multiplicar los datos por 50, el tiempo de pandas crece unas 116 veces (según `h6_escalabilidad.json`) y el de Spark unas 14 veces.
+
+## 6. Forma de trabajar acordada con el usuario (respetar siempre)
+
+1. **Paso a paso:** no pasar al siguiente paso sin cerrar el actual. Cada paso termina con commit y push.
+2. **Avance:** indicar el **porcentaje acumulado** al final de cada respuesta, según los pesos de la tabla de la sección 4.
+3. **Evidencias:** todas van al informe final. Registrar cada una como *"Figura Hn.m – descripción (Hito n)"*. Los gráficos se guardan en `docs/evidencias/` con el prefijo del hito (`H6_01_...png`).
+4. **Idioma y tono:** todo en **español**. Los documentos para la universidad van con tono de estudiante universitario, natural y sencillo, que no suene a texto de IA, con buena estructura y la información completa.
+5. **Formato:** los trabajos escritos de las materias van sobre la **plantilla de la Universidad San Mateo**. Si no hay plantilla, se hace un diseño sobrio y se avisa.
+6. **Cierre del día:** cuando diga *"dejemos aquí por hoy"*, dar un **resumen del estado** (avance y qué sigue), el **comando de una línea para apagar todo** y el **comando de una línea para iniciar todo**.
+7. **Comandos:** siempre para Windows y PowerShell, y listos para copiar.
+8. **Antes de entregar:** probar el código. Los notebooks se generan con scripts constructores (`construir_nb_XX.py`, que no están en el repo) y se ejecutan con nbconvert.
+9. **Honestidad en los resultados:** reportar también lo que no funcionó, como ARIMA, Isolation Forest en el simulador o Spark más lento en un solo equipo.
+
+## 7. Detalles técnicos que conviene recordar
+
+- **Métricas por evento (`modelos/metricas.py`):**
+  - Una alerta en los 5 minutos previos a una falla cuenta como anticipación, no como falsa alarma.
+  - MTTD = primer minuto con alerta − inicio + 1; puede ser negativo.
+  - Falsa alarma = inicio de una alerta fuera de un incidente y fuera de `incidente_5min`.
+- **Umbral fijo:** `alerta_umbral_fijo(df)`, que exige 2 minutos seguidos.
+- **Artefactos guardados** (diccionario `{modelo, umbral, variables, escalado, descripcion}`):
+  - Hito 3: `modelo_logistica`, `modelo_arbol`, `modelo_random`, `modelo_xgboost`.
+  - Hito 4: `modelo_isolation_forest`, `modelo_lof`, `modelo_kmeans_incidentes`.
+  - Hito 5: `modelo_anticipacion`, `modelo_deteccion_temporal`, `modelo_logs_nlp`.
+  - Otros: `modelo_regresion_latencia` y `escalador.joblib`.
+- **Tablas oro** (`datos/lake/oro/`): `telemetria_minuto`, `incidentes` (una fila por falla), `kpi_slo_escenario`, `nab_validacion`, `modelado/*` y `modelado_temporal/*`.
+- **Semillas fijas en todo:** el simulador usa SEMILLA_MAESTRA 2026 y la partición usa 42. Los resultados se reproducen.
+- **Commits:** el usuario los hace a mano con mensajes del tipo `Hito X.Y: descripcion`. Se le dan los comandos `git add`, `git commit` y `git push`.
