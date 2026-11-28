@@ -1,0 +1,208 @@
+{
+  "base_incidentes": 214,
+  "k": 5,
+  "minutos_operacion": 3,
+  "cuantil_novedad": 0.99,
+  "umbral_novedad": 1.1741,
+  "pesos": {
+    "vecinos": 0.5,
+    "reglas": 0.2,
+    "kmeans": 0.2,
+    "logs": 0.6
+  },
+  "seleccion_k_validacion": [
+    {
+      "k": 1,
+      "acierto solo vecinos": 1.0,
+      "acierto combinado": 0.9038
+    },
+    {
+      "k": 3,
+      "acierto solo vecinos": 1.0,
+      "acierto combinado": 0.9038
+    },
+    {
+      "k": 5,
+      "acierto solo vecinos": 1.0,
+      "acierto combinado": 0.9038
+    },
+    {
+      "k": 7,
+      "acierto solo vecinos": 1.0,
+      "acierto combinado": 0.9038
+    },
+    {
+      "k": 9,
+      "acierto solo vecinos": 1.0,
+      "acierto combinado": 0.9038
+    },
+    {
+      "k": 15,
+      "acierto solo vecinos": 1.0,
+      "acierto combinado": 0.9038
+    }
+  ],
+  "resultados_por_minutos": [
+    {
+      "minutos": "1 min",
+      "conjunto": "prueba",
+      "incidentes": 49,
+      "acción correcta (combinado)": 0.9592,
+      "solo vecinos (tipo)": 0.9592,
+      "solo reglas (tipo)": 0.3265,
+      "solo k-means (tipo)": 0.6939,
+      "ingenuo (más frecuente)": 0.3061,
+      "falla nueva -> escalar": NaN,
+      "conocida mandada a escalar": 0.0,
+      "umbral novedad": 3.2768
+    },
+    {
+      "minutos": "1 min",
+      "conjunto": "no_visto",
+      "incidentes": 26,
+      "acción correcta (combinado)": 0.5769,
+      "solo vecinos (tipo)": 0.4231,
+      "solo reglas (tipo)": 0.1923,
+      "solo k-means (tipo)": 0.4615,
+      "ingenuo (más frecuente)": 0.2308,
+      "falla nueva -> escalar": 0.2308,
+      "conocida mandada a escalar": 0.0,
+      "umbral novedad": 3.2768
+    },
+    {
+      "minutos": "2 min",
+      "conjunto": "prueba",
+      "incidentes": 49,
+      "acción correcta (combinado)": 1.0,
+      "solo vecinos (tipo)": 1.0,
+      "solo reglas (tipo)": 0.4694,
+      "solo k-means (tipo)": 0.8367,
+      "ingenuo (más frecuente)": 0.3061,
+      "falla nueva -> escalar": NaN,
+      "conocida mandada a escalar": 0.0,
+      "umbral novedad": 1.8654
+    },
+    {
+      "minutos": "2 min",
+      "conjunto": "no_visto",
+      "incidentes": 26,
+      "acción correcta (combinado)": 0.7308,
+      "solo vecinos (tipo)": 0.5,
+      "solo reglas (tipo)": 0.1923,
+      "solo k-means (tipo)": 0.5385,
+      "ingenuo (más frecuente)": 0.2308,
+      "falla nueva -> escalar": 0.4615,
+      "conocida mandada a escalar": 0.0,
+      "umbral novedad": 1.8654
+    },
+    {
+      "minutos": "3 min",
+      "conjunto": "prueba",
+      "incidentes": 49,
+      "acción correcta (combinado)": 1.0,
+      "solo vecinos (tipo)": 1.0,
+      "solo reglas (tipo)": 0.5306,
+      "solo k-means (tipo)": 0.9388,
+      "ingenuo (más frecuente)": 0.3061,
+      "falla nueva -> escalar": NaN,
+      "conocida mandada a escalar": 0.0,
+      "umbral novedad": 1.1741
+    },
+    {
+      "minutos": "3 min",
+      "conjunto": "no_visto",
+      "incidentes": 26,
+      "acción correcta (combinado)": 0.8462,
+      "solo vecinos (tipo)": 0.5,
+      "solo reglas (tipo)": 0.3077,
+      "solo k-means (tipo)": 0.6538,
+      "ingenuo (más frecuente)": 0.2308,
+      "falla nueva -> escalar": 0.6923,
+      "conocida mandada a escalar": 0.0,
+      "umbral novedad": 1.1741
+    },
+    {
+      "minutos": "5 min",
+      "conjunto": "prueba",
+      "incidentes": 49,
+      "acción correcta (combinado)": 1.0,
+      "solo vecinos (tipo)": 1.0,
+      "solo reglas (tipo)": 0.5306,
+      "solo k-means (tipo)": 1.0,
+      "ingenuo (más frecuente)": 0.3061,
+      "falla nueva -> escalar": NaN,
+      "conocida mandada a escalar": 0.0,
+      "umbral novedad": 1.0466
+    },
+    {
+      "minutos": "5 min",
+      "conjunto": "no_visto",
+      "incidentes": 26,
+      "acción correcta (combinado)": 0.9231,
+      "solo vecinos (tipo)": 0.5,
+      "solo reglas (tipo)": 0.2308,
+      "solo k-means (tipo)": 0.8846,
+      "ingenuo (más frecuente)": 0.2308,
+      "falla nueva -> escalar": 0.8462,
+      "conocida mandada a escalar": 0.0,
+      "umbral novedad": 1.0466
+    },
+    {
+      "minutos": "completo",
+      "conjunto": "prueba",
+      "incidentes": 49,
+      "acción correcta (combinado)": 1.0,
+      "solo vecinos (tipo)": 1.0,
+      "solo reglas (tipo)": 0.3878,
+      "solo k-means (tipo)": 1.0,
+      "ingenuo (más frecuente)": 0.3061,
+      "falla nueva -> escalar": NaN,
+      "conocida mandada a escalar": 0.0,
+      "umbral novedad": 0.8697
+    },
+    {
+      "minutos": "completo",
+      "conjunto": "no_visto",
+      "incidentes": 26,
+      "acción correcta (combinado)": 0.9231,
+      "solo vecinos (tipo)": 0.5,
+      "solo reglas (tipo)": 0.1923,
+      "solo k-means (tipo)": 0.8846,
+      "ingenuo (más frecuente)": 0.2308,
+      "falla nueva -> escalar": 0.8462,
+      "conocida mandada a escalar": 0.0,
+      "umbral novedad": 0.8697
+    }
+  ],
+  "prueba_3min_correcto": 1.0,
+  "no_visto_3min_correcto": 0.8461538461538461,
+  "postmortem_3min_correcto": 0.8076923076923077,
+  "escenarios_nuevos_logs": {
+    "fallas": 33,
+    "sin logs (acción correcta, la nueva se escala)": 0.8485,
+    "con logs (acción del tipo real)": 1.0,
+    "con logs (acción útil: tipo real o escalar)": 1.0
+  },
+  "runbook": {
+    "latencia": {
+      "codigo": "RB-01",
+      "accion": "Revisar consultas lentas en la base de datos y desviar lecturas a la replica"
+    },
+    "errores": {
+      "codigo": "RB-02",
+      "accion": "Activar reintentos con espera y abrir caso con el banco (pasarela con errores 502)"
+    },
+    "saturacion": {
+      "codigo": "RB-03",
+      "accion": "Liberar conexiones del pool de la BD y reiniciar el proceso que las retiene"
+    },
+    "lentitud_pasarela": {
+      "codigo": "RB-04",
+      "accion": "Bajar el timeout hacia el banco, encolar pagos y conmutar al banco de respaldo"
+    },
+    "desconocido": {
+      "codigo": "RB-00",
+      "accion": "Incidente no reconocido: escalar al comandante de incidentes y diagnosticar a mano"
+    }
+  }
+}
