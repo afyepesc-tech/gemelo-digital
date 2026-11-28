@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tablero de incidentes</title>
+  <link rel="stylesheet" href="estilos.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="barra">
+    <div>
+      <h1>Gemelo digital · Tablero de incidentes</h1>
+      <p class="sub">Plataforma de pagos simulada · SLIs, SLOs, alertas y runbook</p>
+    </div>
+    <div id="sesion" class="sesion oculto">
+      <span id="quien"></span>
+      <button id="salir" class="boton secundario" type="button">Salir</button>
+    </div>
+  </header>
+
+  <!-- Inicio de sesion -->
+  <main id="vista-login" class="login">
+    <form id="form-login" class="tarjeta" autocomplete="on">
+      <h2>Iniciar sesión</h2>
+      <label>Usuario <input id="usuario" name="username" required maxlength="40" autocomplete="username"></label>
+      <label>Contraseña <input id="clave" name="password" type="password" required maxlength="128" autocomplete="current-password"></label>
+      <button class="boton" type="submit">Entrar</button>
+      <p id="error-login" class="error" role="alert"></p>
+    </form>
+  </main>
+
+  <!-- Tablero -->
+  <main id="vista-tablero" class="oculto">
+    <section class="filtros">
+      <label>Escenario
+        <select id="escenario"></select>
+      </label>
+      <div class="reproductor">
+        <button id="reproducir" class="boton" type="button">▶ Reproducir el día</button>
+        <input id="cursor" type="range" min="0" max="1439" value="1439" aria-label="Minuto del día">
+        <span id="hora-cursor" class="mono">23:59</span>
+      </div>
+    </section>
+    <p id="aviso" class="aviso oculto"></p>
+
+    <section class="kpis" aria-label="SLIs del día">
+      <div class="kpi"><span class="kpi-titulo">Disponibilidad</span><span id="k-disp" class="kpi-valor">—</span><span id="k-disp-slo" class="kpi-pie"></span></div>
+      <div class="kpi"><span class="kpi-titulo">Minutos con p95 ≤ 800 ms</span><span id="k-p95" class="kpi-valor">—</span><span id="k-p95-slo" class="kpi-pie"></span></div>
+      <div class="kpi"><span class="kpi-titulo">Presupuesto de error usado (día)</span><span id="k-pres" class="kpi-valor">—</span><span class="kpi-pie">SLO 99,5 % → 7,2 min/día</span></div>
+      <div class="kpi"><span class="kpi-titulo">Minutos en incidente</span><span id="k-inc" class="kpi-valor">—</span><span id="k-fallas" class="kpi-pie"></span></div>
+    </section>
+
+    <section class="fila">
+      <div class="tarjeta estado-actual">
+        <h2>Estado en el minuto <span id="estado-minuto" class="mono"></span></h2>
+        <p id="estado-chip" class="chip">—</p>
+        <dl class="datos">
+          <dt>Prob. de incidente (detección)</dt><dd id="e-det">—</dd>
+          <dt>Prob. de incidente en 5 min (anticipación)</dt><dd id="e-ant">—</dd>
+          <dt>Alerta de umbral fijo</dt><dd id="e-fijo">—</dd>
+        </dl>
+        <div id="e-rec" class="recomendacion oculto"></div>
+      </div>
+      <div class="tarjeta">
+        <h2>Modelo frente al umbral fijo (este día)</h2>
+        <table class="tabla">
+          <thead><tr><th></th><th>Umbral fijo</th><th>Modelo (detección + anticipación)</th></tr></thead>
+          <tbody id="comparacion"></tbody>
+        </table>
+        <p class="nota">Una alerta en los 5 minutos previos a la falla cuenta como anticipación (MTTD ≤ 0). Falsa alarma = alerta que empieza fuera de un incidente.</p>
+      </div>
+    </section>
+
+    <section class="tarjeta grafico">
+      <h2>Latencia p95 (ms) <span class="leyenda"><i class="ley sli"></i>p95 <i class="ley slo"></i>SLO 800 ms <i class="ley inc"></i>incidente real</span></h2>
+      <div class="lienzo"><canvas id="g-latencia"></canvas></div>
+    </section>
+    <section class="tarjeta grafico">
+      <h2>Tasa de error (%) <span class="leyenda"><i class="ley sli"></i>error <i class="ley slo"></i>límite 2 % <i class="ley inc"></i>incidente real</span></h2>
+      <div class="lienzo"><canvas id="g-error"></canvas></div>
+    </section>
+    <section class="tarjeta grafico">
+      <h2>Alertas: modelo frente a umbral fijo <span class="leyenda"><i class="ley modelo"></i>alerta del modelo <i class="ley umbral"></i>alerta de umbral fijo <i class="ley inc"></i>incidente real</span></h2>
+      <div class="lienzo bajo"><canvas id="g-alertas"></canvas></div>
+    </section>
+    <section class="tarjeta grafico">
+      <h2>Probabilidades del modelo <span class="leyenda"><i class="ley modelo"></i>detección <i class="ley anticipa"></i>anticipación <i class="ley slo"></i>umbrales</span></h2>
+      <div class="lienzo"><canvas id="g-prob"></canvas></div>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Incidentes del día y acción recomendada (con 3 minutos observados)</h2>
+      <div class="desplazable">
+        <table class="tabla">
+          <thead><tr><th>Hora</th><th>Tipo real</th><th>Duración</th><th>MTTD umbral</th><th>MTTD modelo</th><th>Runbook</th><th>Acción recomendada</th><th>Confianza</th></tr></thead>
+          <tbody id="incidentes"></tbody>
+        </table>
+      </div>
+      <p class="nota">Clic en una fila para ver ese incidente de cerca. “—” en MTTD = la alerta no detectó la falla.</p>
+    </section>
+  </main>
+  <footer class="pie">Proyecto integrador de Minería de datos · Universidad San Mateo · datos simulados</footer>
+</body>
+</html>

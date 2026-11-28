@@ -1,0 +1,103 @@
+{
+  "metodo": "PSI con deciles de entrenamiento, minutos sin incidente",
+  "limites": {
+    "moderada": 0.1,
+    "fuerte": 0.25
+  },
+  "psi": {
+    "validacion": {
+      "solicitudes_por_min": 0.0274,
+      "latencia_media": 0.0046,
+      "latencia_p95": 0.004,
+      "latencia_desv": 0.0037,
+      "tasa_error": 0.0,
+      "longitud_cola": 0.0008,
+      "uso_conexiones_bd": 0.0007
+    },
+    "prueba": {
+      "solicitudes_por_min": 0.0062,
+      "latencia_media": 0.0013,
+      "latencia_p95": 0.0016,
+      "latencia_desv": 0.0015,
+      "tasa_error": 0.0,
+      "longitud_cola": 0.0017,
+      "uso_conexiones_bd": 0.0013
+    },
+    "no_visto": {
+      "solicitudes_por_min": 0.0273,
+      "latencia_media": 0.0033,
+      "latencia_p95": 0.0043,
+      "latencia_desv": 0.0024,
+      "tasa_error": 0.0,
+      "longitud_cola": 0.0013,
+      "uso_conexiones_bd": 0.0009
+    },
+    "prueba + crecimiento 30 %": {
+      "solicitudes_por_min": 0.2824,
+      "latencia_media": 1.7687,
+      "latencia_p95": 0.9978,
+      "latencia_desv": 1.2092,
+      "tasa_error": 0.0,
+      "longitud_cola": 0.0017,
+      "uso_conexiones_bd": 0.0013
+    }
+  },
+  "nivel": {
+    "validacion": {
+      "solicitudes_por_min": "estable",
+      "latencia_media": "estable",
+      "latencia_p95": "estable",
+      "latencia_desv": "estable",
+      "tasa_error": "estable",
+      "longitud_cola": "estable",
+      "uso_conexiones_bd": "estable"
+    },
+    "prueba": {
+      "solicitudes_por_min": "estable",
+      "latencia_media": "estable",
+      "latencia_p95": "estable",
+      "latencia_desv": "estable",
+      "tasa_error": "estable",
+      "longitud_cola": "estable",
+      "uso_conexiones_bd": "estable"
+    },
+    "no_visto": {
+      "solicitudes_por_min": "estable",
+      "latencia_media": "estable",
+      "latencia_p95": "estable",
+      "latencia_desv": "estable",
+      "tasa_error": "estable",
+      "longitud_cola": "estable",
+      "uso_conexiones_bd": "estable"
+    },
+    "prueba + crecimiento 30 %": {
+      "solicitudes_por_min": "fuerte",
+      "latencia_media": "fuerte",
+      "latencia_p95": "fuerte",
+      "latencia_desv": "fuerte",
+      "tasa_error": "estable",
+      "longitud_cola": "estable",
+      "uso_conexiones_bd": "estable"
+    }
+  },
+  "escenario_crecimiento": {
+    "demanda": 1.3,
+    "latencia": 1.15
+  },
+  "efecto_en_deteccion": {
+    "prueba": {
+      "fallas": 49,
+      "recall_incidentes": 1.0,
+      "anticipadas": 12,
+      "mttd_min": 1.1429,
+      "falsas_alarmas_dia": 0.0476
+    },
+    "prueba + crecimiento 30 %": {
+      "fallas": 49,
+      "recall_incidentes": 1.0,
+      "anticipadas": 14,
+      "mttd_min": 0.6939,
+      "falsas_alarmas_dia": 3.0952
+    }
+  }
+}

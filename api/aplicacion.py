@@ -1,0 +1,212 @@
+"""Construccion de la API segura del gemelo digital (Hito 7.1).
+
+Se separa de main.py para que las pruebas armen la app con un almacen en memoria.
+Ejecutar (desde la raiz del proyecto, con el entorno virtual activo):
+    uvicorn api.main:app --host 127.0.0.1 --port 8000
+Documentacion interactiva: http://127.0.0.1:8000/docs
+
+Roles:
+  admin     crea usuarios, lee la auditoria y puede usar todo
+  operador  pide predicciones y recomendaciones (el ingeniero de guardia)
+  analista  solo consulta la informacion de los modelos
+"""
+import os
+import time
+from typing import Optional
+
+import jwt
+from fastapi import Depends, FastAPI, HTTPException, Path, Query, Request, status
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from fastapi.staticfiles import StaticFiles
+
+from api import seguridad
+from api.almacen import AlmacenMongo, ahora
+from api.config import RAIZ, cargar_config
+from api.esquemas import (Prediccion, Recomendacion, SolicitudPrediccion, SolicitudRecomendacion, Token,
+                          UsuarioNuevo, UsuarioPublico)
+from api.servicio_modelos import ServicioModelos, a_python
+
+oauth2 = OAuth2PasswordBearer(tokenUrl="/auth/token", auto_error=False)
+CARPETA_TABLERO = os.path.join(RAIZ, "tablero")
+# Politica de seguridad de contenido del tablero: solo scripts propios y Chart.js desde cdnjs
+CSP_TABLERO = ("default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self'; "
+               "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+
+
+def crear_app(cfg=None, almacen=None, servicio=None, tablero=None):
+    """Fabrica de la aplicacion. Las pruebas le pasan un almacen en memoria."""
+    cfg = cfg or cargar_config()
+    almacen = almacen or AlmacenMongo(cfg.mongo_uri, cfg.mongo_db)
+    servicio = servicio or ServicioModelos()
+    limite = seguridad.LimiteIntentos(cfg.max_intentos_login, cfg.ventana_intentos_s)
+    estado_tablero = {"datos": tablero}
+
+    def datos_tablero():
+        if estado_tablero["datos"] is None:
+            try:
+                from api.tablero_datos import DatosTablero
+                estado_tablero["datos"] = DatosTablero(servicio)
+            except FileNotFoundError:
+                raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "No estan las tablas oro del lake")
+        return estado_tablero["datos"]
+
+    app = FastAPI(title="Gemelo digital de pagos - API de incidentes", version="1.0.0",
+                  description="Deteccion, anticipacion y recomendacion de acciones para incidentes (Hito 7).")
+    app.add_middleware(CORSMiddleware, allow_origins=list(cfg.origenes_cors), allow_methods=["GET", "POST"],
+                       allow_headers=["Authorization", "Content-Type"])
+
+    # ------------------------------------------------------------------ auditoria y cabeceras
+    @app.middleware("http")
+    async def auditoria(request: Request, call_next):
+        t0 = time.perf_counter()
+        request.state.usuario, request.state.rol, request.state.detalle = None, None, None
+        respuesta = await call_next(request)
+        respuesta.headers["X-Content-Type-Options"] = "nosniff"
+        respuesta.headers["X-Frame-Options"] = "DENY"
+        respuesta.headers["Referrer-Policy"] = "no-referrer"
+        respuesta.headers["Cache-Control"] = "no-store"
+        if request.url.path.startswith("/tablero"):
+            respuesta.headers["Content-Security-Policy"] = CSP_TABLERO
+        ruta = request.url.path
+        if ruta not in ("/", "/salud", "/docs", "/openapi.json", "/favicon.ico") and not ruta.startswith("/tablero"):
+            evento = {"fecha": ahora(), "usuario": request.state.usuario, "rol": request.state.rol,
+                      "metodo": request.method, "ruta": request.url.path, "estado": respuesta.status_code,
+                      "ip": request.client.host if request.client else None,
+                      "duracion_ms": round((time.perf_counter() - t0) * 1000, 1)}
+            if request.state.detalle:
+                evento["detalle"] = request.state.detalle
+            try:
+                almacen.auditar(evento)
+            except Exception:  # la auditoria no debe tumbar la API, pero se avisa en consola
+                print("ADVERTENCIA: no se pudo guardar el evento de auditoria", evento)
+        return respuesta
+
+    # ------------------------------------------------------------------ autenticacion
+    def usuario_actual(request: Request, token: Optional[str] = Depends(oauth2)):
+        error = HTTPException(status.HTTP_401_UNAUTHORIZED, "Token ausente, invalido o vencido",
+                              headers={"WWW-Authenticate": "Bearer"})
+        if not token:
+            raise error
+        try:
+            datos = seguridad.leer_token(cfg, token)
+        except jwt.InvalidTokenError:
+            raise error
+        u = almacen.buscar_usuario(datos["sub"])
+        if not u or not u.get("activo", True) or u["rol"] != datos["rol"]:
+            raise error
+        request.state.usuario, request.state.rol = u["usuario"], u["rol"]
+        return u
+
+    def requiere(*roles):
+        def dependencia(u=Depends(usuario_actual)):
+            if u["rol"] not in roles:
+                raise HTTPException(status.HTTP_403_FORBIDDEN, f"Se requiere uno de estos roles: {', '.join(roles)}")
+            return u
+        return dependencia
+
+    # ------------------------------------------------------------------ rutas
+    @app.get("/salud", tags=["sistema"])
+    def salud():
+        return {"estado": "ok", "modelos": list(servicio.version)}
+
+    @app.post("/auth/token", response_model=Token, tags=["autenticacion"])
+    def login(request: Request, form: OAuth2PasswordRequestForm = Depends()):
+        clave = f"{form.username}|{request.client.host if request.client else '-'}"
+        request.state.usuario = form.username[:40]
+        if limite.bloqueado(clave):
+            request.state.detalle = {"login": "bloqueado"}
+            raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS,
+                                "Demasiados intentos fallidos. Espere unos minutos.")
+        u = almacen.buscar_usuario(form.username)
+        if not seguridad.verificar(u["hash"] if u else None, form.password) or not u.get("activo", True):
+            limite.fallo(clave)
+            request.state.detalle = {"login": "fallido"}
+            raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Usuario o contrasena incorrectos",
+                                headers={"WWW-Authenticate": "Bearer"})
+        limite.exito(clave)
+        request.state.rol, request.state.detalle = u["rol"], {"login": "exitoso"}
+        return Token(access_token=seguridad.crear_token(cfg, u["usuario"], u["rol"]),
+                     expira_en_min=cfg.jwt_minutos, rol=u["rol"])
+
+    @app.get("/usuarios/yo", response_model=UsuarioPublico, tags=["usuarios"])
+    def yo(u=Depends(usuario_actual)):
+        return UsuarioPublico(**{k: u.get(k) for k in ("usuario", "rol", "nombre", "activo") if u.get(k) is not None})
+
+    @app.post("/usuarios", response_model=UsuarioPublico, status_code=201, tags=["usuarios"])
+    def crear_usuario(nuevo: UsuarioNuevo, request: Request, _=Depends(requiere("admin"))):
+        doc = {"usuario": nuevo.usuario, "hash": seguridad.hashear(nuevo.contrasena), "rol": nuevo.rol,
+               "nombre": nuevo.nombre, "activo": True, "creado": ahora()}
+        if not almacen.crear_usuario(doc):
+            raise HTTPException(status.HTTP_409_CONFLICT, "El usuario ya existe")
+        request.state.detalle = {"usuario_creado": nuevo.usuario, "rol": nuevo.rol}
+        return UsuarioPublico(usuario=nuevo.usuario, rol=nuevo.rol, nombre=nuevo.nombre)
+
+    @app.get("/usuarios", response_model=list[UsuarioPublico], tags=["usuarios"])
+    def listar_usuarios(_=Depends(requiere("admin"))):
+        return [UsuarioPublico(**{k: u.get(k) for k in ("usuario", "rol", "nombre", "activo") if u.get(k) is not None})
+                for u in almacen.listar_usuarios()]
+
+    @app.post("/prediccion", response_model=Prediccion, tags=["modelos"])
+    def prediccion(sol: SolicitudPrediccion, request: Request, _=Depends(requiere("operador", "admin"))):
+        r = a_python(servicio.predecir(sol.servicio, sol.minutos))
+        request.state.detalle = {"servicio": sol.servicio, "minuto": r["minuto"], "estado": r["estado"],
+                                 "p_deteccion": r["deteccion"]["probabilidad"],
+                                 "p_anticipacion": r["anticipacion"]["probabilidad"],
+                                 "version_modelos": r["version_modelos"]}
+        return r
+
+    @app.post("/recomendacion", response_model=Recomendacion, tags=["modelos"])
+    def recomendacion(sol: SolicitudRecomendacion, request: Request, _=Depends(requiere("operador", "admin"))):
+        try:
+            r = a_python(servicio.recomendar(sol.servicio, sol.inicio_incidente, sol.minutos, sol.lineas_log))
+        except ValueError as e:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(e))
+        request.state.detalle = {"servicio": sol.servicio, "inicio": sol.inicio_incidente,
+                                 "runbook": r["codigo_runbook"], "novedad": r["novedad"], "confianza": r["confianza"]}
+        return r
+
+    @app.get("/modelos", tags=["modelos"])
+    def modelos(_=Depends(requiere("analista", "operador", "admin"))):
+        return servicio.informacion()
+
+    @app.get("/modelos/registro", tags=["modelos"])
+    def registro_modelos(_=Depends(requiere("analista", "operador", "admin"))):
+        """Registro completo (MLOps): versiones, huellas, datos de entrenamiento, metricas e historial."""
+        from modelos.registro import leer
+        return leer()
+
+    @app.get("/auditoria", tags=["auditoria"])
+    def leer_auditoria(limite_eventos: int = Query(100, ge=1, le=1000, alias="limite"),
+                       usuario: Optional[str] = Query(None, max_length=40), _=Depends(requiere("admin"))):
+        return a_python(almacen.leer_auditoria(limite_eventos, usuario))
+
+    @app.get("/datos/escenarios", tags=["tablero"])
+    def escenarios(_=Depends(requiere("analista", "operador", "admin"))):
+        return datos_tablero().escenarios()
+
+    @app.get("/datos/escenarios/{esc}", tags=["tablero"])
+    def escenario(request: Request, esc: str = Path(pattern=r"^esc_\d{4}$"),
+                  _=Depends(requiere("analista", "operador", "admin"))):
+        r = datos_tablero().escenario(esc)
+        if r is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Escenario no encontrado")
+        request.state.detalle = {"escenario": esc}
+        return r
+
+    @app.get("/", include_in_schema=False)
+    def inicio():
+        return RedirectResponse("/tablero/")
+
+    if os.path.isdir(CARPETA_TABLERO):
+        app.mount("/tablero", StaticFiles(directory=CARPETA_TABLERO, html=True), name="tablero")
+
+    @app.exception_handler(Exception)
+    async def error_inesperado(request: Request, exc: Exception):
+        # No se devuelve el detalle interno al cliente (podria revelar rutas o datos)
+        print("ERROR no controlado:", repr(exc))
+        return JSONResponse(status_code=500, content={"detail": "Error interno"})
+
+    return app
+

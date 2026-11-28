@@ -1,0 +1,845 @@
+{
+  "descripcion": "Registro de modelos del gemelo digital (Hito 7.3)",
+  "modelos": {
+    "modelo_deteccion_temporal": {
+      "versiones": [
+        {
+          "version": "1.0.0",
+          "sha256": "c1608d4f03292a179ddb90c5e039f48f9a3fe7fc1f6da87319d976212d21a281",
+          "bytes": 644211,
+          "registrado": "2026-11-28T01:15:53+00:00",
+          "algoritmo": "XGBClassifier",
+          "tarea": "Deteccion: hay incidente en este minuto (incidente_actual)",
+          "hito": 5,
+          "notebook": "analisis/09_anticipacion.ipynb",
+          "descripcion": "XGBoost de detección con variables temporales",
+          "variables": 47,
+          "huella_datos": {
+            "combinado": "167b317afb5f96b0",
+            "archivos": {
+              "oro/modelado_temporal/entrenamiento.parquet": "b1592d6e0e7fa724",
+              "oro/modelado_temporal/validacion.parquet": "e5783e02638db300",
+              "modelos/artefactos/particion.json": "1728cf5f9559c373",
+              "modelos/artefactos/variables_temporales.json": "73c48d464012aa52"
+            },
+            "ejecucion_lakehouse": "2026-11-23T19:55:19",
+            "semillas": {
+              "simulador": 2026,
+              "particion": 42
+            }
+          },
+          "entorno": {
+            "python": "3.13.14",
+            "librerias": {
+              "scikit-learn": "1.9.1",
+              "xgboost": "3.4.1",
+              "pandas": "3.1.1",
+              "numpy": "2.5.5",
+              "joblib": "1.6.0"
+            },
+            "git_commit": "f1b43f1",
+            "git_cambios_sin_commit": true
+          },
+          "metricas": {
+            "prueba": {
+              "fallas": 49,
+              "recall_incidentes": 1.0,
+              "anticipadas": 12,
+              "mttd_min": 1.1429,
+              "falsas_alarmas_dia": 0.0476,
+              "pr_auc_minuto": 0.9892,
+              "objetivo": "incidente_actual"
+            },
+            "no_visto": {
+              "fallas": 26,
+              "recall_incidentes": 1.0,
+              "anticipadas": 6,
+              "mttd_min": 1.1538,
+              "falsas_alarmas_dia": 0.0833,
+              "pr_auc_minuto": 0.9965,
+              "objetivo": "incidente_actual"
+            },
+            "umbral": 0.893277
+          },
+          "nota": "Registro inicial: modelos de los hitos 3 a 6"
+        }
+      ],
+      "produccion": "1.0.0",
+      "estado": "produccion"
+    },
+    "modelo_anticipacion": {
+      "versiones": [
+        {
+          "version": "1.0.0",
+          "sha256": "4568dc744659d01f3a5781bfe79ff2f7e98e059d7a6cf32f6e0c109a60cc29ab",
+          "bytes": 644212,
+          "registrado": "2026-11-28T01:15:56+00:00",
+          "algoritmo": "XGBClassifier",
+          "tarea": "Anticipacion: empieza un incidente en los proximos 5 minutos (incidente_5min)",
+          "hito": 5,
+          "notebook": "analisis/09_anticipacion.ipynb",
+          "descripcion": "XGBoost de anticipación con variables temporales",
+          "variables": 47,
+          "huella_datos": {
+            "combinado": "167b317afb5f96b0",
+            "archivos": {
+              "oro/modelado_temporal/entrenamiento.parquet": "b1592d6e0e7fa724",
+              "oro/modelado_temporal/validacion.parquet": "e5783e02638db300",
+              "modelos/artefactos/particion.json": "1728cf5f9559c373",
+              "modelos/artefactos/variables_temporales.json": "73c48d464012aa52"
+            },
+            "ejecucion_lakehouse": "2026-11-23T19:55:19",
+            "semillas": {
+              "simulador": 2026,
+              "particion": 42
+            }
+          },
+          "entorno": {
+            "python": "3.13.14",
+            "librerias": {
+              "scikit-learn": "1.9.1",
+              "xgboost": "3.4.1",
+              "pandas": "3.1.1",
+              "numpy": "2.5.5",
+              "joblib": "1.6.0"
+            },
+            "git_commit": "f1b43f1",
+            "git_cambios_sin_commit": true
+          },
+          "metricas": {
+            "prueba": {
+              "fallas": 49,
+              "recall_incidentes": 1.0,
+              "anticipadas": 12,
+              "mttd_min": 1.1429,
+              "falsas_alarmas_dia": 0.0476,
+              "pr_auc_minuto": 0.0328,
+              "objetivo": "incidente_5min"
+            },
+            "no_visto": {
+              "fallas": 26,
+              "recall_incidentes": 1.0,
+              "anticipadas": 6,
+              "mttd_min": 1.1538,
+              "falsas_alarmas_dia": 0.0833,
+              "pr_auc_minuto": 0.0352,
+              "objetivo": "incidente_5min"
+            },
+            "umbral": 0.898509
+          },
+          "nota": "Registro inicial: modelos de los hitos 3 a 6",
+          "retirada": {
+            "fecha": "2026-11-28T01:20:09+00:00",
+            "motivo": "El archivo contenia el modelo de deteccion temporal, no el de anticipacion (error de nombres en el notebook 09). Detectado al recalcular metricas en el registro (Hito 7.3)."
+          }
+        },
+        {
+          "version": "1.1.0",
+          "sha256": "a5e5d1599a0d18dbe0377c6f0164d4f5b4b8d142b5ba4488624452b595f2484f",
+          "bytes": 649380,
+          "registrado": "2026-11-28T01:20:07+00:00",
+          "algoritmo": "XGBClassifier",
+          "tarea": "Anticipacion: empieza un incidente en los proximos 5 minutos (incidente_5min)",
+          "hito": 5,
+          "notebook": "analisis/09_anticipacion.ipynb",
+          "descripcion": "XGBoost de anticipación con variables temporales",
+          "variables": 47,
+          "huella_datos": {
+            "combinado": "167b317afb5f96b0",
+            "archivos": {
+              "oro/modelado_temporal/entrenamiento.parquet": "b1592d6e0e7fa724",
+              "oro/modelado_temporal/validacion.parquet": "e5783e02638db300",
+              "modelos/artefactos/particion.json": "1728cf5f9559c373",
+              "modelos/artefactos/variables_temporales.json": "73c48d464012aa52"
+            },
+            "ejecucion_lakehouse": "2026-11-23T19:55:19",
+            "semillas": {
+              "simulador": 2026,
+              "particion": 42
+            }
+          },
+          "entorno": {
+            "python": "3.13.14",
+            "librerias": {
+              "scikit-learn": "1.9.1",
+              "xgboost": "3.4.1",
+              "pandas": "3.1.1",
+              "numpy": "2.5.5",
+              "joblib": "1.6.0"
+            },
+            "git_commit": "f1b43f1",
+            "git_cambios_sin_commit": true
+          },
+          "metricas": {
+            "prueba": {
+              "fallas": 49,
+              "recall_incidentes": 0.9796,
+              "anticipadas": 29,
+              "mttd_min": -0.625,
+              "falsas_alarmas_dia": 0.5238,
+              "pr_auc_minuto": 0.4925,
+              "objetivo": "incidente_5min (minutos sin incidente)"
+            },
+            "no_visto": {
+              "fallas": 26,
+              "recall_incidentes": 1.0,
+              "anticipadas": 16,
+              "mttd_min": -1.0769,
+              "falsas_alarmas_dia": 0.3333,
+              "pr_auc_minuto": 0.5165,
+              "objetivo": "incidente_5min (minutos sin incidente)"
+            },
+            "umbral": 0.898509
+          },
+          "nota": "Correccion: la 1.0.0 guardaba por error el modelo de deteccion (variable m reutilizada en la celda 12 del notebook 09). Se re-ejecuto el notebook; las metricas reportadas del hito 5 no cambian.",
+          "metricas_recalculadas": "2026-11-28T01:20:31+00:00"
+        }
+      ],
+      "produccion": "1.1.0",
+      "estado": "produccion"
+    },
+    "modelo_lof": {
+      "versiones": [
+        {
+          "version": "1.0.0",
+          "sha256": "1e3f8b6342b744616aa4fa1ad510e1667212d4b5f0365f406462a348822746e2",
+          "bytes": 9141867,
+          "registrado": "2026-11-28T01:15:58+00:00",
+          "algoritmo": "LocalOutlierFactor",
+          "tarea": "Anomalias: red de seguridad para fallas nunca vistas (entrenado solo con trafico normal)",
+          "hito": 4,
+          "notebook": "analisis/06_anomalias.ipynb",
+          "descripcion": "LOF (novelty) entrenado solo con tráfico normal",
+          "variables": 9,
+          "huella_datos": {
+            "combinado": "00000136a064c279",
+            "archivos": {
+              "oro/modelado/entrenamiento.parquet": "2af692554a6629c8",
+              "modelos/artefactos/particion.json": "1728cf5f9559c373",
+              "modelos/artefactos/variables_temporales.json": "73c48d464012aa52"
+            },
+            "ejecucion_lakehouse": "2026-11-23T19:55:19",
+            "semillas": {
+              "simulador": 2026,
+              "particion": 42
+            }
+          },
+          "entorno": {
+            "python": "3.13.14",
+            "librerias": {
+              "scikit-learn": "1.9.1",
+              "xgboost": "3.4.1",
+              "pandas": "3.1.1",
+              "numpy": "2.5.5",
+              "joblib": "1.6.0"
+            },
+            "git_commit": "f1b43f1",
+            "git_cambios_sin_commit": true
+          },
+          "metricas": {
+            "prueba": {
+              "fallas": 49,
+              "recall_incidentes": 1.0,
+              "anticipadas": 29,
+              "mttd_min": -0.9388,
+              "falsas_alarmas_dia": 8.9524,
+              "pr_auc_minuto": 0.9454,
+              "objetivo": "incidente_actual"
+            },
+            "no_visto": {
+              "fallas": 26,
+              "recall_incidentes": 1.0,
+              "anticipadas": 19,
+              "mttd_min": -1.5,
+              "falsas_alarmas_dia": 7.5,
+              "pr_auc_minuto": 0.9705,
+              "objetivo": "incidente_actual"
+            },
+            "umbral": 1.64072
+          },
+          "nota": "Registro inicial: modelos de los hitos 3 a 6"
+        }
+      ],
+      "produccion": "1.0.0",
+      "estado": "produccion"
+    },
+    "modelo_recomendador": {
+      "versiones": [
+        {
+          "version": "1.0.0",
+          "sha256": "352621b61f1bf72bcfd9dddcd3ee700c944a595001308b960b16a0d7b957d178",
+          "bytes": 123439,
+          "registrado": "2026-11-28T01:16:02+00:00",
+          "algoritmo": "Recomendador",
+          "tarea": "Recomendacion de la accion del runbook (k vecinos + reglas + k-means + logs)",
+          "hito": 6,
+          "notebook": "analisis/13_recomendador.ipynb",
+          "descripcion": "k vecinos + reglas H4 + k-means H4 + logs H5 -> runbook (modelos/runbook.py)",
+          "variables": 12,
+          "huella_datos": {
+            "combinado": "c67d09de187bb993",
+            "archivos": {
+              "oro/telemetria_minuto.parquet": "e45fc1ce58e2886b",
+              "plata/fallas.parquet": "7230f563c62ccdb6",
+              "modelos/artefactos/particion.json": "1728cf5f9559c373",
+              "modelos/artefactos/variables_temporales.json": "73c48d464012aa52"
+            },
+            "ejecucion_lakehouse": "2026-11-23T19:55:19",
+            "semillas": {
+              "simulador": 2026,
+              "particion": 42
+            }
+          },
+          "entorno": {
+            "python": "3.13.14",
+            "librerias": {
+              "scikit-learn": "1.9.1",
+              "xgboost": "3.4.1",
+              "pandas": "3.1.1",
+              "numpy": "2.5.5",
+              "joblib": "1.6.0"
+            },
+            "git_commit": "f1b43f1",
+            "git_cambios_sin_commit": true
+          },
+          "metricas": {
+            "fuente": "modelos/resultados/h6_recomendador.json",
+            "prueba": {
+              "accion_correcta_3min": 1.0
+            },
+            "no_visto": {
+              "accion_correcta_3min": 0.8462
+            },
+            "escenarios_nuevos_con_logs": {
+              "fallas": 33,
+              "sin logs (acción correcta, la nueva se escala)": 0.8485,
+              "con logs (acción del tipo real)": 1.0,
+              "con logs (acción útil: tipo real o escalar)": 1.0
+            }
+          },
+          "nota": "Registro inicial: modelos de los hitos 3 a 6"
+        }
+      ],
+      "produccion": "1.0.0",
+      "estado": "produccion"
+    },
+    "modelo_kmeans_incidentes": {
+      "versiones": [
+        {
+          "version": "1.0.0",
+          "sha256": "e5e8704ad3fae3d816d514b538f172686d61ddfeaf568ca31e50c632bc483c94",
+          "bytes": 4223,
+          "registrado": "2026-11-28T01:16:02+00:00",
+          "algoritmo": "KMeans",
+          "tarea": "Agrupamiento de incidentes por sintomas (lo usa el recomendador)",
+          "hito": 4,
+          "notebook": "analisis/07_pca_clustering.ipynb",
+          "descripcion": "",
+          "variables": 12,
+          "huella_datos": {
+            "combinado": "8f697f6a0dd56419",
+            "archivos": {
+              "oro/incidentes.parquet": "9879eae064901325",
+              "modelos/artefactos/particion.json": "1728cf5f9559c373",
+              "modelos/artefactos/variables_temporales.json": "73c48d464012aa52"
+            },
+            "ejecucion_lakehouse": "2026-11-23T19:55:19",
+            "semillas": {
+              "simulador": 2026,
+              "particion": 42
+            }
+          },
+          "entorno": {
+            "python": "3.13.14",
+            "librerias": {
+              "scikit-learn": "1.9.1",
+              "xgboost": "3.4.1",
+              "pandas": "3.1.1",
+              "numpy": "2.5.5",
+              "joblib": "1.6.0"
+            },
+            "git_commit": "f1b43f1",
+            "git_cambios_sin_commit": true
+          },
+          "metricas": {
+            "fuente": "modelos/resultados/h4_clustering.json",
+            "nota": "metricas reportadas en el notebook del modelo"
+          },
+          "nota": "Registro inicial: modelos de los hitos 3 a 6"
+        }
+      ],
+      "produccion": "1.0.0",
+      "estado": "componente"
+    },
+    "modelo_logs_nlp": {
+      "versiones": [
+        {
+          "version": "1.0.0",
+          "sha256": "619495597d29e0ae1896e9c42a667610789b4337c1ee29ed87e8a524fe32d04a",
+          "bytes": 13783,
+          "registrado": "2026-11-28T01:16:02+00:00",
+          "algoritmo": "LogisticRegression",
+          "tarea": "Tipo de falla a partir de los logs (TF-IDF + regresion logistica; lo usa el recomendador)",
+          "hito": 5,
+          "notebook": "analisis/11_logs_nlp.ipynb",
+          "descripcion": "",
+          "variables": null,
+          "huella_datos": {
+            "combinado": "2d8b5316ae541c0f",
+            "archivos": {
+              "modelos/artefactos/particion.json": "1728cf5f9559c373",
+              "modelos/artefactos/variables_temporales.json": "73c48d464012aa52"
+            },
+            "ejecucion_lakehouse": "2026-11-23T19:55:19",
+            "semillas": {
+              "simulador": 2026,
+              "particion": 42
+            }
+          },
+          "entorno": {
+            "python": "3.13.14",
+            "librerias": {
+              "scikit-learn": "1.9.1",
+              "xgboost": "3.4.1",
+              "pandas": "3.1.1",
+              "numpy": "2.5.5",
+              "joblib": "1.6.0"
+            },
+            "git_commit": "f1b43f1",
+            "git_cambios_sin_commit": true
+          },
+          "metricas": {
+            "fuente": "modelos/resultados/h5_logs_nlp.json",
+            "nota": "metricas reportadas en el notebook del modelo"
+          },
+          "nota": "Registro inicial: modelos de los hitos 3 a 6"
+        }
+      ],
+      "produccion": "1.0.0",
+      "estado": "componente"
+    },
+    "escalador": {
+      "versiones": [
+        {
+          "version": "1.0.0",
+          "sha256": "723aefeca56188b02f3e27cdc83b2f2bd0513555f83dda8c80bdd547a31c3217",
+          "bytes": 1167,
+          "registrado": "2026-11-28T01:16:02+00:00",
+          "algoritmo": "StandardScaler",
+          "tarea": "Estandarizacion de las 9 variables base (lo usa LOF)",
+          "hito": 3,
+          "notebook": "analisis/03_modelos_regresion.ipynb",
+          "descripcion": "",
+          "variables": null,
+          "huella_datos": {
+            "combinado": "00000136a064c279",
+            "archivos": {
+              "oro/modelado/entrenamiento.parquet": "2af692554a6629c8",
+              "modelos/artefactos/particion.json": "1728cf5f9559c373",
+              "modelos/artefactos/variables_temporales.json": "73c48d464012aa52"
+            },
+            "ejecucion_lakehouse": "2026-11-23T19:55:19",
+            "semillas": {
+              "simulador": 2026,
+              "particion": 42
+            }
+          },
+          "entorno": {
+            "python": "3.13.14",
+            "librerias": {
+              "scikit-learn": "1.9.1",
+              "xgboost": "3.4.1",
+              "pandas": "3.1.1",
+              "numpy": "2.5.5",
+              "joblib": "1.6.0"
+            },
+            "git_commit": "f1b43f1",
+            "git_cambios_sin_commit": true
+          },
+          "metricas": {},
+          "nota": "Registro inicial: modelos de los hitos 3 a 6"
+        }
+      ],
+      "produccion": "1.0.0",
+      "estado": "componente"
+    },
+    "modelo_xgboost": {
+      "versiones": [
+        {
+          "version": "1.0.0",
+          "sha256": "3af1a32d94c99a9c2606fb0a635df075df3f0b05724a1b2f39f85416c3692c57",
+          "bytes": 351260,
+          "registrado": "2026-11-28T01:16:02+00:00",
+          "algoritmo": "XGBClassifier",
+          "tarea": "Deteccion con 9 variables (reemplazado por el modelo temporal: menos falsas alarmas)",
+          "hito": 3,
+          "notebook": "analisis/04_modelos_arboles.ipynb",
+          "descripcion": "XGBoost",
+          "variables": 9,
+          "huella_datos": {
+            "combinado": "0f04dc1595486e20",
+            "archivos": {
+              "oro/modelado/entrenamiento.parquet": "2af692554a6629c8",
+              "oro/modelado/validacion.parquet": "33b58e65891acbbc",
+              "modelos/artefactos/particion.json": "1728cf5f9559c373",
+              "modelos/artefactos/variables_temporales.json": "73c48d464012aa52"
+            },
+            "ejecucion_lakehouse": "2026-11-23T19:55:19",
+            "semillas": {
+              "simulador": 2026,
+              "particion": 42
+            }
+          },
+          "entorno": {
+            "python": "3.13.14",
+            "librerias": {
+              "scikit-learn": "1.9.1",
+              "xgboost": "3.4.1",
+              "pandas": "3.1.1",
+              "numpy": "2.5.5",
+              "joblib": "1.6.0"
+            },
+            "git_commit": "f1b43f1",
+            "git_cambios_sin_commit": true
+          },
+          "metricas": {
+            "prueba": {
+              "fallas": 49,
+              "recall_incidentes": 1.0,
+              "anticipadas": 12,
+              "mttd_min": 0.9592,
+              "falsas_alarmas_dia": 0.2381,
+              "pr_auc_minuto": 0.9636,
+              "objetivo": "incidente_actual"
+            },
+            "no_visto": {
+              "fallas": 26,
+              "recall_incidentes": 1.0,
+              "anticipadas": 7,
+              "mttd_min": 0.8077,
+              "falsas_alarmas_dia": 0.1667,
+              "pr_auc_minuto": 0.9847,
+              "objetivo": "incidente_actual"
+            },
+            "umbral": 0.966469
+          },
+          "nota": "Registro inicial: modelos de los hitos 3 a 6"
+        }
+      ],
+      "produccion": null,
+      "estado": "archivado"
+    },
+    "modelo_random": {
+      "versiones": [
+        {
+          "version": "1.0.0",
+          "sha256": "463b2b061c049eb10d82a5b74f87c98da9b081eced768f986cf845d4553e192d",
+          "bytes": 8544508,
+          "registrado": "2026-11-28T01:16:05+00:00",
+          "algoritmo": "RandomForestClassifier",
+          "tarea": "Deteccion con Random Forest (9 variables)",
+          "hito": 3,
+          "notebook": "analisis/04_modelos_arboles.ipynb",
+          "descripcion": "Random Forest",
+          "variables": 9,
+          "huella_datos": {
+            "combinado": "0f04dc1595486e20",
+            "archivos": {
+              "oro/modelado/entrenamiento.parquet": "2af692554a6629c8",
+              "oro/modelado/validacion.parquet": "33b58e65891acbbc",
+              "modelos/artefactos/particion.json": "1728cf5f9559c373",
+              "modelos/artefactos/variables_temporales.json": "73c48d464012aa52"
+            },
+            "ejecucion_lakehouse": "2026-11-23T19:55:19",
+            "semillas": {
+              "simulador": 2026,
+              "particion": 42
+            }
+          },
+          "entorno": {
+            "python": "3.13.14",
+            "librerias": {
+              "scikit-learn": "1.9.1",
+              "xgboost": "3.4.1",
+              "pandas": "3.1.1",
+              "numpy": "2.5.5",
+              "joblib": "1.6.0"
+            },
+            "git_commit": "f1b43f1",
+            "git_cambios_sin_commit": true
+          },
+          "metricas": {
+            "prueba": {
+              "fallas": 49,
+              "recall_incidentes": 1.0,
+              "anticipadas": 19,
+              "mttd_min": 0.449,
+              "falsas_alarmas_dia": 0.4286,
+              "pr_auc_minuto": 0.9657,
+              "objetivo": "incidente_actual"
+            },
+            "no_visto": {
+              "fallas": 26,
+              "recall_incidentes": 1.0,
+              "anticipadas": 13,
+              "mttd_min": 0.0,
+              "falsas_alarmas_dia": 0.25,
+              "pr_auc_minuto": 0.9854,
+              "objetivo": "incidente_actual"
+            },
+            "umbral": 0.796253
+          },
+          "nota": "Registro inicial: modelos de los hitos 3 a 6"
+        }
+      ],
+      "produccion": null,
+      "estado": "archivado"
+    },
+    "modelo_arbol": {
+      "versiones": [
+        {
+          "version": "1.0.0",
+          "sha256": "03de8efcebb5ddbf403b4e9405ac7c2338500b81a9c6357a5ce59430d2a1eac3",
+          "bytes": 22834,
+          "registrado": "2026-11-28T01:16:06+00:00",
+          "algoritmo": "DecisionTreeClassifier",
+          "tarea": "Deteccion con arbol de decision (9 variables)",
+          "hito": 3,
+          "notebook": "analisis/04_modelos_arboles.ipynb",
+          "descripcion": "Árbol de decisión",
+          "variables": 9,
+          "huella_datos": {
+            "combinado": "0f04dc1595486e20",
+            "archivos": {
+              "oro/modelado/entrenamiento.parquet": "2af692554a6629c8",
+              "oro/modelado/validacion.parquet": "33b58e65891acbbc",
+              "modelos/artefactos/particion.json": "1728cf5f9559c373",
+              "modelos/artefactos/variables_temporales.json": "73c48d464012aa52"
+            },
+            "ejecucion_lakehouse": "2026-11-23T19:55:19",
+            "semillas": {
+              "simulador": 2026,
+              "particion": 42
+            }
+          },
+          "entorno": {
+            "python": "3.13.14",
+            "librerias": {
+              "scikit-learn": "1.9.1",
+              "xgboost": "3.4.1",
+              "pandas": "3.1.1",
+              "numpy": "2.5.5",
+              "joblib": "1.6.0"
+            },
+            "git_commit": "f1b43f1",
+            "git_cambios_sin_commit": true
+          },
+          "metricas": {
+            "prueba": {
+              "fallas": 49,
+              "recall_incidentes": 0.9796,
+              "anticipadas": 16,
+              "mttd_min": 0.4792,
+              "falsas_alarmas_dia": 0.619,
+              "pr_auc_minuto": 0.9419,
+              "objetivo": "incidente_actual"
+            },
+            "no_visto": {
+              "fallas": 26,
+              "recall_incidentes": 1.0,
+              "anticipadas": 8,
+              "mttd_min": 0.4615,
+              "falsas_alarmas_dia": 0.4167,
+              "pr_auc_minuto": 0.9638,
+              "objetivo": "incidente_actual"
+            },
+            "umbral": 0.952119
+          },
+          "nota": "Registro inicial: modelos de los hitos 3 a 6"
+        }
+      ],
+      "produccion": null,
+      "estado": "archivado"
+    },
+    "modelo_logistica": {
+      "versiones": [
+        {
+          "version": "1.0.0",
+          "sha256": "676a5c1fdc796f5876e691494a5c368c1782efc9d0837faf9eebc2b31d7f2b1d",
+          "bytes": 1205,
+          "registrado": "2026-11-28T01:16:07+00:00",
+          "algoritmo": "LogisticRegression",
+          "tarea": "Deteccion con regresion logistica regularizada (9 variables)",
+          "hito": 3,
+          "notebook": "analisis/03_modelos_regresion.ipynb",
+          "descripcion": "Regresión logística L1 C=0.1",
+          "variables": 9,
+          "huella_datos": {
+            "combinado": "0f04dc1595486e20",
+            "archivos": {
+              "oro/modelado/entrenamiento.parquet": "2af692554a6629c8",
+              "oro/modelado/validacion.parquet": "33b58e65891acbbc",
+              "modelos/artefactos/particion.json": "1728cf5f9559c373",
+              "modelos/artefactos/variables_temporales.json": "73c48d464012aa52"
+            },
+            "ejecucion_lakehouse": "2026-11-23T19:55:19",
+            "semillas": {
+              "simulador": 2026,
+              "particion": 42
+            }
+          },
+          "entorno": {
+            "python": "3.13.14",
+            "librerias": {
+              "scikit-learn": "1.9.1",
+              "xgboost": "3.4.1",
+              "pandas": "3.1.1",
+              "numpy": "2.5.5",
+              "joblib": "1.6.0"
+            },
+            "git_commit": "f1b43f1",
+            "git_cambios_sin_commit": true
+          },
+          "metricas": {
+            "prueba": {
+              "fallas": 49,
+              "recall_incidentes": 1.0,
+              "anticipadas": 10,
+              "mttd_min": 1.2653,
+              "falsas_alarmas_dia": 1.1429,
+              "pr_auc_minuto": 0.9627,
+              "objetivo": "incidente_actual"
+            },
+            "no_visto": {
+              "fallas": 26,
+              "recall_incidentes": 1.0,
+              "anticipadas": 9,
+              "mttd_min": 0.8462,
+              "falsas_alarmas_dia": 1.25,
+              "pr_auc_minuto": 0.9736,
+              "objetivo": "incidente_actual"
+            },
+            "umbral": 0.977027
+          },
+          "nota": "Registro inicial: modelos de los hitos 3 a 6"
+        }
+      ],
+      "produccion": null,
+      "estado": "archivado"
+    },
+    "modelo_isolation_forest": {
+      "versiones": [
+        {
+          "version": "1.0.0",
+          "sha256": "1ff44c10c70fa59235b5bca37a85ab92cac45025d4122476291be31d8e10c449",
+          "bytes": 3419665,
+          "registrado": "2026-11-28T01:16:09+00:00",
+          "algoritmo": "IsolationForest",
+          "tarea": "Anomalias con Isolation Forest (descartado en el simulador: 57 % de fallas)",
+          "hito": 4,
+          "notebook": "analisis/06_anomalias.ipynb",
+          "descripcion": "Isolation Forest entrenado solo con tráfico normal",
+          "variables": 9,
+          "huella_datos": {
+            "combinado": "00000136a064c279",
+            "archivos": {
+              "oro/modelado/entrenamiento.parquet": "2af692554a6629c8",
+              "modelos/artefactos/particion.json": "1728cf5f9559c373",
+              "modelos/artefactos/variables_temporales.json": "73c48d464012aa52"
+            },
+            "ejecucion_lakehouse": "2026-11-23T19:55:19",
+            "semillas": {
+              "simulador": 2026,
+              "particion": 42
+            }
+          },
+          "entorno": {
+            "python": "3.13.14",
+            "librerias": {
+              "scikit-learn": "1.9.1",
+              "xgboost": "3.4.1",
+              "pandas": "3.1.1",
+              "numpy": "2.5.5",
+              "joblib": "1.6.0"
+            },
+            "git_commit": "f1b43f1",
+            "git_cambios_sin_commit": true
+          },
+          "metricas": {
+            "prueba": {
+              "fallas": 49,
+              "recall_incidentes": 0.7143,
+              "anticipadas": 3,
+              "mttd_min": 2.3429,
+              "falsas_alarmas_dia": 4.8571,
+              "pr_auc_minuto": 0.7251,
+              "objetivo": "incidente_actual"
+            },
+            "no_visto": {
+              "fallas": 26,
+              "recall_incidentes": 0.8462,
+              "anticipadas": 5,
+              "mttd_min": 3.5909,
+              "falsas_alarmas_dia": 1.5833,
+              "pr_auc_minuto": 0.8605,
+              "objetivo": "incidente_actual"
+            },
+            "umbral": 0.681805
+          },
+          "nota": "Registro inicial: modelos de los hitos 3 a 6"
+        }
+      ],
+      "produccion": null,
+      "estado": "archivado"
+    },
+    "modelo_regresion_latencia": {
+      "versiones": [
+        {
+          "version": "1.0.0",
+          "sha256": "f2ab9d3844027b27094ba3588708b50200745748795979af4508465e403df484",
+          "bytes": 922,
+          "registrado": "2026-11-28T01:16:12+00:00",
+          "algoritmo": "Lasso",
+          "tarea": "Regresion de la latencia p95 (ejercicio de regresion regularizada)",
+          "hito": 3,
+          "notebook": "analisis/03_modelos_regresion.ipynb",
+          "descripcion": "",
+          "variables": 9,
+          "huella_datos": {
+            "combinado": "00000136a064c279",
+            "archivos": {
+              "oro/modelado/entrenamiento.parquet": "2af692554a6629c8",
+              "modelos/artefactos/particion.json": "1728cf5f9559c373",
+              "modelos/artefactos/variables_temporales.json": "73c48d464012aa52"
+            },
+            "ejecucion_lakehouse": "2026-11-23T19:55:19",
+            "semillas": {
+              "simulador": 2026,
+              "particion": 42
+            }
+          },
+          "entorno": {
+            "python": "3.13.14",
+            "librerias": {
+              "scikit-learn": "1.9.1",
+              "xgboost": "3.4.1",
+              "pandas": "3.1.1",
+              "numpy": "2.5.5",
+              "joblib": "1.6.0"
+            },
+            "git_commit": "f1b43f1",
+            "git_cambios_sin_commit": true
+          },
+          "metricas": {
+            "fuente": "modelos/resultados/h3_regresion.json",
+            "nota": "metricas reportadas en el notebook del modelo"
+          },
+          "nota": "Registro inicial: modelos de los hitos 3 a 6"
+        }
+      ],
+      "produccion": null,
+      "estado": "experimento"
+    }
+  },
+  "actualizado": "2026-11-28T01:20:31+00:00"
+}
