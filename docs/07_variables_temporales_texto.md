@@ -52,7 +52,8 @@ En los escenarios con la falla no vista, el modelo temporal anticipa el 80 % de 
 - **H1 se confirma.** Se pasó de avisar antes el 34 % de las fallas con precursor (modelo de detección) al 83 %, con una mediana de **4 minutos de anticipación** y menos de una falsa alarma por día.
 - **La mayor parte de la ganancia viene de entrenar para el objetivo correcto.** Un modelo pensado para anticipar, aun sin memoria, ya llega al 77 %. Las variables temporales suman 6 puntos y, sobre todo, reducen las falsas alarmas en los escenarios no vistos.
 - **Las fallas abruptas no se pueden anticipar:** 0 % con todos los métodos. Es un límite real, no del modelo. Ahí solo queda detectar rápido.
-- **Las variables más usadas** por el modelo de anticipación son las medias de 5 minutos de la latencia media (0,32), del uso del pool (0,17) y de la tasa de error (0,13).
+- **Las variables más usadas** por el modelo de anticipación están repartidas. Las que más pesan son el uso del pool (0,063) y la latencia media (0,062) del minuto actual, seguidas de la media de 5 minutos de la tasa de error (0,039). En conjunto, las variables temporales suman el 76 % de la importancia, y 7 de las 10 primeras son temporales (por ejemplo, el z de 15 minutos de la latencia media y la pendiente de 5 minutos del p95).
+  *Corrección (hito 7.3): en la primera versión de este documento las importancias eran las del modelo de detección temporal, por un error de nombres en el notebook 09 que también hizo que se guardara el modelo equivocado como artefacto de anticipación. Se detectó al construir el registro de modelos (ver `modelos/registro/README.md`). Las métricas de anticipación de esta sección no cambian, porque se calcularon con el modelo correcto.*
 - **En detección,** las variables temporales casi no cambian el recall, que ya era del 100 %, pero reducen las falsas alarmas de 0,24 a 0,05 por día (5 veces menos).
 
 ## 3. Series de tiempo
