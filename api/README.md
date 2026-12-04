@@ -64,6 +64,7 @@ El tablero no tiene scripts ni estilos en línea, y se sirve con una política C
 - **Tokens:** JWT firmado con HS256, con vencimiento de 30 minutos. Se rechazan los tokens vencidos, los que no tienen firma (`alg=none`) y los firmados con otra clave. El rol del token tiene que coincidir con el que está guardado en la base.
 - **Fuerza bruta:** después de 5 intentos fallidos en 5 minutos para el mismo usuario e IP, el login responde 429.
 - **Login:** el mensaje de error es el mismo si el usuario no existe o si la contraseña está mal, para no revelar qué usuarios existen.
+- **Nombres de usuario:** no distinguen mayúsculas. Se guardan y se buscan en minúscula (`Admin_1` entra como `admin_1`), así que no se pueden crear dos cuentas que solo cambien en mayúsculas. La contraseña sí distingue mayúsculas.
 - **Validación con pydantic:**
   - rangos (tasa de error y uso del pool entre 0 y 1, latencias ≥ 0, etc.);
   - minutos consecutivos;

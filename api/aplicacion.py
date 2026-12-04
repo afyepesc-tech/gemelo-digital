@@ -25,7 +25,7 @@ from api import seguridad
 from api.almacen import AlmacenMongo, ahora
 from api.config import RAIZ, cargar_config
 from api.esquemas import (Prediccion, Recomendacion, SolicitudPrediccion, SolicitudRecomendacion, Token,
-                          UsuarioNuevo, UsuarioPublico)
+                          UsuarioNuevo, UsuarioPublico, normalizar_usuario)
 from api.servicio_modelos import ServicioModelos, a_python
 
 oauth2 = OAuth2PasswordBearer(tokenUrl="/auth/token", auto_error=False)
@@ -113,13 +113,14 @@ def crear_app(cfg=None, almacen=None, servicio=None, tablero=None):
 
     @app.post("/auth/token", response_model=Token, tags=["autenticacion"])
     def login(request: Request, form: OAuth2PasswordRequestForm = Depends()):
-        clave = f"{form.username}|{request.client.host if request.client else '-'}"
-        request.state.usuario = form.username[:40]
+        nombre = normalizar_usuario(form.username)   # 'Admin_1' entra como 'admin_1'
+        clave = f"{nombre}|{request.client.host if request.client else '-'}"
+        request.state.usuario = nombre[:40]
         if limite.bloqueado(clave):
             request.state.detalle = {"login": "bloqueado"}
             raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS,
                                 "Demasiados intentos fallidos. Espere unos minutos.")
-        u = almacen.buscar_usuario(form.username)
+        u = almacen.buscar_usuario(nombre)
         if not seguridad.verificar(u["hash"] if u else None, form.password) or not u.get("activo", True):
             limite.fallo(clave)
             request.state.detalle = {"login": "fallido"}

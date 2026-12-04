@@ -87,6 +87,18 @@ def test_login_no_revela_si_el_usuario_existe(entorno):
     assert a.json() == b.json()
 
 
+def test_usuario_no_distingue_mayusculas(entorno):
+    c = entorno["cliente"]
+    r = c.post("/auth/token", data={"username": "  Oper1 ", "password": entorno["claves"]["oper1"]})
+    assert r.status_code == 200 and r.json()["rol"] == "operador"
+    # La contrasena si distingue mayusculas
+    assert c.post("/auth/token", data={"username": "OPER1", "password": entorno["claves"]["oper1"].upper()}).status_code == 401
+    # Un admin no puede crear 'OPER1' como cuenta distinta de 'oper1'
+    ad = token(entorno, "admin1")
+    dup = {"usuario": "OPER1", "contrasena": "Segura-" + secrets.token_hex(4) + "X", "rol": "analista"}
+    assert c.post("/usuarios", headers=ad, json=dup).status_code == 409
+
+
 def test_inyeccion_en_usuario_no_funciona(entorno):
     r = entorno["cliente"].post("/auth/token", data={"username": '{"$ne": null}', "password": "x"})
     assert r.status_code == 401
@@ -201,6 +213,34 @@ def test_prediccion_normal_e_incidente(entorno, datos):
 
 
 # ----------------------------------------------------------------------------- recomendacion
+def test_lof_exige_dos_minutos_seguidos(datos):
+    # LOF se valido con 2 minutos seguidos sobre el umbral (notebook 06). Con 1 solo minuto daba ~9 falsas
+    # alarmas por dia en vez de 0,29. Se reemplaza el LOF por uno de juguete para controlar los puntajes.
+    import numpy as np
+    from api.esquemas import Minuto
+    from api.servicio_modelos import ServicioModelos
+
+    class LofDeJuguete:
+        def __init__(self, puntajes):
+            self.puntajes = np.asarray(puntajes, float)
+
+        def score_samples(self, x):
+            return -self.puntajes[-len(x):]
+
+    tel, _ = datos
+    minutos = [Minuto(**m) for m in ventana(tel, "esc_0015", 100, 159)]
+    s = ServicioModelos()
+    original = s.m["modelo_lof"]
+    casos = [([0.5] * 58 + [0.5, 2.0], False),   # un solo minuto raro: no alerta
+             ([0.5] * 58 + [2.0, 0.5], False),   # el raro ya paso: no alerta
+             ([0.5] * 58 + [2.0, 2.0], True)]    # dos minutos seguidos: alerta
+    for puntajes, esperado in casos:
+        s.m["modelo_lof"] = {**original, "modelo": LofDeJuguete(puntajes), "umbral": 1.0}
+        a = s.predecir("prueba", minutos)["anomalia"]
+        assert a["alerta"] is esperado, puntajes
+        assert a["puntaje"] == puntajes[-1] and "2 minutos" in a["regla"]
+
+
 def test_recomendacion_por_tipo(entorno, datos):
     tel, fallas = datos
     c, op = entorno["cliente"], token(entorno, "oper1")

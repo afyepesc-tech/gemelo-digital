@@ -7,6 +7,12 @@ Rol = Literal["admin", "operador", "analista"]
 _ESTRICTO = ConfigDict(extra="forbid")   # campos desconocidos -> error 422
 
 
+def normalizar_usuario(usuario):
+    """Los nombres de usuario no distinguen mayusculas: 'Admin_1' y 'admin_1' son la misma cuenta.
+    Se guardan y se buscan siempre en minuscula (asi tampoco se pueden crear dos cuentas que se vean iguales)."""
+    return usuario.strip().lower() if isinstance(usuario, str) else usuario
+
+
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
@@ -20,6 +26,11 @@ class UsuarioNuevo(BaseModel):
     contrasena: str = Field(min_length=12, max_length=128)
     rol: Rol
     nombre: str = Field(default="", max_length=80)
+
+    @field_validator("usuario", mode="before")
+    @classmethod
+    def usuario_en_minuscula(cls, v):
+        return normalizar_usuario(v)
 
     @field_validator("contrasena")
     @classmethod
