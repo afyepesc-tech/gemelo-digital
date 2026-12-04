@@ -60,7 +60,7 @@ Este archivo resume una conversación larga de trabajo (noviembre de 2026) en la
 | `logs_aplicacion` | 107.902 (índice de texto) |
 | `prueba` | 1 (la prueba de conexión del inicio) |
 
-## 4. Plan en 8 hitos y estado (avance total: 87 %)
+## 4. Plan en 8 hitos y estado (avance total: 90 %)
 
 | Hito | Peso | Estado |
 |---|---|---|
@@ -70,7 +70,7 @@ Este archivo resume una conversación larga de trabajo (noviembre de 2026) en la
 | 4. Anomalías, PCA, clustering, reglas y presentación del Corte 1 | 13 % | ✔ |
 | 5. Variables temporales, series de tiempo y NLP | 13 % | ✔ |
 | 6. Escalabilidad (PySpark) y recomendador | 10 % | ✔ (documento `docs/08_escalabilidad.md`) |
-| 7. FastAPI segura, tablero, MLOps, ética y gobernanza | 15 % | 7.1 API ✔, 7.2 tablero ✔ y 7.3 MLOps ✔ (= 87 %, cada una de las 5 partes vale 3 %); faltan ficha/ética (7.4) y pruebas/runbook/postmortem (7.5), y el documento del hito 7 |
+| 7. FastAPI segura, tablero, MLOps, ética y gobernanza | 15 % | 7.1 API ✔, 7.2 tablero ✔, 7.3 MLOps ✔ y 7.4 ficha/ética ✔ (= 90 %, cada una de las 5 partes vale 3 %); faltan pruebas/runbook/postmortem (7.5) y el documento del hito 7 |
 | 8. Informe final y sustentación | 7 % | Pendiente |
 
 **Pendiente inmediato:**
@@ -82,8 +82,9 @@ Este archivo resume una conversación larga de trabajo (noviembre de 2026) en la
    - ~~Tablero~~ ✔ 7.2: `tablero/` (index.html, estilos.css, app.js; Chart.js 4.4.1 de cdnjs, CSP estricta), servido por la API en `/tablero/`; datos en `api/tablero_datos.py` (`/datos/escenarios`). Evidencias H7_01 a H7_03 (capturas del navegador).
    - ~~MLOps~~ ✔ 7.3: `modelos/registro.py` (registrar, verificar, recalcular, promover, retirar, listar) → `modelos/registro/registro_modelos.json` (en git) + `README.md`; `modelos/deriva.py` (PSI) → `h7_deriva.json`, figura H7_04. La API verifica el SHA-256 de cada .joblib contra el registro ANTES de cargarlo (`ModeloNoConfiable`); ruta `/modelos/registro`. 23 pruebas.
    - **Error corregido en 7.3:** `modelo_anticipacion.joblib` 1.0.0 contenía el modelo de detección (variable `m` reutilizada en la celda 12 del notebook 09). Se corrigió el notebook, se reejecutó (métricas del hito 5 idénticas; solo cambió la importancia de variables, H5_04, y la frase de `docs/07`), versión 1.1.0 en producción y 1.0.0 retirada. Las capturas H7_01-03 se rehicieron con el modelo correcto.
-   - Ficha del modelo (model card), análisis de sesgos (quincena frente a día normal) y gobernanza.
-   - Pruebas de seguridad, runbook y postmortem.
+   - ~~Ficha y ética~~ ✔ 7.4: `docs/ficha_modelo.md`, `docs/gobernanza_etica.md`, `modelos/sesgos.py` → `h7_sesgos.json`, figura H7_05. Las piezas en producción no tienen brecha quincena/normal; el umbral fijo sí (5,4 frente a 0,62 falsas alarmas por día, concentradas en 2 de 5 quincenas entre las 11 y las 13 h).
+   - **Error corregido en 7.4:** LOF se validó con 2 minutos seguidos (notebook 06), pero la API y el registro lo usaban con 1 (8,95 falsas alarmas/día en vez de 0,29). Ahora la regla es `SEGUIDAS_ANOMALIA = 2` en `modelos/metricas.py`; se recalcularon LOF e Isolation Forest en el registro (el .joblib no cambió, sigue la 1.0.0). Prueba nueva `test_lof_exige_dos_minutos_seguidos` (24 pruebas).
+   - Pruebas de seguridad, runbook y postmortem (7.5).
 5. **Hito 8:** informe final sobre la plantilla de la Universidad San Mateo (todavía no la tenemos) y sustentación.
 
 ## 5. Resultados clave (para no recalcular)

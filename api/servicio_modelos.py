@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 
 from api.config import RAIZ
-from modelos.metricas import alerta_umbral_fijo
+from modelos.metricas import SEGUIDAS_ANOMALIA, alerta_umbral_fijo
 from modelos.recomendador import sintomas
 from modelos.registro import leer as leer_registro, sha256
 from modelos.runbook import accion
@@ -75,11 +75,15 @@ class ServicioModelos:
             p = float(a["modelo"].predict_proba(ultimo[a["variables"]])[0, 1])
             res[clave] = {"probabilidad": round(p, 4), "umbral": round(float(a["umbral"]), 4), "alerta": p >= a["umbral"]}
 
+        # LOF se valido exigiendo SEGUIDAS_ANOMALIA minutos seguidos sobre el umbral (notebook 06).
+        # Con un solo minuto da ~9 falsas alarmas por dia; con 2, 0,29.
         lof = self.m["modelo_lof"]
-        x = self.escalador.transform(ultimo[lof["variables"]])
-        puntaje = float(-lof["modelo"].score_samples(x)[0])
+        recientes = t.iloc[-SEGUIDAS_ANOMALIA:]
+        puntajes = -lof["modelo"].score_samples(self.escalador.transform(recientes[lof["variables"]]))
+        puntaje = float(puntajes[-1])
         res["anomalia"] = {"puntaje": round(puntaje, 4), "umbral": round(float(lof["umbral"]), 4),
-                           "alerta": puntaje >= lof["umbral"]}
+                           "alerta": bool(len(puntajes) == SEGUIDAS_ANOMALIA and (puntajes >= lof["umbral"]).all()),
+                           "regla": f"puntaje sobre el umbral durante {SEGUIDAS_ANOMALIA} minutos seguidos"}
 
         fijo = alerta_umbral_fijo(df.assign(id_simulacion=servicio))
         res["umbral_fijo"] = {"alerta": bool(fijo[-1]),

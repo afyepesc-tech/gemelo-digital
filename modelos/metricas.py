@@ -33,6 +33,12 @@ def elegir_umbral(y, score, recall_minimo=None):
     return float(u[np.argmax(f1)])
 
 
+# Los detectores de anomalias (LOF, Isolation Forest) se validaron en el notebook 06 exigiendo 2 minutos
+# seguidos sobre el umbral. Con 1 solo minuto, LOF pasa de 0,29 a ~9 falsas alarmas por dia en prueba.
+# Esta constante es la unica fuente de esa regla: la usan el registro, la API y el analisis de sesgos.
+SEGUIDAS_ANOMALIA = 2
+
+
 def alertas(df, activa, seguidas=1):
     """Una alerta se dispara cuando la condicion se cumple `seguidas` minutos consecutivos."""
     s = pd.Series(np.asarray(activa, dtype=bool), index=df.index)

@@ -239,25 +239,27 @@
           "metricas": {
             "prueba": {
               "fallas": 49,
-              "recall_incidentes": 1.0,
-              "anticipadas": 29,
-              "mttd_min": -0.9388,
-              "falsas_alarmas_dia": 8.9524,
+              "recall_incidentes": 0.9796,
+              "anticipadas": 24,
+              "mttd_min": -0.0417,
+              "falsas_alarmas_dia": 0.2857,
               "pr_auc_minuto": 0.9454,
               "objetivo": "incidente_actual"
             },
             "no_visto": {
               "fallas": 26,
               "recall_incidentes": 1.0,
-              "anticipadas": 19,
-              "mttd_min": -1.5,
-              "falsas_alarmas_dia": 7.5,
+              "anticipadas": 17,
+              "mttd_min": -0.4615,
+              "falsas_alarmas_dia": 0.0,
               "pr_auc_minuto": 0.9705,
               "objetivo": "incidente_actual"
             },
-            "umbral": 1.64072
+            "umbral": 1.64072,
+            "minutos_seguidos": 2
           },
-          "nota": "Registro inicial: modelos de los hitos 3 a 6"
+          "nota": "Registro inicial: modelos de los hitos 3 a 6",
+          "metricas_recalculadas": "2026-12-04T00:29:04+00:00"
         }
       ],
       "produccion": "1.0.0",
@@ -768,25 +770,27 @@
           "metricas": {
             "prueba": {
               "fallas": 49,
-              "recall_incidentes": 0.7143,
-              "anticipadas": 3,
-              "mttd_min": 2.3429,
-              "falsas_alarmas_dia": 4.8571,
+              "recall_incidentes": 0.5714,
+              "anticipadas": 1,
+              "mttd_min": 2.9643,
+              "falsas_alarmas_dia": 0.6667,
               "pr_auc_minuto": 0.7251,
               "objetivo": "incidente_actual"
             },
             "no_visto": {
               "fallas": 26,
-              "recall_incidentes": 0.8462,
-              "anticipadas": 5,
-              "mttd_min": 3.5909,
-              "falsas_alarmas_dia": 1.5833,
+              "recall_incidentes": 0.6538,
+              "anticipadas": 4,
+              "mttd_min": 2.2353,
+              "falsas_alarmas_dia": 0.0,
               "pr_auc_minuto": 0.8605,
               "objetivo": "incidente_actual"
             },
-            "umbral": 0.681805
+            "umbral": 0.681805,
+            "minutos_seguidos": 2
           },
-          "nota": "Registro inicial: modelos de los hitos 3 a 6"
+          "nota": "Registro inicial: modelos de los hitos 3 a 6",
+          "metricas_recalculadas": "2026-12-04T00:29:09+00:00"
         }
       ],
       "produccion": null,
@@ -841,5 +845,5 @@
       "estado": "experimento"
     }
   },
-  "actualizado": "2026-11-28T01:20:31+00:00"
+  "actualizado": "2026-12-04T00:29:09+00:00"
 }

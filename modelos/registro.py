@@ -146,7 +146,7 @@ def metricas(nombre, art, tipo):
     import numpy as np
     import pandas as pd
     from sklearn.metrics import average_precision_score
-    from modelos.metricas import alertas, metricas_evento
+    from modelos.metricas import SEGUIDAS_ANOMALIA, alertas, metricas_evento
 
     if tipo is None:
         return {}
@@ -172,7 +172,8 @@ def metricas(nombre, art, tipo):
             score = -art["modelo"].score_samples(X)
         else:
             score = art["modelo"].predict_proba(X)[:, 1]
-        alerta = alertas(df, score >= art["umbral"])
+        seguidas = SEGUIDAS_ANOMALIA if tipo == "anomalia" else 1
+        alerta = alertas(df, score >= art["umbral"], seguidas)
         objetivo = art.get("objetivo", "incidente_actual")
         m = metricas_evento(df, alerta)
         # La anticipacion se entreno solo con minutos sin incidente: su PR-AUC se mide en esos minutos
@@ -181,6 +182,7 @@ def metricas(nombre, art, tipo):
         m["objetivo"] = objetivo + (" (minutos sin incidente)" if objetivo == "incidente_5min" else "")
         salida[conj] = _r(m)
     salida["umbral"] = round(float(art["umbral"]), 6)
+    salida["minutos_seguidos"] = seguidas
     return salida
 
 

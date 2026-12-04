@@ -37,6 +37,9 @@ python -m modelos.registro retirar modelo_anticipacion 1.0.0 --motivo "texto"
 ```powershell
 python -m modelos.deriva
 ```
+```powershell
+python -m modelos.sesgos
+```
 
 - `listar` muestra la tabla de modelos, el estado y la versión en producción.
 - `registrar` agrega una versión nueva solo a los artefactos que cambiaron.
@@ -45,6 +48,7 @@ python -m modelos.deriva
 - `promover` vuelve a una versión anterior (rollback) o sube una nueva.
 - `retirar` marca una versión como retirada; queda en el historial con su motivo.
 - `deriva` calcula el PSI de cada variable frente a entrenamiento y genera `H7_04_deriva_psi.png`.
+- `sesgos` compara los modelos en quincena frente a día normal, por franja horaria y por tipo de falla, y genera `H7_05_sesgos_quincena.png` (hito 7.4).
 
 ## Cómo lo usa la API
 
@@ -61,6 +65,8 @@ Al registrar los modelos por primera vez, las métricas recalculadas de `modelo_
 - La 1.0.0 quedó retirada con su motivo.
 - Las métricas reportadas en el hito 5 no cambian, porque se calcularon con el modelo correcto antes de que la variable se sobrescribiera.
 - Sí cambió la importancia de variables (figura H5_04).
+
+En el hito 7.4, el análisis de sesgos encontró un segundo problema. LOF se validó en el notebook 06 exigiendo **2 minutos seguidos** sobre el umbral, pero el artefacto solo guarda el umbral, así que el registro y la API lo aplicaban con 1 minuto (8,95 falsas alarmas por día en vez de 0,29). La regla ahora está en `SEGUIDAS_ANOMALIA` (`modelos/metricas.py`), la usan el registro, la API y `modelos/sesgos.py`, y las métricas de LOF e Isolation Forest se recalcularon. El `.joblib` no cambió, así que la versión sigue siendo la 1.0.0. El detalle está en `docs/gobernanza_etica.md`.
 
 ## Deriva de datos (PSI)
 
