@@ -70,7 +70,7 @@ Este archivo resume una conversación larga de trabajo (noviembre de 2026) en la
 | 4. Anomalías, PCA, clustering, reglas y presentación del Corte 1 | 13 % | ✔ |
 | 5. Variables temporales, series de tiempo y NLP | 13 % | ✔ |
 | 6. Escalabilidad (PySpark) y recomendador | 10 % | ✔ (documento `docs/08_escalabilidad.md`) |
-| 7. FastAPI segura, tablero, MLOps, ética y gobernanza | 15 % | 7.1 API ✔, 7.2 tablero ✔, 7.3 MLOps ✔, 7.4 ficha/ética ✔ y 7.5 pruebas/runbook/postmortem ✔ (= 93 %, cada una de las 5 partes vale 3 %); falta el documento integrador del hito 7 (`docs/09_...`) |
+| 7. FastAPI segura, tablero, MLOps, ética y gobernanza | 15 % | ✔ (7.1 API, 7.2 tablero, 7.3 MLOps, 7.4 ficha/ética, 7.5 pruebas/runbook/postmortem; 3 % cada una). Documento integrador `docs/09_api_tablero_mlops_gobernanza.md` |
 | 8. Informe final y sustentación | 7 % | Pendiente |
 
 **Pendiente inmediato:**
@@ -87,7 +87,7 @@ Este archivo resume una conversación larga de trabajo (noviembre de 2026) en la
    - ~~Pruebas, runbook y postmortem~~ ✔ 7.5: `tests/test_seguridad.py` (44 pruebas OWASP API Top 10; 69 en total), `docs/pruebas_seguridad.md`, `docs/runbook.md`, `docs/postmortem.md` (INC-2026-001 saturación en quincena `esc_0015` falla 3, 18:20-18:52: anticipación y LOF a las 18:14, detección 18:21, umbral fijo nunca; INC-2026-002 la regla de LOF), `scripts/linea_tiempo_incidente.py` → `h7_postmortem_esc_0015_3.json`, figuras H7_06 (línea de tiempo) y H7_07 (salida de pytest, .txt).
    - **Fallos de seguridad corregidos en 7.5:** NaN/Infinity pasaban la validación y daban 500 (`allow_inf_nan=False` en `_ESTRICTO`); los 422 repetían la entrada (manejador propio de `RequestValidationError` en `api/aplicacion.py`).
    - Usuario web del tablero: `admin_1` (rol admin, en MongoDB). El login no distingue mayúsculas en el usuario. `JWT_SECRETO` ya está en `.env`. `.claude/launch.json` (config `api-tablero`) no está en git.
-   - Documento integrador del hito 7 (pendiente).
+   - ~~Documento integrador del hito 7~~ ✔ `docs/09_api_tablero_mlops_gobernanza.md` (resume 7.1-7.5, tabla de los 4 errores del hito, evidencias H7.1 a H7.7).
 5. **Hito 8:** informe final sobre la plantilla de la Universidad San Mateo (todavía no la tenemos) y sustentación.
 
 ## 5. Resultados clave (para no recalcular)
