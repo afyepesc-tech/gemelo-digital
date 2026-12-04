@@ -60,7 +60,7 @@ Este archivo resume una conversación larga de trabajo (noviembre de 2026) en la
 | `logs_aplicacion` | 107.902 (índice de texto) |
 | `prueba` | 1 (la prueba de conexión del inicio) |
 
-## 4. Plan en 8 hitos y estado (avance total: 90 %)
+## 4. Plan en 8 hitos y estado (avance total: 93 %)
 
 | Hito | Peso | Estado |
 |---|---|---|
@@ -70,7 +70,7 @@ Este archivo resume una conversación larga de trabajo (noviembre de 2026) en la
 | 4. Anomalías, PCA, clustering, reglas y presentación del Corte 1 | 13 % | ✔ |
 | 5. Variables temporales, series de tiempo y NLP | 13 % | ✔ |
 | 6. Escalabilidad (PySpark) y recomendador | 10 % | ✔ (documento `docs/08_escalabilidad.md`) |
-| 7. FastAPI segura, tablero, MLOps, ética y gobernanza | 15 % | 7.1 API ✔, 7.2 tablero ✔, 7.3 MLOps ✔ y 7.4 ficha/ética ✔ (= 90 %, cada una de las 5 partes vale 3 %); faltan pruebas/runbook/postmortem (7.5) y el documento del hito 7 |
+| 7. FastAPI segura, tablero, MLOps, ética y gobernanza | 15 % | 7.1 API ✔, 7.2 tablero ✔, 7.3 MLOps ✔, 7.4 ficha/ética ✔ y 7.5 pruebas/runbook/postmortem ✔ (= 93 %, cada una de las 5 partes vale 3 %); falta el documento integrador del hito 7 (`docs/09_...`) |
 | 8. Informe final y sustentación | 7 % | Pendiente |
 
 **Pendiente inmediato:**
@@ -84,7 +84,10 @@ Este archivo resume una conversación larga de trabajo (noviembre de 2026) en la
    - **Error corregido en 7.3:** `modelo_anticipacion.joblib` 1.0.0 contenía el modelo de detección (variable `m` reutilizada en la celda 12 del notebook 09). Se corrigió el notebook, se reejecutó (métricas del hito 5 idénticas; solo cambió la importancia de variables, H5_04, y la frase de `docs/07`), versión 1.1.0 en producción y 1.0.0 retirada. Las capturas H7_01-03 se rehicieron con el modelo correcto.
    - ~~Ficha y ética~~ ✔ 7.4: `docs/ficha_modelo.md`, `docs/gobernanza_etica.md`, `modelos/sesgos.py` → `h7_sesgos.json`, figura H7_05. Las piezas en producción no tienen brecha quincena/normal; el umbral fijo sí (5,4 frente a 0,62 falsas alarmas por día, concentradas en 2 de 5 quincenas entre las 11 y las 13 h).
    - **Error corregido en 7.4:** LOF se validó con 2 minutos seguidos (notebook 06), pero la API y el registro lo usaban con 1 (8,95 falsas alarmas/día en vez de 0,29). Ahora la regla es `SEGUIDAS_ANOMALIA = 2` en `modelos/metricas.py`; se recalcularon LOF e Isolation Forest en el registro (el .joblib no cambió, sigue la 1.0.0). Prueba nueva `test_lof_exige_dos_minutos_seguidos` (24 pruebas).
-   - Pruebas de seguridad, runbook y postmortem (7.5).
+   - ~~Pruebas, runbook y postmortem~~ ✔ 7.5: `tests/test_seguridad.py` (44 pruebas OWASP API Top 10; 69 en total), `docs/pruebas_seguridad.md`, `docs/runbook.md`, `docs/postmortem.md` (INC-2026-001 saturación en quincena `esc_0015` falla 3, 18:20-18:52: anticipación y LOF a las 18:14, detección 18:21, umbral fijo nunca; INC-2026-002 la regla de LOF), `scripts/linea_tiempo_incidente.py` → `h7_postmortem_esc_0015_3.json`, figuras H7_06 (línea de tiempo) y H7_07 (salida de pytest, .txt).
+   - **Fallos de seguridad corregidos en 7.5:** NaN/Infinity pasaban la validación y daban 500 (`allow_inf_nan=False` en `_ESTRICTO`); los 422 repetían la entrada (manejador propio de `RequestValidationError` en `api/aplicacion.py`).
+   - Usuario web del tablero: `admin_1` (rol admin, en MongoDB). El login no distingue mayúsculas en el usuario. `JWT_SECRETO` ya está en `.env`. `.claude/launch.json` (config `api-tablero`) no está en git.
+   - Documento integrador del hito 7 (pendiente).
 5. **Hito 8:** informe final sobre la plantilla de la Universidad San Mateo (todavía no la tenemos) y sustentación.
 
 ## 5. Resultados clave (para no recalcular)

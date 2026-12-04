@@ -16,6 +16,7 @@ from typing import Optional
 
 import jwt
 from fastapi import Depends, FastAPI, HTTPException, Path, Query, Request, status
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
@@ -202,6 +203,14 @@ def crear_app(cfg=None, almacen=None, servicio=None, tablero=None):
 
     if os.path.isdir(CARPETA_TABLERO):
         app.mount("/tablero", StaticFiles(directory=CARPETA_TABLERO, html=True), name="tablero")
+
+    @app.exception_handler(RequestValidationError)
+    async def entrada_invalida(request: Request, exc: RequestValidationError):
+        # Se dice que campo fallo y por que, pero no se repite el valor recibido: podria ser enorme, traer
+        # datos sensibles o no ser serializable (NaN, infinito), lo que antes terminaba en un error 500.
+        errores = [{"loc": list(x.get("loc", [])), "msg": x.get("msg", ""), "type": x.get("type", "")}
+                   for x in exc.errors()[:20]]
+        return JSONResponse(status_code=422, content={"detail": errores})
 
     @app.exception_handler(Exception)
     async def error_inesperado(request: Request, exc: Exception):

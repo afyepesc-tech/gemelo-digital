@@ -4,7 +4,9 @@ from typing import Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 Rol = Literal["admin", "operador", "analista"]
-_ESTRICTO = ConfigDict(extra="forbid")   # campos desconocidos -> error 422
+# Campos desconocidos -> error 422. Tampoco se aceptan NaN ni infinitos: json.loads los deja pasar,
+# las restricciones ge/le no los frenan y terminaban en un error 500 (hallazgo de las pruebas del hito 7.5).
+_ESTRICTO = ConfigDict(extra="forbid", allow_inf_nan=False)
 
 
 def normalizar_usuario(usuario):

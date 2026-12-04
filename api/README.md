@@ -72,6 +72,7 @@ El tablero no tiene scripts ni estilos en línea, y se sirve con una política C
   - se rechazan los campos desconocidos (422).
 - **Cabeceras:** `nosniff`, `X-Frame-Options: DENY`, `no-store`. CORS solo para localhost.
 - **Errores internos:** se responde "Error interno", sin mostrar detalles del servidor.
+- **Errores de validación (422):** dicen qué campo falló y por qué, pero no repiten el valor recibido. No se aceptan `NaN` ni infinitos.
 - **Auditoría:** cada petición queda en la colección `auditoria` de MongoDB. En las predicciones se guardan también las probabilidades y la versión (SHA-256) de los modelos usados.
 
 ## Pruebas
@@ -80,4 +81,4 @@ El tablero no tiene scripts ni estilos en línea, y se sirve con una política C
 python -m pytest tests -v
 ```
 
-Son 20 pruebas de funcionalidad y seguridad. Usan un almacén en memoria y no tocan MongoDB.
+Son 69 pruebas: 25 de funcionalidad y seguridad básica (`tests/test_api.py`) y 44 de seguridad organizadas según el OWASP API Security Top 10 (`tests/test_seguridad.py`, hito 7.5). Usan un almacén en memoria y no tocan MongoDB. El detalle y los fallos que encontraron están en `docs/pruebas_seguridad.md`.
