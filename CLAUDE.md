@@ -60,7 +60,7 @@ Este archivo resume una conversación larga de trabajo (noviembre de 2026) en la
 | `logs_aplicacion` | 107.902 (índice de texto) |
 | `prueba` | 1 (la prueba de conexión del inicio) |
 
-## 4. Plan en 8 hitos y estado (avance total: 93 %)
+## 4. Plan en 8 hitos y estado (avance total: 97 %)
 
 | Hito | Peso | Estado |
 |---|---|---|
@@ -71,7 +71,7 @@ Este archivo resume una conversación larga de trabajo (noviembre de 2026) en la
 | 5. Variables temporales, series de tiempo y NLP | 13 % | ✔ |
 | 6. Escalabilidad (PySpark) y recomendador | 10 % | ✔ (documento `docs/08_escalabilidad.md`) |
 | 7. FastAPI segura, tablero, MLOps, ética y gobernanza | 15 % | ✔ (7.1 API, 7.2 tablero, 7.3 MLOps, 7.4 ficha/ética, 7.5 pruebas/runbook/postmortem; 3 % cada una). Documento integrador `docs/09_api_tablero_mlops_gobernanza.md` |
-| 8. Informe final y sustentación | 7 % | Pendiente |
+| 8. Informe final y sustentación | 7 % | 8.1 informe ✔ (4 %, diseño sobrio, sin plantilla todavía); falta 8.2 presentación y demostración (3 %) |
 
 **Pendiente inmediato:**
 1. Hacer commit de `INSTALACION.md`, `README.md`, `requirements.txt`, `scripts/reconstruir.ps1` y `docs/Guia_levantar_proyecto.docx`. Están en el disco pero todavía no tienen commit.
@@ -88,7 +88,9 @@ Este archivo resume una conversación larga de trabajo (noviembre de 2026) en la
    - **Fallos de seguridad corregidos en 7.5:** NaN/Infinity pasaban la validación y daban 500 (`allow_inf_nan=False` en `_ESTRICTO`); los 422 repetían la entrada (manejador propio de `RequestValidationError` en `api/aplicacion.py`).
    - Usuario web del tablero: `admin_1` (rol admin, en MongoDB). El login no distingue mayúsculas en el usuario. `JWT_SECRETO` ya está en `.env`. `.claude/launch.json` (config `api-tablero`) no está en git.
    - ~~Documento integrador del hito 7~~ ✔ `docs/09_api_tablero_mlops_gobernanza.md` (resume 7.1-7.5, tabla de los 4 errores del hito, evidencias H7.1 a H7.7).
-5. **Hito 8:** informe final sobre la plantilla de la Universidad San Mateo (todavía no la tenemos) y sustentación.
+5. **Hito 8:**
+   - ~~8.1 Informe final~~ ✔ `docs/Informe_final_gemelo_digital.docx` y `.pdf` (30 páginas, 15 figuras, 15 tablas, diseño sobrio porque aún no hay plantilla de la Universidad San Mateo). Se genera con `python -m scripts.construir_informe` (usa `scripts/docx_simple.py`, solo librería estándar) y después `powershell -ExecutionPolicy Bypass -File scripts\actualizar_informe.ps1` (Word actualiza el índice y exporta el PDF). En la portada falta el nombre del docente (`[nombre del docente]`). Si llega la plantilla, el contenido se pasa a ella.
+   - 8.2 Presentación y demostración en vivo (pendiente). Ya existe `docs/presentaciones/Corte1_gemelo_digital.pptx` del Corte 1.
 
 ## 5. Resultados clave (para no recalcular)
 
