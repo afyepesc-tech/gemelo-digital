@@ -925,7 +925,121 @@
       ],
       "produccion": "1.0.0",
       "estado": "produccion"
+    },
+    "modelo_anomalias_ventas": {
+      "versiones": [
+        {
+          "version": "1.0.0",
+          "sha256": "1fde1879b9f64672c5f1b23552c9a0a9035e86507e07795b9132c62b401afef7",
+          "bytes": 3357959,
+          "registrado": "2026-12-10T06:17:28+00:00",
+          "algoritmo": "dict",
+          "tarea": "Ventas: semanas anormales por tienda (regla doble con escala robusta y cambio de mezcla; IF y LOF de comparacion)",
+          "hito": "V3",
+          "notebook": "analisis/15_ventas_anomalias_segmentacion.ipynb",
+          "descripcion": "Semanas anormales por tienda: regla doble (desviacion frente a hace un anio Y frente a las ultimas 5 semanas) o cambio en la mezcla de departamentos, con escala robusta por tienda; umbral = cuantil 0,98 de la referencia 2011. Isolation Forest y LOF se guardan para comparar (dieron mas falsas alarmas).",
+          "variables": 4,
+          "huella_datos": {
+            "combinado": "bc7f1e0dd99780f6",
+            "archivos": {
+              "plata/ventas_semanal.parquet": "c76e3c59323181b1",
+              "modelos/artefactos/particion.json": "1728cf5f9559c373",
+              "modelos/artefactos/variables_temporales.json": "73c48d464012aa52"
+            },
+            "ejecucion_lakehouse": "2026-11-23T19:55:19",
+            "semillas": {
+              "simulador": 2026,
+              "particion": 42
+            }
+          },
+          "entorno": {
+            "python": "3.13.14",
+            "librerias": {
+              "scikit-learn": "1.9.1",
+              "xgboost": "3.4.1",
+              "pandas": "3.1.1",
+              "numpy": "2.5.5",
+              "joblib": "1.6.0"
+            },
+            "git_commit": "1c0028f",
+            "git_cambios_sin_commit": true
+          },
+          "metricas": {
+            "fuente": "ventas/resultados/v3_anomalias.json",
+            "evaluacion": "anomalias inyectadas en 3% de las tiendas-semana de 2012, 5 semillas; umbral = cuantil 0.98 de la referencia (2011-12-30); las 4 semanas despues de una inyeccion no cuentan como falsa alarma",
+            "metodo": "regla_doble",
+            "recall_inyectadas": 0.8172,
+            "precision": 0.6927,
+            "falsas_por_tienda_anio": 0.5643,
+            "alertas_reales": 56
+          },
+          "nota": "Ventas 3: semanas anormales (regla doble) y segmentos/ABC-XYZ"
+        }
+      ],
+      "produccion": "1.0.0",
+      "estado": "produccion"
+    },
+    "modelo_segmentos_ventas": {
+      "versiones": [
+        {
+          "version": "1.0.0",
+          "sha256": "635d89083ed95d694f80bde3b0b05b2b6ff4428bfaa81cf6113744c42d8e8e37",
+          "bytes": 3823,
+          "registrado": "2026-12-10T06:17:28+00:00",
+          "algoritmo": "dict",
+          "tarea": "Ventas: segmentos de tiendas (k-means) y clasificacion ABC-XYZ de departamentos",
+          "hito": "V3",
+          "notebook": "analisis/15_ventas_anomalias_segmentacion.ipynb",
+          "descripcion": "k-means de tiendas (9 rasgos) y de departamentos (6 rasgos), k por silueta; clasificacion ABC (80/95 %) y XYZ (CV 0,25/0,5).",
+          "variables": 2,
+          "huella_datos": {
+            "combinado": "ec6e1a31bf9658ef",
+            "archivos": {
+              "plata/ventas_semanal.parquet": "c76e3c59323181b1",
+              "plata/ventas_tiendas.parquet": "f5f711e33493408a",
+              "modelos/artefactos/particion.json": "1728cf5f9559c373",
+              "modelos/artefactos/variables_temporales.json": "73c48d464012aa52"
+            },
+            "ejecucion_lakehouse": "2026-11-23T19:55:19",
+            "semillas": {
+              "simulador": 2026,
+              "particion": 42
+            }
+          },
+          "entorno": {
+            "python": "3.13.14",
+            "librerias": {
+              "scikit-learn": "1.9.1",
+              "xgboost": "3.4.1",
+              "pandas": "3.1.1",
+              "numpy": "2.5.5",
+              "joblib": "1.6.0"
+            },
+            "git_commit": "1c0028f",
+            "git_cambios_sin_commit": true
+          },
+          "metricas": {
+            "fuente": "ventas/resultados/v3_segmentacion.json",
+            "k_tiendas": 2,
+            "silueta_tiendas": 0.4636,
+            "ari_frente_al_tipo": 0.2464,
+            "conteo_abc": {
+              "A": 29,
+              "B": 20,
+              "C": 32
+            },
+            "conteo_xyz": {
+              "X": 45,
+              "Y": 14,
+              "Z": 22
+            }
+          },
+          "nota": "Ventas 3: semanas anormales (regla doble) y segmentos/ABC-XYZ"
+        }
+      ],
+      "produccion": "1.0.0",
+      "estado": "produccion"
     }
   },
-  "actualizado": "2026-12-10T02:29:33+00:00"
+  "actualizado": "2026-12-10T06:17:28+00:00"
 }

@@ -44,6 +44,7 @@ La documentación interactiva queda en http://127.0.0.1:8000/docs. El botón **A
 | `/datos/ventas/opciones` | GET | analista, operador, admin | Módulo Ventas: tiendas (tipo y tamaño), tipos y departamentos para los filtros |
 | `/datos/ventas/resumen?tienda=&tipo=&categoria=` | GET | analista, operador, admin | Módulo Ventas: KPIs, serie semanal, top de tiendas y departamentos, festivos, tipos de tienda y calidad del dato |
 | `/datos/ventas/pronostico?tienda=&tipo=&categoria=` | GET | analista, operador, admin | Módulo Ventas: pronóstico de la semana siguiente y validación por cortes (lo deja calculado el notebook 14; la API no carga el .joblib) |
+| `/datos/ventas/patrones?tienda=&tipo=&categoria=` | GET | analista, operador, admin | Módulo Ventas: semanas anormales, segmentos de tiendas (los deja calculados el notebook 15) y clasificación ABC-XYZ de departamentos (se calcula con el filtro) |
 | `/tablero/` | GET | página pública (los datos piden login) | Portal HTML con los módulos Monitoreo (`#monitoreo`) y Ventas (`#ventas`), con Chart.js |
 
 ## Tablero (Hito 7.2)

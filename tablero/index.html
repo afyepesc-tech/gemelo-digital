@@ -158,6 +158,57 @@
         <p class="nota">Pronóstico a una semana con datos reales hasta la semana anterior. WMAE: error absoluto promedio por tienda, departamento y semana; las semanas con festivo pesan 5. El sistema combinado usa la regla "igual que hace un año" en temporada alta (Acción de Gracias a la primera semana de enero) y el modelo XGBoost el resto del año.</p>
       </div>
     </section>
+    <section class="fila par patrones">
+      <div class="tarjeta grafico">
+        <h2>Semanas anormales
+          <span class="leyenda" id="v-a-leyenda"><i class="ley umbral"></i>cerca de una fecha especial <i class="ley modelo"></i>sin fecha especial</span></h2>
+        <p id="v-a-aviso" class="nota oculto"></p>
+        <p class="kpi-titulo"><b id="v-a-alertas" class="mono">—</b> tiendas-semana con alerta · <span id="v-a-evento">—</span> cerca de una fecha especial · la regla del 20 % daría <span id="v-a-regla">—</span></p>
+        <div class="lienzo"><canvas id="v-g-anomalias"></canvas></div>
+        <table class="tabla">
+          <thead><tr><th>Tienda</th><th>Semana</th><th>Qué pasó</th><th>Departamento</th><th>Posible causa</th></tr></thead>
+          <tbody id="v-a-lista"></tbody>
+        </table>
+        <p class="nota" id="v-a-nota"></p>
+      </div>
+      <div class="tarjeta">
+        <h2>¿Qué tan bien detecta? Anomalías inyectadas en 2012</h2>
+        <table class="tabla">
+          <thead><tr><th>Método</th><th class="num">Caída</th><th class="num">Pico</th><th class="num">Quiebre de un depto.</th><th class="num">Falsas alarmas por tienda y año</th></tr></thead>
+          <tbody id="v-a-eval"></tbody>
+        </table>
+        <p class="nota">Se inyectaron caídas (−20 % a −40 %), picos (+25 % a +50 %) y quiebres (el departamento que más vende no vende esa semana) en el 3 % de las tiendas-semana de 2012, con 5 semillas. La regla doble compara cada semana con el año pasado <b>y</b> con las últimas 5 semanas, y mira el cambio en la mezcla de departamentos, en la escala de cada tienda. Modelo en el registro: <span id="v-a-registro" class="mono">—</span></p>
+        <h2 class="separado">Segmentos de tiendas</h2>
+        <div class="lienzo"><canvas id="v-g-segmentos"></canvas></div>
+        <table class="tabla">
+          <thead><tr><th>Segmento</th><th class="num">Tiendas</th><th>Tipos</th><th class="num">Venta semanal mediana</th><th class="num">Temporada navideña</th></tr></thead>
+          <tbody id="v-s-tabla"></tbody>
+        </table>
+        <p class="nota" id="v-s-nota"></p>
+      </div>
+    </section>
+    <section class="fila par">
+      <div class="tarjeta grafico">
+        <h2>Departamentos ABC-XYZ
+          <span class="leyenda"><i class="ley anticipa"></i>X estable <i class="ley modelo"></i>Y media <i class="ley umbral"></i>Z errática <i class="ley sli"></i>% acumulado</span></h2>
+        <div class="lienzo alto"><canvas id="v-g-abc"></canvas></div>
+        <p class="nota">A: los departamentos que suman el primer 80 % de la venta; B: el siguiente 15 %; C: el último 5 %. X, Y y Z según el coeficiente de variación de la venta semanal (hasta 0,25, hasta 0,5 y más de 0,5).</p>
+      </div>
+      <div class="tarjeta">
+        <h2>Matriz ABC-XYZ <span class="kpi-pie" id="v-abc-alcance"></span></h2>
+        <table class="tabla matriz">
+          <thead><tr><th></th><th class="num">X estable</th><th class="num">Y media</th><th class="num">Z errática</th></tr></thead>
+          <tbody id="v-abc-matriz"></tbody>
+        </table>
+        <p class="nota">Cada celda: número de departamentos y su parte de la venta. AX: tener siempre surtido, el pronóstico funciona mejor. AZ: mucha venta pero irregular (temporadas). CZ: poca venta y errática, pedir bajo demanda.</p>
+        <h2 class="separado">Error del pronóstico por clase</h2>
+        <table class="tabla">
+          <thead><tr><th>Clase</th><th class="num">Sistema combinado</th><th class="num">Mejor regla</th><th class="num">Mejora</th></tr></thead>
+          <tbody id="v-abc-error"></tbody>
+        </table>
+        <p class="nota" id="v-abc-error-nota">Error relativo (WMAE / venta) de la validación por cortes del pronóstico, para toda la cadena.</p>
+      </div>
+    </section>
     <section class="fila par">
       <div class="tarjeta grafico"><h2>Tiendas que más venden</h2><div class="lienzo barras"><canvas id="v-g-tiendas"></canvas></div><p id="v-g-tiendas-nota" class="nota"></p></div>
       <div class="tarjeta grafico"><h2>Departamentos que más venden</h2><div class="lienzo barras"><canvas id="v-g-categorias"></canvas></div><p id="v-g-categorias-nota" class="nota"></p></div>

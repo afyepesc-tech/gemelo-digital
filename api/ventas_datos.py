@@ -5,6 +5,8 @@ categoria (departamento), los KPIs y los conjuntos que pintan los graficos.
 
 El pronostico (paso Ventas 2) no se calcula en la API: lo deja calculado el notebook 14 en dos tablas oro
 (validacion por cortes y semana siguiente). La API solo las filtra y suma, asi que no carga ningun .joblib.
+Lo mismo con las semanas anormales y los segmentos de tiendas (paso Ventas 3, notebook 15). La
+clasificacion ABC-XYZ si se calcula aqui, porque depende del filtro y es una cuenta simple.
 """
 import json
 import os
@@ -14,10 +16,15 @@ import pandas as pd
 
 from api.config import RAIZ
 from ventas.etl import nombre_festivo
+from ventas.segmentacion import abc_xyz
 
 PLATA = os.path.join(RAIZ, "datos", "lake", "plata")
 ORO = os.path.join(RAIZ, "datos", "lake", "oro")
 CALIDAD = os.path.join(RAIZ, "ventas", "resultados", "v1_calidad.json")
+RES_V3 = {"anomalias": os.path.join(RAIZ, "ventas", "resultados", "v3_anomalias.json"),
+          "segmentacion": os.path.join(RAIZ, "ventas", "resultados", "v3_segmentacion.json")}
+NOMBRES_METODO = {"regla_20": "Regla del 20 % (año pasado)", "regla_doble": "Regla doble (en uso)",
+                  "iforest": "Isolation Forest", "lof": "LOF", "combinado": "Regla doble o LOF"}
 PESO_FESTIVO = 5
 METODOS = ("combinado", "modelo", "ingenuo", "estacional", "media4")
 
@@ -27,10 +34,10 @@ def _wmae(z, col):
     return float((w * (z["real"] - z[col]).abs()).sum() / w.sum()) if len(z) else None
 
 
-def _leer_registro():
+def _leer_registro(nombre="modelo_pronostico_ventas"):
     try:
         from modelos.registro import leer
-        ent = leer()["modelos"].get("modelo_pronostico_ventas") or {}
+        ent = leer()["modelos"].get(nombre) or {}
         v = next((x for x in ent.get("versiones", []) if x["version"] == ent.get("produccion")), None)
         return {"version": v["version"], "sha256": v["sha256"][:12], "registrado": v["registrado"]} if v else None
     except (OSError, ValueError, KeyError):
@@ -38,7 +45,8 @@ def _leer_registro():
 
 
 class DatosVentas:
-    def __init__(self, ventas=None, tiendas=None, calidad=None, validacion=None, siguiente=None, registro=None):
+    def __init__(self, ventas=None, tiendas=None, calidad=None, validacion=None, siguiente=None, registro=None,
+                 anomalias=None, segmentos=None, v3=None):
         if ventas is None:
             ventas = pd.read_parquet(os.path.join(PLATA, "ventas_semanal.parquet"))
             tiendas = pd.read_parquet(os.path.join(PLATA, "ventas_tiendas.parquet"))
@@ -48,10 +56,21 @@ class DatosVentas:
                 validacion = pd.read_parquet(os.path.join(ORO, "ventas_pronostico_validacion.parquet"))
                 siguiente = pd.read_parquet(os.path.join(ORO, "ventas_pronostico_siguiente.parquet"))
                 registro = _leer_registro()
+            if os.path.exists(os.path.join(ORO, "ventas_anomalias.parquet")) and all(os.path.exists(r) for r in RES_V3.values()):
+                anomalias = pd.read_parquet(os.path.join(ORO, "ventas_anomalias.parquet"))
+                segmentos = pd.read_parquet(os.path.join(ORO, "ventas_segmentos_tiendas.parquet"))
+                v3 = {}
+                for k, ruta in RES_V3.items():
+                    with open(ruta, encoding="utf-8") as fh:
+                        v3[k] = json.load(fh)
+                v3["registro"] = {n: _leer_registro(n) for n in ("modelo_anomalias_ventas", "modelo_segmentos_ventas")}
         tipo = tiendas.set_index("tienda")["tipo"]
         self.validacion = None if validacion is None else validacion.assign(tipo=validacion["tienda"].map(tipo))
         self.siguiente = None if siguiente is None else siguiente.assign(tipo=siguiente["tienda"].map(tipo))
         self.registro = registro
+        self.anomalias = None if anomalias is None else anomalias.assign(tipo=anomalias["tienda"].map(tipo))
+        self.segmentos = segmentos
+        self.v3 = v3
         self.tiendas = tiendas.set_index("tienda")
         self.df = ventas.merge(tiendas[["tienda", "tipo"]], on="tienda", how="left")
         self.calidad = calidad or {}
@@ -62,6 +81,7 @@ class DatosVentas:
         }
         self._cache = lru_cache(maxsize=128)(self._calcular)
         self._cache_pron = lru_cache(maxsize=128)(self._calcular_pronostico)
+        self._cache_pat = lru_cache(maxsize=128)(self._calcular_patrones)
 
     def opciones(self):
         return self._opciones
@@ -71,6 +91,9 @@ class DatosVentas:
 
     def pronostico(self, tienda=None, tipo=None, categoria=None):
         return self._cache_pron(tienda, tipo, categoria)
+
+    def patrones(self, tienda=None, tipo=None, categoria=None):
+        return self._cache_pat(tienda, tipo, categoria)
 
     @staticmethod
     def _filtrar(d, tienda, tipo, categoria):
@@ -115,6 +138,82 @@ class DatosVentas:
             "historia": {"fecha": ultimas.index.strftime("%Y-%m-%d").tolist(), "ventas": ultimas.round(2).tolist()},
             "cortes": cortes, "registro": self.registro,
         }
+
+    def _calcular_patrones(self, tienda, tipo, categoria):
+        """Semanas anormales, segmentos de tiendas y ABC-XYZ (Ventas 3). El filtro de categoria no cambia
+        el ABC (se clasifica entre categorias); solo marca la categoria elegida y filtra las alertas."""
+        d = self._filtrar(self.df, tienda, tipo, None)
+        clases = abc_xyz(d[["fecha", "categoria", "ventas", "festivo"]])
+        matriz = {a: {x: {"departamentos": int(((clases["abc"] == a) & (clases["xyz"] == x)).sum()),
+                          "participacion": float(clases.loc[(clases["abc"] == a) & (clases["xyz"] == x), "participacion"].sum())}
+                      for x in "XYZ"} for a in "ABC"}
+        abc = {"categorias": [{"categoria": k, "ventas": float(r.ventas), "participacion": float(r.participacion),
+                               "acumulado": float(r.acumulado), "abc": r.abc, "xyz": r.xyz,
+                               "cv": float(r.cv) if pd.notna(r.cv) and abs(r.cv) != float("inf") else None}
+                              for k, r in clases.iterrows()],
+               "matriz": matriz, "elegida": categoria,
+               "conteo": clases["abc"].value_counts().reindex(list("ABC"), fill_value=0).to_dict()}
+        if self.anomalias is None or self.segmentos is None or not self.v3:
+            return {"disponible": False, "abc": abc,
+                    "motivo": "Falta ejecutar el notebook analisis/15_ventas_anomalias_segmentacion.ipynb"}
+        res_a, res_s = self.v3["anomalias"], self.v3["segmentacion"]
+        abc["error_pronostico"] = res_s.get("error_pronostico_por_clase") if tienda is None and tipo is None else None
+
+        an = self._filtrar(self.anomalias, tienda, tipo, None)
+        al = an[an["alerta"].astype(bool)]
+        if categoria is not None:
+            al = al[al["departamento"] == categoria]
+        semanal = an.groupby("fecha").agg(alertas=("alerta", "sum"), regla_20=("alerta_regla_20", "sum"))
+        con_evento = al[al["evento"].notna()].groupby("fecha").size().reindex(semanal.index, fill_value=0)
+        lista = al.sort_values("puntaje", ascending=False).head(15)
+        anomalias = {
+            "evaluacion": [{"metodo": m["metodo"], "nombre": NOMBRES_METODO.get(m["metodo"], m["metodo"]),
+                            "recall": m["recall"], "recall_caida": m["recall_caida"], "recall_pico": m["recall_pico"],
+                            "recall_quiebre": m["recall_quiebre"], "falsas_por_tienda_anio": m["falsas_por_tienda_anio"],
+                            "precision": m["precision"]} for m in res_a["metodos"]],
+            "metodo_produccion": res_a.get("metodo_produccion"),
+            "evaluadas": int(len(an)), "alertas": int(len(al)), "alertas_regla_20": int(an["alerta_regla_20"].sum()),
+            "con_evento": int(al["evento"].notna().sum()),
+            "por_motivo": al["motivo"].value_counts().to_dict(),
+            "semanal": {"fecha": semanal.index.strftime("%Y-%m-%d").tolist(),
+                        "alertas": semanal["alertas"].astype(int).tolist(),
+                        "con_evento": con_evento.astype(int).tolist(),
+                        "regla_20": semanal["regla_20"].astype(int).tolist()},
+            "lista": [{"tienda": int(r.tienda), "fecha": str(r.fecha.date()), "ventas": float(r.ventas),
+                       "cambio_vs_esperado": float(r.esperado and r.ventas / r.esperado - 1), "puntaje": float(r.puntaje),
+                       "motivo": r.motivo, "direccion": r.direccion, "departamento": r.departamento,
+                       "cambio_departamento": float(r.cambio_departamento),
+                       "evento": r.evento if isinstance(r.evento, str) else None}
+                      for r in lista.itertuples()],
+            "registro": self.v3.get("registro", {}).get("modelo_anomalias_ventas"),
+        }
+        if tienda is not None:   # la serie de la tienda con lo esperado y las alertas
+            anomalias["tienda"] = {"fecha": an["fecha"].dt.strftime("%Y-%m-%d").tolist(),
+                                   "ventas": an["ventas"].round(2).tolist(), "esperado": an["esperado"].round(2).tolist(),
+                                   "alerta": an["alerta"].astype(bool).tolist()}
+
+        sg = self.segmentos if tipo is None else self.segmentos[self.segmentos["tipo"] == tipo]
+        resumen = (self.segmentos.groupby("nombre_segmento")
+                   .agg(tiendas=("tienda", "size"), venta_semanal=("venta_semanal", "median"),
+                        crecimiento=("crecimiento", "median"), temporada=("temporada", "median"),
+                        tamano=("tamano", "median"))
+                   .reset_index().sort_values("venta_semanal", ascending=False))
+        cruce = pd.crosstab(self.segmentos["nombre_segmento"], self.segmentos["tipo"])
+        segmentos = {
+            "k": res_s["tiendas"]["k"], "silueta": res_s["tiendas"]["siluetas"][str(res_s["tiendas"]["k"])],
+            "ari_frente_al_tipo": res_s["tiendas"]["ari_frente_al_tipo"],
+            "resumen": [{**{k: (float(v) if isinstance(v, float) else v) for k, v in r.items()},
+                         "tiendas": int(r["tiendas"]),
+                         "tipos": {t: int(n) for t, n in cruce.loc[r["nombre_segmento"]].items() if n}}
+                        for r in resumen.to_dict("records")],
+            "tiendas": [{"tienda": int(r.tienda), "tipo": r.tipo, "tamano": int(r.tamano), "venta_semanal": float(r.venta_semanal),
+                         "crecimiento": float(r.crecimiento), "temporada": float(r.temporada),
+                         "segmento": r.nombre_segmento, "elegida": tienda is not None and int(r.tienda) == tienda}
+                        for r in sg.itertuples()],
+            "registro": self.v3.get("registro", {}).get("modelo_segmentos_ventas"),
+        }
+        return {"disponible": True, "filtros": {"tienda": tienda, "tipo": tipo, "categoria": categoria},
+                "anomalias": anomalias, "segmentos": segmentos, "abc": abc}
 
     def _calcular(self, tienda, tipo, categoria):
         d = self._filtrar(self.df, tienda, tipo, categoria)

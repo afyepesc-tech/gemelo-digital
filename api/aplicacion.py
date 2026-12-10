@@ -239,6 +239,14 @@ def crear_app(cfg=None, almacen=None, servicio=None, tablero=None, ventas=None):
         """Pronostico de la semana siguiente y su validacion por cortes en el tiempo (Ventas 2)."""
         return ventas_filtradas(request, tienda, tipo, categoria).pronostico(tienda, tipo, categoria)
 
+    @app.get("/datos/ventas/patrones", tags=["ventas"])
+    def ventas_patrones(request: Request, tienda: Optional[int] = Query(None, ge=1, le=9999),
+                        tipo: Optional[str] = Query(None, pattern=r"^[A-Z]$"),
+                        categoria: Optional[str] = Query(None, min_length=1, max_length=60),
+                        _=Depends(requiere("analista", "operador", "admin"))):
+        """Semanas anormales, segmentos de tiendas y clasificacion ABC-XYZ (Ventas 3)."""
+        return ventas_filtradas(request, tienda, tipo, categoria).patrones(tienda, tipo, categoria)
+
     @app.get("/", include_in_schema=False)
     def inicio():
         return RedirectResponse("/tablero/")

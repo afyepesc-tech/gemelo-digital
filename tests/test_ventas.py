@@ -5,6 +5,7 @@ Usan tablas pequenas armadas en memoria; no necesitan los CSV ni los modelos:
 """
 import secrets
 
+import numpy as np
 import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
@@ -15,7 +16,9 @@ from api.seguridad import hashear
 from api.ventas_datos import DatosVentas
 from ventas.etl import limpiar
 from ventas.formato import FormatoInvalido, validar
-from ventas import pronostico as P
+from ventas import anomalias as A, pronostico as P
+from ventas.calendario import evento_cercano, pascua
+from ventas.segmentacion import abc_xyz
 
 
 class ServicioVacio:
@@ -47,6 +50,23 @@ def cliente():
     sig = pd.DataFrame({"tienda": [1, 2], "categoria": ["Depto 01", "Depto 01"], "fecha": pd.to_datetime(["2012-11-02"] * 2),
                         "pronostico": [110.0, 55.0], "fuente": ["modelo", "modelo"], "modelo": [110.0, 55.0],
                         "ingenuo": [100.0, 50.0], "estacional": [90.0, 45.0], "media4": [95.0, 48.0], "festivo": [0, 0]})
+    # Ventas 3: una alerta real en la tienda 2 (cerca de Semana Santa) y dos segmentos
+    an = pd.DataFrame({"tienda": [1, 1, 2, 2], "fecha": pd.to_datetime(["2012-02-03", "2012-02-10"] * 2),
+                       "ventas": [100.0, 110.0, 50.0, 80.0], "esperado": [100.0, 100.0, 50.0, 50.0],
+                       "r_estacional": 0.0, "r_reciente": 0.0, "mezcla": 0.0, "puntaje": [0.1, 0.2, 0.1, 1.5],
+                       "alerta": [False, False, False, True], "alerta_regla_20": [False, False, False, True],
+                       "motivo": [None, None, None, "venta"], "direccion": [None, None, None, "sube"],
+                       "departamento": [None, None, None, "Depto 01"], "cambio_departamento": [None, None, None, 30.0],
+                       "evento": [None, None, None, "Semana Santa"]})
+    seg = pd.DataFrame({"tienda": [1, 2], "tipo": ["A", "B"], "tamano": [150000, 40000], "venta_semanal": [100.0, 50.0],
+                        "crecimiento": [0.1, 0.1], "temporada": [0.3, 0.0], "segmento": [0, 1],
+                        "nombre_segmento": ["Grandes", "Pequeñas"]})
+    metodo = {"recall": 0.8, "recall_caida": 0.9, "recall_pico": 0.7, "recall_quiebre": 0.8, "falsas_por_tienda_anio": 0.5, "precision": 0.7}
+    v3 = {"anomalias": {"metodo_produccion": "regla_doble", "metodos": [{"metodo": "regla_doble", **metodo},
+                                                                        {"metodo": "regla_20", **metodo}]},
+          "segmentacion": {"tiendas": {"k": 2, "siluetas": {"2": 0.46}, "ari_frente_al_tipo": 0.25},
+                           "error_pronostico_por_clase": [{"grupo": "ABC", "clase": "A", "combinado": 0.08, "mejor_regla": 0.1, "mejora": 0.2}]},
+          "registro": {"modelo_anomalias_ventas": {"version": "1.0.0", "sha256": "abc"}}}
     cfg = Config(jwt_secreto=secrets.token_urlsafe(48), max_intentos_login=5, ventana_intentos_s=300)
     almacen = AlmacenMemoria()
     clave = "Pr-" + secrets.token_urlsafe(12) + "9a"
@@ -54,7 +74,7 @@ def cliente():
                            "activo": True, "creado": ahora()})
     c = TestClient(crear_app(cfg=cfg, almacen=almacen, servicio=ServicioVacio(),
                              ventas=DatosVentas(ventas, tiendas, {"filas_plata": len(ventas)}, val, sig,
-                                                {"version": "1.0.0"})))
+                                                {"version": "1.0.0"}, anomalias=an, segmentos=seg, v3=v3)))
     r = c.post("/auth/token", data={"username": "anal1", "password": clave})
     c.headers["Authorization"] = f"Bearer {r.json()['access_token']}"
     return c
@@ -111,6 +131,82 @@ def test_pronostico_no_disponible_sin_tablas():
                                    "ventas": [1.0], "festivo": [False]}),
                      pd.DataFrame({"tienda": [1], "tipo": ["A"], "tamano": [1]}), {})
     assert dv.pronostico() == {"disponible": False, "motivo": "Falta ejecutar el notebook analisis/14_ventas_pronostico.ipynb"}
+
+
+def test_patrones(cliente):
+    j = cliente.get("/datos/ventas/patrones").json()
+    assert j["disponible"]
+    a = j["anomalias"]
+    assert a["alertas"] == 1 and a["con_evento"] == 1 and a["alertas_regla_20"] == 1 and a["evaluadas"] == 4
+    assert a["lista"][0]["tienda"] == 2 and a["lista"][0]["evento"] == "Semana Santa"
+    assert a["lista"][0]["cambio_vs_esperado"] == pytest.approx(0.6)
+    assert a["semanal"]["alertas"] == [0, 1] and a["metodo_produccion"] == "regla_doble" and "tienda" not in a
+    assert j["segmentos"]["k"] == 2 and [r["tiendas"] for r in j["segmentos"]["resumen"]] == [1, 1]
+    abc = j["abc"]   # Depto 01 vende 10 veces mas que Depto 02: es A; Depto 02 cae en B (suma el ultimo 9 %)
+    assert [(c["categoria"], c["abc"]) for c in abc["categorias"]] == [("Depto 01", "A"), ("Depto 02", "B")]
+    assert abc["error_pronostico"][0]["clase"] == "A"
+    # Con una tienda: su serie y solo sus alertas; el ABC por tienda no trae el error de la cadena
+    j = cliente.get("/datos/ventas/patrones", params={"tienda": 1}).json()
+    assert j["anomalias"]["alertas"] == 0 and j["anomalias"]["tienda"]["esperado"] == [100.0, 100.0]
+    assert j["abc"]["error_pronostico"] is None
+    assert [t["elegida"] for t in j["segmentos"]["tiendas"]] == [True, False]
+    # Con categoria: filtra las alertas por el departamento que las explica y marca la categoria en el ABC
+    j = cliente.get("/datos/ventas/patrones", params={"categoria": "Depto 02"}).json()
+    assert j["anomalias"]["alertas"] == 0 and j["abc"]["elegida"] == "Depto 02"
+    assert cliente.get("/datos/ventas/patrones", params={"tipo": "Z"}).status_code == 404
+    assert TestClient(cliente.app).get("/datos/ventas/patrones").status_code == 401
+
+
+def test_patrones_no_disponible_sin_tablas():
+    dv = DatosVentas(pd.DataFrame({"tienda": [1], "categoria": ["Depto 01"], "fecha": pd.to_datetime(["2012-01-06"]),
+                                   "ventas": [1.0], "festivo": [False]}),
+                     pd.DataFrame({"tienda": [1], "tipo": ["A"], "tamano": [1]}), {})
+    j = dv.patrones()
+    assert not j["disponible"] and "15_ventas" in j["motivo"] and j["abc"]["conteo"]["A"] == 1
+
+
+# ----------------------------------------------------------------------------- semanas anormales y ABC (Ventas 3)
+def _cubo_estable(n_tiendas=3, n_semanas=110, n_deptos=4, semilla=1):
+    rng = np.random.default_rng(semilla)
+    base = np.array([50.0, 30.0, 15.0, 5.0])[:n_deptos]
+    return base[None, None, :] * rng.normal(1, 0.02, (n_tiendas, n_semanas, n_deptos))
+
+
+def test_regla_doble_ignora_lo_que_solo_cambia_frente_a_una_referencia():
+    X = _cubo_estable()
+    X[0, 100] *= 1.4                         # pico solo esa semana: sube frente al anio pasado Y frente a las recientes
+    X[1, 100 - 52] *= 0.5                    # el anio pasado tuvo una caida: hoy "sube" frente al anio pasado, no frente a las recientes
+    semanas = pd.date_range("2010-02-05", periods=X.shape[1], freq="7D")
+    f = A.caracteristicas(X, np.array([1, 2, 3]), semanas).set_index(["tienda", "w"])
+    assert f.loc[(1, 100), "r_doble"] == pytest.approx(np.log(1.4), abs=0.05)
+    assert f.loc[(2, 100), "r_estacional"] > 0.5 and f.loc[(2, 100), "r_doble"] == 0.0
+
+
+def test_quiebre_de_departamento_cambia_la_mezcla():
+    X = _cubo_estable()
+    semanas = pd.date_range("2010-02-05", periods=X.shape[1], freq="7D")
+    X2, et = A.inyectar(X, semanas, semilla=7, desde=str(semanas[80].date()), fraccion=0.2)
+    assert len(et) == round(3 * 30 * 0.2) and set(et["tipo"]) == {"caida", "pico", "quiebre"}
+    q = et[et["tipo"] == "quiebre"].iloc[0]
+    assert X2[q.s, q.w, 0] == 0.0 and q.efecto_total == pytest.approx(-0.5, abs=0.05)   # el depto mas grande vende la mitad
+    f = A.caracteristicas(X2, np.array([1, 2, 3]), semanas).set_index(["tienda", "w"])
+    assert f.loc[(int(q.s) + 1, int(q.w)), "mezcla"] > 0.4
+
+
+def test_abc_xyz():
+    fechas = pd.date_range("2026-01-02", periods=8, freq="7D")
+    df = pd.concat([pd.DataFrame({"fecha": fechas, "categoria": "Arroz", "ventas": 800.0}),
+                    pd.DataFrame({"fecha": fechas, "categoria": "Aceite", "ventas": [125.0, 75.0] * 4}),
+                    pd.DataFrame({"fecha": fechas, "categoria": "Velas", "ventas": [0.0] * 7 + [100.0]})])
+    c = abc_xyz(df)
+    assert c.index.tolist() == ["Arroz", "Aceite", "Velas"]
+    assert c["abc"].tolist() == ["A", "B", "C"] and c["xyz"].tolist() == ["X", "Y", "Z"]
+    assert c["acumulado"].iloc[-1] == pytest.approx(1.0)
+
+
+def test_calendario_semana_santa():
+    assert pascua(2011).isoformat() == "2011-04-24" and pascua(2012).isoformat() == "2012-04-08"
+    assert evento_cercano("2012-04-06") == "Semana Santa" and evento_cercano("2012-02-17") is None
 
 
 # ----------------------------------------------------------------------------- pronostico (ventas/pronostico.py)

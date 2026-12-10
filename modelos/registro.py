@@ -92,6 +92,14 @@ CATALOGO = {
         "tarea": "Ventas: venta de la semana siguiente por tienda y departamento (sistema combinado con la regla estacional en temporada alta)",
         "datos": ["plata/ventas_semanal.parquet", "plata/ventas_contexto.parquet", "plata/ventas_tiendas.parquet"],
         "evaluar": "ventas:v2_pronostico"},
+    "modelo_anomalias_ventas": {
+        "estado": "produccion", "hito": "V3", "notebook": "analisis/15_ventas_anomalias_segmentacion.ipynb",
+        "tarea": "Ventas: semanas anormales por tienda (regla doble con escala robusta y cambio de mezcla; IF y LOF de comparacion)",
+        "datos": ["plata/ventas_semanal.parquet"], "evaluar": "ventas:v3_anomalias"},
+    "modelo_segmentos_ventas": {
+        "estado": "produccion", "hito": "V3", "notebook": "analisis/15_ventas_anomalias_segmentacion.ipynb",
+        "tarea": "Ventas: segmentos de tiendas (k-means) y clasificacion ABC-XYZ de departamentos",
+        "datos": ["plata/ventas_semanal.parquet", "plata/ventas_tiendas.parquet"], "evaluar": "ventas:v3_segmentacion"},
     "modelo_regresion_latencia": {
         "estado": "experimento", "hito": 3, "notebook": "analisis/03_modelos_regresion.ipynb",
         "tarea": "Regresion de la latencia p95 (ejercicio de regresion regularizada)",
@@ -158,6 +166,17 @@ def metricas(nombre, art, tipo):
     if tipo.startswith("ventas:"):
         archivo = tipo.split(":")[1]
         r = json.load(open(os.path.join(RAIZ, "ventas", "resultados", f"{archivo}.json"), encoding="utf-8"))
+        if archivo == "v3_anomalias":
+            m = {x["metodo"]: x for x in r["metodos"]}[r["metodo_produccion"]]
+            return {"fuente": f"ventas/resultados/{archivo}.json", "evaluacion": r["evaluacion"],
+                    "metodo": r["metodo_produccion"], "recall_inyectadas": round(m["recall"], 4),
+                    "precision": round(m["precision"], 4), "falsas_por_tienda_anio": round(m["falsas_por_tienda_anio"], 4),
+                    "alertas_reales": r["semanas_reales"]["alertas"]}
+        if archivo == "v3_segmentacion":
+            return {"fuente": f"ventas/resultados/{archivo}.json", "k_tiendas": r["tiendas"]["k"],
+                    "silueta_tiendas": r["tiendas"]["siluetas"][str(r["tiendas"]["k"])],
+                    "ari_frente_al_tipo": r["tiendas"]["ari_frente_al_tipo"],
+                    "conteo_abc": r["abc_xyz"]["conteo_abc"], "conteo_xyz": r["abc_xyz"]["conteo_xyz"]}
         return {"fuente": f"ventas/resultados/{archivo}.json", "metrica": r["metrica"],
                 "wmae_promedio_cortes": r["promedio_cortes"],
                 "mejora_vs_mejor_ingenuo": r["mejora_promedio_vs_mejor_ingenuo"],

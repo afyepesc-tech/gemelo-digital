@@ -68,6 +68,7 @@ async function pintarVentas() {
   }
   let d;
   const pedidoPronostico = api(`/datos/ventas/pronostico?${q}`).catch((e) => ({ disponible: false, motivo: e.message }));
+  const pedidoPatrones = api(`/datos/ventas/patrones?${q}`).catch((e) => ({ disponible: false, motivo: e.message }));
   try {
     d = await api(`/datos/ventas/resumen?${q}`);
   } catch (e) {
@@ -84,6 +85,7 @@ async function pintarVentas() {
   pintarTipos(d.por_tipo);
   pintarCalidad(d.calidad || {});
   pintarPronostico(await pedidoPronostico);
+  pintarPatrones(await pedidoPatrones);
 }
 
 // ---------------------------------------------------------------- pronostico (Ventas 2)
@@ -299,4 +301,196 @@ function pintarCalidad(c) {
   par("Series tienda-departamento completas", c.series ? `${entero(c.series_completas)} de ${entero(c.series)}` : "—");
   par("Rango de fechas", (c.rango_fechas || []).map(fechaCorta).join(" a "));
   par("Descuentos disponibles desde", c.descuentos_desde ? fechaCorta(c.descuentos_desde) : "—");
+}
+
+// ---------------------------------------------------------------- patrones (Ventas 3)
+function pintarPatrones(p) {
+  const hay = p && p.disponible;
+  $("v-a-aviso").textContent = hay ? "" : (p && p.motivo) || "Sin datos de patrones.";
+  $("v-a-aviso").classList.toggle("oculto", hay);
+  if (p && p.abc) pintarAbc(p.abc);
+  if (!hay) return;
+  pintarAnomalias(p.anomalias, p.filtros);
+  pintarSegmentos(p.segmentos);
+}
+
+function pintarAnomalias(a, filtros) {
+  $("v-a-alertas").textContent = entero(a.alertas);
+  $("v-a-evento").textContent = entero(a.con_evento);
+  $("v-a-regla").textContent = `${entero(a.alertas_regla_20)} alertas`;
+  $("v-a-registro").textContent = a.registro ? `v${a.registro.version} · ${a.registro.sha256}` : "—";
+  const fuerte = css("--serie-umbral"), azul = css("--serie-modelo"), tinta = css("--sli");
+  const op = opcionesBase();
+  op.scales = {
+    x: Object.assign(ejeComun(), { grid: { display: false },
+      ticks: { color: css("--tenue"), maxRotation: 0, autoSkip: true, maxTicksLimit: 10,
+               callback: function (v) { return this.getLabelForValue(v).slice(0, 7); } } }),
+  };
+  if (a.tienda) {   // serie de la tienda: venta, esperado y semanas con alerta
+    $("v-a-leyenda").replaceChildren();
+    const t = a.tienda;
+    op.scales.y = Object.assign(ejeComun(), { ticks: { color: css("--tenue"), callback: (v) => dolares(v, 0) } });
+    op.plugins.legend = { display: true, labels: { color: css("--tinta-2"), boxWidth: 12, font: { size: 11 } } };
+    op.plugins.tooltip = { callbacks: { title: (it) => `Semana del ${fechaCorta(it[0].label)}`, label: (ctx) => ` ${ctx.dataset.label}: ${dolares(ctx.raw, 1)}` } };
+    nuevo("v-g-anomalias", { type: "line", options: op, data: { labels: t.fecha, datasets: [
+      { label: "venta", data: t.ventas, borderColor: tinta, borderWidth: 1.5, pointRadius: 0 },
+      { label: "esperado por el año pasado", data: t.esperado, borderColor: azul, borderWidth: 1, borderDash: [4, 3], pointRadius: 0 },
+      { label: "alerta", data: t.ventas.map((v, i) => (t.alerta[i] ? v : null)), showLine: false, pointRadius: 5,
+        pointBackgroundColor: fuerte, borderColor: fuerte },
+    ] } });
+  } else {          // alertas por semana, separando las que caen cerca de una fecha especial
+    $("v-a-leyenda").replaceChildren(...leyendaAnomalias());
+    const s = a.semanal;
+    op.scales.x.stacked = true;
+    op.scales.y = Object.assign(ejeComun(), { stacked: true, ticks: { color: css("--tenue"), precision: 0 } });
+    op.plugins.tooltip = { callbacks: { title: (it) => `Semana del ${fechaCorta(it[0].label)}`,
+      label: (ctx) => ` ${ctx.dataset.label}: ${ctx.raw}`,
+      footer: (it) => `Regla del 20 %: ${s.regla_20[it[0].dataIndex]} alertas` } };
+    nuevo("v-g-anomalias", { type: "bar", options: op, data: { labels: s.fecha, datasets: [
+      { label: "cerca de una fecha especial", data: s.con_evento, backgroundColor: fuerte, barPercentage: 1, categoryPercentage: 0.85 },
+      { label: "sin fecha especial", data: s.alertas.map((x, i) => x - s.con_evento[i]), backgroundColor: azul, barPercentage: 1, categoryPercentage: 0.85 },
+    ] } });
+  }
+
+  const tb = $("v-a-lista");
+  tb.replaceChildren();
+  for (const r of a.lista.slice(0, 8)) {
+    const tr = document.createElement("tr");
+    celda(tr, `Tienda ${r.tienda}`);
+    celda(tr, fechaCorta(r.fecha));
+    celda(tr, r.motivo === "venta"
+      ? `${r.direccion === "baja" ? "Vendió menos" : "Vendió más"} (${porcentaje(r.cambio_vs_esperado, 0, true)} frente a lo esperado)`
+      : `Cambió la mezcla (${porcentaje(r.cambio_vs_esperado, 0, true)} en el total)`);
+    celda(tr, r.motivo === "venta" ? `${r.departamento} (${dolares(r.cambio_departamento, 0)})`
+                                   : `${r.departamento} (${porcentaje(r.cambio_departamento, 1, true).replace(" %", " pp")})`);
+    celda(tr, r.evento || "—");
+    tb.appendChild(tr);
+  }
+  if (!a.lista.length) {
+    const tr = document.createElement("tr");
+    celda(tr, filtros.categoria ? `Sin alertas explicadas por ${filtros.categoria} con este filtro.` : "Sin semanas anormales con este filtro.");
+    tr.firstChild.colSpan = 5;
+    tb.appendChild(tr);
+  }
+  $("v-a-nota").textContent = `Desde el 06/05/2011 (hace falta un año de historia). ${a.lista.length > 8 ? "Se muestran las 8 de mayor puntaje. " : ""}`
+    + "La mayoría de las alertas reales son cambios de mezcla cerca de fechas que el dataset no marca como festivo (Semana Santa y la semana después de Navidad).";
+
+  const ev = $("v-a-eval");
+  ev.replaceChildren();
+  for (const m of a.evaluacion) {
+    const tr = document.createElement("tr");
+    if (m.metodo === a.metodo_produccion) tr.className = "elegida";
+    celda(tr, m.nombre);
+    for (const k of ["recall_caida", "recall_pico", "recall_quiebre"]) celda(tr, porcentaje(m[k], 0), "num");
+    celda(tr, m.falsas_por_tienda_anio.toLocaleString("es-CO", { maximumFractionDigits: 2, minimumFractionDigits: 2 }), "num");
+    ev.appendChild(tr);
+  }
+}
+
+function leyendaAnomalias() {
+  const partes = [];
+  for (const [clase, texto] of [["umbral", "cerca de una fecha especial"], ["modelo", "sin fecha especial"]]) {
+    const i = document.createElement("i"); i.className = `ley ${clase}`;
+    partes.push(i, document.createTextNode(texto + " "));
+  }
+  return partes;
+}
+
+function pintarSegmentos(s) {
+  const colores = [css("--serie-modelo"), css("--serie-umbral"), css("--serie-anticipa"), css("--sli")];
+  const nombres = s.resumen.map((r) => r.nombre_segmento);
+  const op = opcionesBase();
+  op.interaction = { mode: "nearest", intersect: true };
+  op.plugins.legend = { display: true, labels: { color: css("--tinta-2"), boxWidth: 10, font: { size: 11 } } };
+  op.plugins.tooltip = { callbacks: { label: (ctx) => {
+    const t = ctx.raw.t;
+    return ` Tienda ${t.tienda} (tipo ${t.tipo}) · ${entero(t.tamano)} pies² · ${dolares(t.venta_semanal)} por semana · temporada ${porcentaje(t.temporada, 0, true)}`;
+  } } };
+  op.scales = {
+    x: Object.assign(ejeComun(), { title: { display: true, text: "tamaño (miles de pies²)", color: css("--tenue") },
+                                   ticks: { color: css("--tenue"), callback: (v) => entero(v / 1000) } }),
+    y: Object.assign(ejeComun(), { title: { display: true, text: "venta semanal media", color: css("--tenue") },
+                                   ticks: { color: css("--tenue"), callback: (v) => dolares(v, 1) } }),
+  };
+  nuevo("v-g-segmentos", { type: "scatter", options: op, data: { datasets: nombres.map((n, i) => {
+    const ts = s.tiendas.filter((t) => t.segmento === n);
+    return { label: n, data: ts.map((t) => ({ x: t.tamano, y: t.venta_semanal, t })),
+             backgroundColor: colores[i % colores.length], borderColor: css("--tinta"),
+             pointRadius: ts.map((t) => (t.elegida ? 8 : 4)), pointBorderWidth: ts.map((t) => (t.elegida ? 2 : 0)),
+             pointStyle: ts.map((t) => ({ A: "circle", B: "rect", C: "triangle" }[t.tipo] || "circle")) };
+  }) } });
+
+  const tb = $("v-s-tabla");
+  tb.replaceChildren();
+  for (const r of s.resumen) {
+    const tr = document.createElement("tr");
+    celda(tr, r.nombre_segmento);
+    celda(tr, entero(r.tiendas), "num");
+    celda(tr, Object.entries(r.tipos).map(([t, n]) => `${n} ${t}`).join(" · "));
+    celda(tr, dolares(r.venta_semanal), "num");
+    celda(tr, porcentaje(r.temporada, 0, true), "num");
+    tb.appendChild(tr);
+  }
+  const raras = s.tiendas.filter((t) => t.tipo !== "C" && s.resumen.length > 1 && t.segmento === s.resumen[s.resumen.length - 1].nombre_segmento);
+  $("v-s-nota").textContent = `k-means con ${s.k} grupos (silueta ${s.silueta.toLocaleString("es-CO", { maximumFractionDigits: 2 })}; con más grupos baja de 0,3: las tiendas no forman grupos marcados). `
+    + `Acuerdo con el tipo A/B/C: ARI ${s.ari_frente_al_tipo.toLocaleString("es-CO", { maximumFractionDigits: 2 })}. `
+    + (raras.length ? `Se comportan como tiendas pequeñas aunque su tipo diga otra cosa: ${raras.map((t) => `tienda ${t.tienda} (${t.tipo})`).join(", ")}. ` : "")
+    + "Círculo: tipo A, cuadrado: B, triángulo: C.";
+}
+
+function pintarAbc(abc) {
+  const color = { X: css("--serie-anticipa"), Y: css("--serie-modelo"), Z: css("--serie-umbral") };
+  const cs = abc.categorias;
+  const op = opcionesBase();
+  op.interaction = { mode: "index", intersect: false };
+  op.scales = {
+    x: Object.assign(ejeComun(), { grid: { display: false }, ticks: { display: false } }),
+    y: Object.assign(ejeComun(), { ticks: { color: css("--tenue"), callback: (v) => porcentaje(v, 0) } }),
+    y2: { position: "right", min: 0, max: 1, grid: { display: false }, border: { display: false },
+          ticks: { color: css("--tenue"), callback: (v) => porcentaje(v, 0) } },
+  };
+  op.plugins.tooltip = { callbacks: {
+    title: (it) => { const c = cs[it[0].dataIndex]; return `${c.categoria} · clase ${c.abc}${c.xyz}${c.categoria === abc.elegida ? " (elegido)" : ""}`; },
+    label: (ctx) => (ctx.datasetIndex === 0
+      ? ` ${porcentaje(ctx.raw, 2)} de la venta (${dolares(cs[ctx.dataIndex].ventas)}) · CV ${cs[ctx.dataIndex].cv === null ? "—" : cs[ctx.dataIndex].cv.toLocaleString("es-CO", { maximumFractionDigits: 2 })}`
+      : ` acumulado ${porcentaje(ctx.raw, 1)}`) } };
+  nuevo("v-g-abc", { type: "bar", options: op, data: { labels: cs.map((c) => c.categoria), datasets: [
+    { data: cs.map((c) => c.participacion), backgroundColor: cs.map((c) => color[c.xyz]), barPercentage: 1, categoryPercentage: 0.85,
+      borderColor: css("--tinta"), borderWidth: cs.map((c) => (c.categoria === abc.elegida ? 2 : 0)) },
+    { type: "line", data: cs.map((c) => c.acumulado), yAxisID: "y2", borderColor: css("--sli"), borderWidth: 1.5, pointRadius: 0 },
+  ] } });
+
+  $("v-abc-alcance").textContent = `· ${entero(cs.length)} departamentos con venta`;
+  const tb = $("v-abc-matriz");
+  tb.replaceChildren();
+  for (const a of ["A", "B", "C"]) {
+    const tr = document.createElement("tr");
+    celda(tr, `${a} (${entero(abc.conteo[a])})`);
+    for (const x of ["X", "Y", "Z"]) {
+      const m = abc.matriz[a][x];
+      const td = document.createElement("td");
+      td.className = "celda-abc";
+      td.textContent = entero(m.departamentos);
+      const sm = document.createElement("small");
+      sm.textContent = porcentaje(m.participacion, 1);
+      td.appendChild(sm);
+      tr.appendChild(td);
+    }
+    tb.appendChild(tr);
+  }
+
+  const te = $("v-abc-error");
+  te.replaceChildren();
+  const filas = abc.error_pronostico || [];
+  for (const r of filas) {
+    const tr = document.createElement("tr");
+    celda(tr, `${r.grupo} · ${r.clase}`);
+    celda(tr, porcentaje(r.combinado, 1), "num");
+    celda(tr, porcentaje(r.mejor_regla, 1), "num");
+    celda(tr, porcentaje(r.mejora, 0), "num ok");
+    te.appendChild(tr);
+  }
+  $("v-abc-error-nota").textContent = filas.length
+    ? "Error relativo (WMAE / venta) de la validación por cortes del pronóstico, para toda la cadena. El error crece de A a C y de X a Z, y el sistema combinado gana en todas las clases."
+    : "La tabla de error por clase se muestra para toda la cadena (sin filtro de tipo ni tienda).";
 }

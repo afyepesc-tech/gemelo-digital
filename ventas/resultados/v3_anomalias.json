@@ -1,0 +1,284 @@
+{
+  "pregunta": "¿Un detector encuentra las semanas anormales de una tienda mejor que la regla del 20 % frente al año pasado?",
+  "evaluacion": "anomalias inyectadas en 3% de las tiendas-semana de 2012, 5 semillas; umbral = cuantil 0.98 de la referencia (2011-12-30); las 4 semanas despues de una inyeccion no cuentan como falsa alarma",
+  "metodo_produccion": "regla_doble",
+  "metodos": [
+    {
+      "metodo": "regla_20",
+      "inyectadas": 58.0,
+      "detectadas": 35.2,
+      "falsas_alarmas": 42.6,
+      "alertas_eco": 4.2,
+      "falsas_por_tienda_anio": 1.1448062016,
+      "recall_caida": 0.84,
+      "recall_pico": 0.9368421053,
+      "recall_quiebre": 0.0315789474,
+      "recall": 0.6068965517,
+      "precision": 0.452255901
+    },
+    {
+      "metodo": "regla_doble",
+      "inyectadas": 58.0,
+      "detectadas": 47.4,
+      "falsas_alarmas": 21.0,
+      "alertas_eco": 3.8,
+      "falsas_por_tienda_anio": 0.5643410853,
+      "recall_caida": 0.86,
+      "recall_pico": 0.7578947368,
+      "recall_quiebre": 0.8315789474,
+      "recall": 0.8172413793,
+      "precision": 0.6926585923
+    },
+    {
+      "metodo": "iforest",
+      "inyectadas": 58.0,
+      "detectadas": 48.8,
+      "falsas_alarmas": 46.2,
+      "alertas_eco": 4.4,
+      "falsas_por_tienda_anio": 1.2415503876,
+      "recall_caida": 0.99,
+      "recall_pico": 0.9157894737,
+      "recall_quiebre": 0.6105263158,
+      "recall": 0.8413793103,
+      "precision": 0.5135572997
+    },
+    {
+      "metodo": "lof",
+      "inyectadas": 58.0,
+      "detectadas": 53.0,
+      "falsas_alarmas": 114.8,
+      "alertas_eco": 9.4,
+      "falsas_por_tienda_anio": 3.0850645995,
+      "recall_caida": 0.99,
+      "recall_pico": 0.9052631579,
+      "recall_quiebre": 0.8421052632,
+      "recall": 0.9137931034,
+      "precision": 0.3160233586
+    },
+    {
+      "metodo": "combinado",
+      "inyectadas": 58.0,
+      "detectadas": 52.4,
+      "falsas_alarmas": 96.6,
+      "alertas_eco": 8.0,
+      "falsas_por_tienda_anio": 2.5959689922,
+      "recall_caida": 0.99,
+      "recall_pico": 0.8947368421,
+      "recall_quiebre": 0.8210526316,
+      "recall": 0.9034482759,
+      "precision": 0.3518269471
+    }
+  ],
+  "umbrales": {
+    "regla_doble": 4.091078914253851,
+    "iforest": 0.6291235725491603,
+    "lof": 1.681099912913277,
+    "combinado": 0.9798136581815369,
+    "regla_20": 0.2
+  },
+  "semanas_reales": {
+    "evaluadas": 3510,
+    "desde": "2011-05-06",
+    "alertas": 56,
+    "alertas_regla_20": 107,
+    "con_fecha_especial": 33,
+    "por_evento": {
+      "Navidad": 16,
+      "Semana Santa": 14,
+      "Año nuevo": 2,
+      "Memorial Day": 1
+    },
+    "por_direccion": {
+      "cambia la mezcla": 54,
+      "baja": 1,
+      "sube": 1
+    },
+    "por_motivo": {
+      "mezcla": 54,
+      "venta": 2
+    },
+    "top": [
+      {
+        "tienda": 41,
+        "fecha": "2011-12-30T00:00:00.000",
+        "ventas": 1264014.1600000001,
+        "cambio_vs_esperado": 0.1443297847,
+        "puntaje": 2.1397013093,
+        "motivo": "mezcla",
+        "direccion": "cambia la mezcla",
+        "departamento": "Depto 07",
+        "cambio_departamento": -0.0253115747,
+        "evento": "Navidad"
+      },
+      {
+        "tienda": 18,
+        "fecha": "2011-09-02T00:00:00.000",
+        "ventas": 540922.94,
+        "cambio_vs_esperado": -0.4888814292,
+        "puntaje": 2.0864146449,
+        "motivo": "venta",
+        "direccion": "baja",
+        "departamento": "Depto 02",
+        "cambio_departamento": -32530.28,
+        "evento": null
+      },
+      {
+        "tienda": 27,
+        "fecha": "2011-12-30T00:00:00.000",
+        "ventas": 1650604.6,
+        "cambio_vs_esperado": 0.1485764189,
+        "puntaje": 2.0737529906,
+        "motivo": "mezcla",
+        "direccion": "cambia la mezcla",
+        "departamento": "Depto 07",
+        "cambio_departamento": -0.0287172597,
+        "evento": "Navidad"
+      },
+      {
+        "tienda": 19,
+        "fecha": "2012-03-23T00:00:00.000",
+        "ventas": 1342254.5500000003,
+        "cambio_vs_esperado": 0.0214335555,
+        "puntaje": 1.9118264212,
+        "motivo": "mezcla",
+        "direccion": "cambia la mezcla",
+        "departamento": "Depto 16",
+        "cambio_departamento": 0.0226179843,
+        "evento": null
+      },
+      {
+        "tienda": 32,
+        "fecha": "2011-12-30T00:00:00.000",
+        "ventas": 1102367.65,
+        "cambio_vs_esperado": 0.1130595701,
+        "puntaje": 1.8070835331,
+        "motivo": "mezcla",
+        "direccion": "cambia la mezcla",
+        "departamento": "Depto 07",
+        "cambio_departamento": -0.0204150078,
+        "evento": "Navidad"
+      },
+      {
+        "tienda": 43,
+        "fecha": "2011-08-19T00:00:00.000",
+        "ventas": 663396.3200000001,
+        "cambio_vs_esperado": 0.0474037263,
+        "puntaje": 1.7608021184,
+        "motivo": "mezcla",
+        "direccion": "cambia la mezcla",
+        "departamento": "Depto 79",
+        "cambio_departamento": 0.1051864148,
+        "evento": null
+      },
+      {
+        "tienda": 4,
+        "fecha": "2011-12-30T00:00:00.000",
+        "ventas": 2007105.8599999999,
+        "cambio_vs_esperado": 0.0196661332,
+        "puntaje": 1.6861220322,
+        "motivo": "mezcla",
+        "direccion": "cambia la mezcla",
+        "departamento": "Depto 07",
+        "cambio_departamento": -0.0213086321,
+        "evento": "Navidad"
+      },
+      {
+        "tienda": 11,
+        "fecha": "2011-12-30T00:00:00.000",
+        "ventas": 1352084.21,
+        "cambio_vs_esperado": 0.0923567895,
+        "puntaje": 1.6253445082,
+        "motivo": "mezcla",
+        "direccion": "cambia la mezcla",
+        "departamento": "Depto 07",
+        "cambio_departamento": -0.0206201416,
+        "evento": "Navidad"
+      },
+      {
+        "tienda": 20,
+        "fecha": "2012-04-06T00:00:00.000",
+        "ventas": 2565259.92,
+        "cambio_vs_esperado": 0.1838041609,
+        "puntaje": 1.6207086915,
+        "motivo": "mezcla",
+        "direccion": "cambia la mezcla",
+        "departamento": "Depto 01",
+        "cambio_departamento": 0.0378799625,
+        "evento": "Semana Santa"
+      },
+      {
+        "tienda": 39,
+        "fecha": "2011-12-30T00:00:00.000",
+        "ventas": 1537139.56,
+        "cambio_vs_esperado": 0.0712849961,
+        "puntaje": 1.5810815344,
+        "motivo": "mezcla",
+        "direccion": "cambia la mezcla",
+        "departamento": "Depto 07",
+        "cambio_departamento": -0.0279157258,
+        "evento": "Navidad"
+      },
+      {
+        "tienda": 13,
+        "fecha": "2012-04-06T00:00:00.000",
+        "ventas": 2271614.76,
+        "cambio_vs_esperado": 0.1526473888,
+        "puntaje": 1.5536535674,
+        "motivo": "mezcla",
+        "direccion": "cambia la mezcla",
+        "departamento": "Depto 01",
+        "cambio_departamento": 0.0382557896,
+        "evento": "Semana Santa"
+      },
+      {
+        "tienda": 13,
+        "fecha": "2011-12-30T00:00:00.000",
+        "ventas": 1969056.91,
+        "cambio_vs_esperado": 0.1032015213,
+        "puntaje": 1.5374903254,
+        "motivo": "mezcla",
+        "direccion": "cambia la mezcla",
+        "departamento": "Depto 07",
+        "cambio_departamento": -0.0292987024,
+        "evento": "Navidad"
+      },
+      {
+        "tienda": 27,
+        "fecha": "2012-04-06T00:00:00.000",
+        "ventas": 1899013.3399999999,
+        "cambio_vs_esperado": 0.1365959446,
+        "puntaje": 1.4648112295,
+        "motivo": "mezcla",
+        "direccion": "cambia la mezcla",
+        "departamento": "Depto 01",
+        "cambio_departamento": 0.0315066467,
+        "evento": "Semana Santa"
+      },
+      {
+        "tienda": 15,
+        "fecha": "2011-05-13T00:00:00.000",
+        "ventas": 630482.9099999999,
+        "cambio_vs_esperado": 0.1740077979,
+        "puntaje": 1.4359501013,
+        "motivo": "mezcla",
+        "direccion": "cambia la mezcla",
+        "departamento": "Depto 16",
+        "cambio_departamento": 0.045376965,
+        "evento": null
+      },
+      {
+        "tienda": 15,
+        "fecha": "2012-03-23T00:00:00.000",
+        "ventas": 565481.8799999999,
+        "cambio_vs_esperado": 0.0770347209,
+        "puntaje": 1.4332849084,
+        "motivo": "mezcla",
+        "direccion": "cambia la mezcla",
+        "departamento": "Depto 16",
+        "cambio_departamento": 0.0221458719,
+        "evento": null
+      }
+    ]
+  },
+  "generado": "2026-12-10T01:12:50"
+}

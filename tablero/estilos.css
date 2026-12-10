@@ -149,3 +149,11 @@ input, select { font: inherit; color: var(--tinta); background: var(--plano); bo
   .fila { grid-template-columns: 1fr; }
   .filtros select { min-width: 0; width: 100%; }
 }
+
+/* Ventas 3: patrones */
+.patrones .tabla td { vertical-align: top; }
+.tabla.matriz td, .tabla.matriz th { text-align: center; }
+.tabla.matriz td.celda-abc { font-variant-numeric: tabular-nums; }
+.tabla.matriz td.celda-abc small { display: block; color: var(--tenue); font-size: 11px; }
+.tabla tr.elegida td { font-weight: 600; }
+.tabla td.num, .tabla th.num { white-space: nowrap; }

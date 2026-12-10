@@ -1,0 +1,251 @@
+{
+  "tiendas": {
+    "k": 2,
+    "siluetas": {
+      "2": 0.4636,
+      "3": 0.2884,
+      "4": 0.2832,
+      "5": 0.2924,
+      "6": 0.2904,
+      "7": 0.2668,
+      "8": 0.2336
+    },
+    "ari_frente_al_tipo": 0.2464,
+    "cruce_tipo_segmento": {
+      "Tiendas grandes y medianas estables": {
+        "A": 20,
+        "B": 15,
+        "C": 0
+      },
+      "Tiendas pequeñas poco navideñas": {
+        "A": 2,
+        "B": 2,
+        "C": 6
+      }
+    },
+    "segmentos": [
+      {
+        "segmento": 0,
+        "nombre_segmento": "Tiendas grandes y medianas estables",
+        "tiendas": 35,
+        "tipos": {
+          "A": 20,
+          "B": 15
+        },
+        "venta_semanal": 1166568.1549650352,
+        "crecimiento": 0.0314354794,
+        "temporada": 0.3207539146,
+        "volatilidad": 0.0789520592
+      },
+      {
+        "segmento": 1,
+        "nombre_segmento": "Tiendas pequeñas poco navideñas",
+        "tiendas": 10,
+        "tipos": {
+          "C": 6,
+          "B": 2,
+          "A": 2
+        },
+        "venta_semanal": 394218.0471678321,
+        "crecimiento": 0.0537518043,
+        "temporada": -0.0217240699,
+        "volatilidad": 0.0801651611
+      }
+    ],
+    "pca_mezcla": {
+      "varianza_explicada": [
+        0.6183,
+        0.2601
+      ],
+      "cargas_mezcla_1": {
+        "Depto 72": -0.292,
+        "Depto 23": -0.147,
+        "Depto 09": -0.127,
+        "Depto 90": 0.379,
+        "Depto 94": 0.385,
+        "Depto 92": 0.439
+      },
+      "cargas_mezcla_2": {
+        "Depto 72": -0.099,
+        "Depto 92": -0.071,
+        "Depto 07": -0.065,
+        "Depto 96": 0.048,
+        "Depto 40": 0.073,
+        "Depto 38": 0.969
+      }
+    }
+  },
+  "tiendas_que_no_siguen_su_tipo": [
+    {
+      "tienda": 3,
+      "tipo": "B",
+      "tamano": 37392,
+      "venta_semanal": 402704.441048951
+    },
+    {
+      "tienda": 5,
+      "tipo": "B",
+      "tamano": 34875,
+      "venta_semanal": 318011.8104895105
+    },
+    {
+      "tienda": 33,
+      "tipo": "A",
+      "tamano": 39690,
+      "venta_semanal": 259861.692027972
+    },
+    {
+      "tienda": 36,
+      "tipo": "A",
+      "tamano": 39910,
+      "venta_semanal": 373511.9927972028
+    }
+  ],
+  "departamentos": {
+    "k": 2,
+    "nota": "k-means solo separa los departamentos marginales; se usa ABC-XYZ",
+    "siluetas": {
+      "2": 0.5739,
+      "3": 0.5512,
+      "4": 0.5573,
+      "5": 0.2946,
+      "6": 0.2964,
+      "7": 0.3159,
+      "8": 0.2953
+    },
+    "segmentos": [
+      {
+        "segmento_kmeans": 0,
+        "departamentos": 71,
+        "participacion": 0.9937453288,
+        "venta_semanal": 417644.1074125874,
+        "crecimiento": 0.0222521782,
+        "cobertura": 1.0
+      },
+      {
+        "segmento_kmeans": 1,
+        "departamentos": 10,
+        "participacion": 0.0062546712,
+        "venta_semanal": 329.656993007,
+        "crecimiento": -0.340838331,
+        "cobertura": 0.8222222222
+      }
+    ]
+  },
+  "abc_xyz": {
+    "limites_abc": [
+      0.8,
+      0.95
+    ],
+    "limites_xyz": [
+      0.25,
+      0.5
+    ],
+    "conteo_abc": {
+      "A": 29,
+      "B": 20,
+      "C": 32
+    },
+    "participacion_abc": {
+      "A": 0.8061,
+      "B": 0.1471,
+      "C": 0.0469
+    },
+    "conteo_xyz": {
+      "X": 45,
+      "Y": 14,
+      "Z": 22
+    },
+    "matriz": {
+      "X": {
+        "A": 20,
+        "B": 13,
+        "C": 12
+      },
+      "Y": {
+        "A": 5,
+        "B": 4,
+        "C": 5
+      },
+      "Z": {
+        "A": 4,
+        "B": 3,
+        "C": 15
+      }
+    },
+    "departamentos_a_por_tienda": {
+      "min": 12,
+      "mediana": 27.0,
+      "max": 30
+    }
+  },
+  "error_pronostico_por_clase": [
+    {
+      "grupo": "ABC",
+      "clase": "A",
+      "filas": 50358,
+      "combinado": 0.0853,
+      "ingenuo": 0.1848,
+      "estacional": 0.1062,
+      "media4": 0.1628,
+      "mejor_regla": 0.1062,
+      "mejora": 0.1969
+    },
+    {
+      "grupo": "ABC",
+      "clase": "B",
+      "filas": 32141,
+      "combinado": 0.1296,
+      "ingenuo": 0.2642,
+      "estacional": 0.1491,
+      "media4": 0.2676,
+      "mejor_regla": 0.1491,
+      "mejora": 0.1307
+    },
+    {
+      "grupo": "ABC",
+      "clase": "C",
+      "filas": 33526,
+      "combinado": 0.2137,
+      "ingenuo": 0.3142,
+      "estacional": 0.259,
+      "media4": 0.2939,
+      "mejor_regla": 0.259,
+      "mejora": 0.1751
+    },
+    {
+      "grupo": "XYZ",
+      "clase": "X",
+      "filas": 70423,
+      "combinado": 0.0756,
+      "ingenuo": 0.1251,
+      "estacional": 0.0983,
+      "media4": 0.1076,
+      "mejor_regla": 0.0983,
+      "mejora": 0.2311
+    },
+    {
+      "grupo": "XYZ",
+      "clase": "Y",
+      "filas": 22998,
+      "combinado": 0.1384,
+      "ingenuo": 0.3148,
+      "estacional": 0.1561,
+      "media4": 0.2981,
+      "mejor_regla": 0.1561,
+      "mejora": 0.1134
+    },
+    {
+      "grupo": "XYZ",
+      "clase": "Z",
+      "filas": 22604,
+      "combinado": 0.1649,
+      "ingenuo": 0.4614,
+      "estacional": 0.1856,
+      "media4": 0.4402,
+      "mejor_regla": 0.1856,
+      "mejora": 0.1114
+    }
+  ],
+  "generado": "2026-12-10T01:12:47"
+}
