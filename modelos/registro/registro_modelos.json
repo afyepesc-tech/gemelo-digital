@@ -843,7 +843,89 @@
       ],
       "produccion": null,
       "estado": "experimento"
+    },
+    "modelo_pronostico_ventas": {
+      "versiones": [
+        {
+          "version": "1.0.0",
+          "sha256": "5debafc90e6a611901341d3a01bb2ed342d94c6f2b4c45aa8fdc3a89d49dba2f",
+          "bytes": 6681460,
+          "registrado": "2026-12-10T02:29:33+00:00",
+          "algoritmo": "XGBRegressor",
+          "tarea": "Ventas: venta de la semana siguiente por tienda y departamento (sistema combinado con la regla estacional en temporada alta)",
+          "hito": "V2",
+          "notebook": "analisis/14_ventas_pronostico.ipynb",
+          "descripcion": "Sistema combinado: XGBoost (error absoluto) para la venta de la semana siguiente por tienda y departamento; en temporada alta, la venta de la misma semana del anio anterior",
+          "variables": 20,
+          "huella_datos": {
+            "combinado": "91c2fd6baafeb0e1",
+            "archivos": {
+              "plata/ventas_semanal.parquet": "c76e3c59323181b1",
+              "plata/ventas_contexto.parquet": "4673c8ff680b546f",
+              "plata/ventas_tiendas.parquet": "f5f711e33493408a",
+              "modelos/artefactos/particion.json": "1728cf5f9559c373",
+              "modelos/artefactos/variables_temporales.json": "73c48d464012aa52"
+            },
+            "ejecucion_lakehouse": "2026-11-23T19:55:19",
+            "semillas": {
+              "simulador": 2026,
+              "particion": 42
+            }
+          },
+          "entorno": {
+            "python": "3.13.14",
+            "librerias": {
+              "scikit-learn": "1.9.1",
+              "xgboost": "3.4.1",
+              "pandas": "3.1.1",
+              "numpy": "2.5.5",
+              "joblib": "1.6.0"
+            },
+            "git_commit": "26ccaf7",
+            "git_cambios_sin_commit": true
+          },
+          "metricas": {
+            "fuente": "ventas/resultados/v2_pronostico.json",
+            "metrica": "WMAE (festivos x5) sobre las filas reales",
+            "wmae_promedio_cortes": {
+              "ingenuo": 3166.0,
+              "estacional": 1968.2,
+              "media4": 2917.4,
+              "modelo": 1733.3,
+              "combinado": 1587.1,
+              "modelo_contexto": 1755.9
+            },
+            "mejora_vs_mejor_ingenuo": 0.1955,
+            "cortes": [
+              {
+                "corte": "Fin de año 2011",
+                "wmae_combinado": 2117.7638,
+                "wmae_modelo": 2556.4449,
+                "mejor_ingenuo": "estacional",
+                "mejora_vs_mejor_ingenuo": 0.0605
+              },
+              {
+                "corte": "Inicio de 2012",
+                "wmae_combinado": 1467.7156,
+                "wmae_modelo": 1467.7156,
+                "mejor_ingenuo": "ingenuo",
+                "mejora_vs_mejor_ingenuo": 0.2389
+              },
+              {
+                "corte": "Final de los datos",
+                "wmae_combinado": 1175.7488,
+                "wmae_modelo": 1175.7488,
+                "mejor_ingenuo": "ingenuo",
+                "mejora_vs_mejor_ingenuo": 0.287
+              }
+            ]
+          },
+          "nota": "Ventas 2: modelo de pronostico de la semana siguiente"
+        }
+      ],
+      "produccion": "1.0.0",
+      "estado": "produccion"
     }
   },
-  "actualizado": "2026-12-04T00:29:09+00:00"
+  "actualizado": "2026-12-10T02:29:33+00:00"
 }

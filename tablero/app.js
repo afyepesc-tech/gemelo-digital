@@ -15,8 +15,11 @@ function leerSesion() {
 function cerrarSesion(mensaje) {
   estado.token = null;
   try { sessionStorage.removeItem("sesion"); } catch (e) { /* nada */ }
+  cargados.clear();
   detener();
   $("vista-tablero").classList.add("oculto");
+  $("vista-ventas").classList.add("oculto");
+  $("modulos").classList.add("oculto");
   $("sesion").classList.add("oculto");
   $("vista-login").classList.remove("oculto");
   $("error-login").textContent = mensaje || "";
@@ -50,10 +53,40 @@ async function entrar(usuario, rol) {
   $("quien").textContent = `${usuario} · ${rol}`;
   $("sesion").classList.remove("oculto");
   $("vista-login").classList.add("oculto");
-  $("vista-tablero").classList.remove("oculto");
+  $("modulos").classList.remove("oculto");
+  await mostrarModulo();
+}
+
+// ---------------------------------------------------------------- modulos (Monitoreo y Ventas), segun el #hash
+const MODULOS = {
+  monitoreo: { vista: "vista-tablero", titulo: "Monitoreo", sub: "Plataforma de pagos simulada · SLIs, SLOs, alertas y runbook",
+               pie: "datos simulados", cargar: cargarMonitoreo },
+  ventas: { vista: "vista-ventas", titulo: "Ventas", sub: "Cadena de 45 tiendas · ventas semanales por departamento (2010-2012)",
+            pie: "dataset Retail Data Analytics (Kaggle)", cargar: () => window.cargarVentas() },
+};
+const cargados = new Set();
+async function mostrarModulo() {
+  if (!estado.token) return;
+  const nombre = MODULOS[location.hash.slice(1)] ? location.hash.slice(1) : "monitoreo";
+  const m = MODULOS[nombre];
+  if (nombre !== "monitoreo") detener();
+  for (const [n, x] of Object.entries(MODULOS)) $(x.vista).classList.toggle("oculto", n !== nombre);
+  for (const a of document.querySelectorAll("#modulos a")) {
+    if (a.dataset.modulo === nombre) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  }
+  $("titulo-modulo").textContent = m.titulo;
+  $("sub-modulo").textContent = m.sub;
+  $("pie").textContent = `Proyecto integrador de Minería de datos · Universidad San Mateo · ${m.pie}`;
+  document.title = `${m.titulo} · Gemelo digital`;
+  if (!cargados.has(nombre)) { cargados.add(nombre); await m.cargar(); }
+}
+window.addEventListener("hashchange", mostrarModulo);
+
+async function cargarMonitoreo() {
   try {
     llenarSelector(await api("/datos/escenarios"));
   } catch (e) {
+    cargados.delete("monitoreo");
     if (e.message !== "401") avisar(`No se pudieron cargar los escenarios (${e.message}).`);
   }
 }

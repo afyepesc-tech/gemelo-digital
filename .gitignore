@@ -10,3 +10,4 @@ datos/lake/bronce/
 datos/lake/plata/
 datos/lake/oro/
 .pytest_cache/
+datos/ventas/

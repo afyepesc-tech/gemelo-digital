@@ -60,7 +60,7 @@ Este archivo resume una conversación larga de trabajo (noviembre de 2026) en la
 | `logs_aplicacion` | 107.902 (índice de texto) |
 | `prueba` | 1 (la prueba de conexión del inicio) |
 
-## 4. Plan en 8 hitos y estado (avance total: 97 %)
+## 4. Plan en 8 hitos y estado (avance total: 100 %)
 
 | Hito | Peso | Estado |
 |---|---|---|
@@ -71,10 +71,10 @@ Este archivo resume una conversación larga de trabajo (noviembre de 2026) en la
 | 5. Variables temporales, series de tiempo y NLP | 13 % | ✔ |
 | 6. Escalabilidad (PySpark) y recomendador | 10 % | ✔ (documento `docs/08_escalabilidad.md`) |
 | 7. FastAPI segura, tablero, MLOps, ética y gobernanza | 15 % | ✔ (7.1 API, 7.2 tablero, 7.3 MLOps, 7.4 ficha/ética, 7.5 pruebas/runbook/postmortem; 3 % cada una). Documento integrador `docs/09_api_tablero_mlops_gobernanza.md` |
-| 8. Informe final y sustentación | 7 % | 8.1 informe ✔ (4 %, diseño sobrio, sin plantilla todavía); falta 8.2 presentación y demostración (3 %) |
+| 8. Informe final y sustentación | 7 % | 8.1 informe ✔ (4 %, diseño sobrio, sin plantilla todavía); 8.2 presentación y guion de la demostración ✔ (3 %) |
 
 **Pendiente inmediato:**
-1. Hacer commit de `INSTALACION.md`, `README.md`, `requirements.txt`, `scripts/reconstruir.ps1` y `docs/Guia_levantar_proyecto.docx`. Están en el disco pero todavía no tienen commit.
+1. ~~Commit de `INSTALACION.md`, `README.md`, `requirements.txt`, `scripts/reconstruir.ps1` y `docs/Guia_levantar_proyecto.docx`~~ ✔ ya están en git.
 2. ~~Paso 6.3, recomendador~~ ✔ hecho: `modelos/runbook.py`, `modelos/recomendador.py`, `analisis/13_recomendador.ipynb`, `h6_recomendador.json`, `modelo_recomendador.joblib`, figuras H6_02 a H6_04.
 3. ~~Documento del hito 6~~ ✔ `docs/08_escalabilidad.md` (78 %).
 4. **Hito 7:**
@@ -90,7 +90,7 @@ Este archivo resume una conversación larga de trabajo (noviembre de 2026) en la
    - ~~Documento integrador del hito 7~~ ✔ `docs/09_api_tablero_mlops_gobernanza.md` (resume 7.1-7.5, tabla de los 4 errores del hito, evidencias H7.1 a H7.7).
 5. **Hito 8:**
    - ~~8.1 Informe final~~ ✔ `docs/Informe_final_gemelo_digital.docx` y `.pdf` (30 páginas, 15 figuras, 15 tablas, diseño sobrio porque aún no hay plantilla de la Universidad San Mateo). Se genera con `python -m scripts.construir_informe` (usa `scripts/docx_simple.py`, solo librería estándar) y después `powershell -ExecutionPolicy Bypass -File scripts\actualizar_informe.ps1` (Word actualiza el índice y exporta el PDF). En la portada falta el nombre del docente (`[nombre del docente]`). Si llega la plantilla, el contenido se pasa a ella.
-   - 8.2 Presentación y demostración en vivo (pendiente). Ya existe `docs/presentaciones/Corte1_gemelo_digital.pptx` del Corte 1.
+   - ~~8.2 Presentación y demostración en vivo~~ ✔ `docs/presentaciones/Final_gemelo_digital.pptx` (21 diapositivas, mismo estilo del Corte 1: Cambria/Calibri, verde azulado 0B3D4A/0F7B6C y ámbar E8A33D; notas del orador en cada diapositiva; gráficos nativos en las diapositivas 5 y 11) y `docs/guion_demostracion.md` (10 pasos con `esc_0015` falla 3, plan B). Se generó con pptxgenjs desde un script fuera del repo. Falta solo hacer la sustentación.
 
 ## 5. Resultados clave (para no recalcular)
 
@@ -153,3 +153,32 @@ Este archivo resume una conversación larga de trabajo (noviembre de 2026) en la
 - **Tablas oro** (`datos/lake/oro/`): `telemetria_minuto`, `incidentes` (una fila por falla), `kpi_slo_escenario`, `nab_validacion`, `modelado/*` y `modelado_temporal/*`.
 - **Semillas fijas en todo:** el simulador usa SEMILLA_MAESTRA 2026 y la partición usa 42. Los resultados se reproducen.
 - **Commits:** el usuario los hace a mano con mensajes del tipo `Hito X.Y: descripcion`. Se le dan los comandos `git add`, `git commit` y `git push`.
+
+## 8. Nueva etapa: portal con dos módulos (desde el 5 de diciembre de 2026)
+
+- **Monitoreo:** todo lo anterior (tablero de incidentes de la plataforma de pagos simulada). En el portal es `#monitoreo`.
+- **Ventas:** dataset externo donde se aplica la minería de datos de aquí en adelante. En el portal es `#ventas`. Meta: que sirva también para **pequeños negocios**.
+  - **Fuente (desde el 9 de diciembre de 2026):** dataset "Retail Data Analytics" de Kaggle (manjeetsingh/retaildataset), en la versión del repositorio del curso https://github.com/maxiarmesto/retail_data_analytics (`sales.csv`, `features.csv`, `stores.csv`, `users.csv`, rama `master`). Son ventas semanales de 45 tiendas anónimas de EE. UU. (tipos A/B/C) por departamento (81), del 5 de febrero de 2010 al 26 de octubre de 2012 (143 semanas), en dólares. El repositorio no declara licencia: falta revisarla en Kaggle.
+  - **Fuente descartada:** "Tienda Virtual del Estado Colombiano - Consolidado" (5 de diciembre). No eran ventas de retail (eran órdenes de compra del Estado) y la descarga quedó truncada (error 500 del portal, faltaban 2018, 2020 y 2021). Sus archivos viejos (`datos/ventas/tvec_consolidado.csv`, `datos/lake/*/ventas_tvec*`, `plata/ventas_ordenes`, `oro/ventas_mensual`) quedaron en disco, ignorados por git, y ya no se usan.
+  - **Formato mínimo de ventas (`ventas/formato.py`):** `fecha`, `categoria`, `ventas` obligatorias; `tienda`, `cantidad`, `festivo` opcionales (`validar(df)`, `FormatoInvalido`). Cualquier fuente (Kaggle, el Excel de una tienda, un sistema de caja) se convierte primero a este formato.
+  - **ELT:** los CSV van en `datos/ventas/retail_kaggle/` (ignorado por git). `python -m ventas.etl` genera bronce `ventas_{sales,features,stores,users}`, plata `ventas_semanal` (formato mínimo + tienda entera), `ventas_contexto` (temperatura en °C, combustible, IPC, desempleo, `descuento_1..5`), `ventas_tiendas` y `ventas_usuarios_tiendas` (nombres cambiados por código anónimo), y oro `ventas_modelado` (todo unido) y `ventas_tienda_semana`. Reporte en `ventas/resultados/v1_calidad.json` (en git). `nombre_festivo(fecha)` da Super Bowl, Labor Day, Acción de Gracias y Navidad según el mes.
+  - **Trampas del repositorio del curso (corregidas):** 4.226 filas duplicadas idénticas (425.796 → 421.570, la cifra original de Kaggle); 41.705 `IsHoliday` vacíos, completados con `features.csv` (0 inconsistencias en las filas que sí lo traían); 6 tiendas sin tamaño (4, 14, 17, 38, 39 y 40), imputado con la mediana de su tipo y marcado en `tamano_imputado`. Hay 1.285 registros con venta negativa (devoluciones; se dejan) y 2.660 de 3.331 series tienda-departamento completas. `features.csv` llega hasta julio de 2013 (semanas sin ventas). Los descuentos solo existen desde el 11 de noviembre de 2011.
+  - **Primeros números:** US$ 6.737 M en total, US$ 47,1 M por semana. 2012 vende +2,6 % frente a las mismas 43 semanas de 2011. Las semanas festivas venden +7,8 % (Acción de Gracias +41 %, Navidad −7,7 % porque el dataset marca la semana *después* de Navidad; el pico real es la semana del 24 de diciembre). Tipo A: 22 tiendas, US$ 1,4 M por tienda y semana; B: 17, US$ 823 mil; C: 6, US$ 473 mil.
+  - **API:** `api/ventas_datos.py`, rutas `/datos/ventas/opciones`, `/datos/ventas/resumen?tienda=&tipo=&categoria=` y `/datos/ventas/pronostico?...` (404 si el valor no existe, 422 si el tipo no es válido). Pruebas en `tests/test_ventas.py` (12: API, pronóstico, formato mínimo y limpieza; 81 en total).
+  - **Portal:** `tablero/ventas.js` (KPIs, ventas por semana con festivos resaltados, pronóstico de la semana siguiente y validación por cortes, top 10 de tiendas y departamentos con "otros" en una nota, efecto de cada festivo, tabla por tipo de tienda y calidad del dato).
+  - **Plan de la etapa Ventas (avance propio, aparte del 100 % del plan original):**
+
+    | Paso | Peso | Estado |
+    |---|---|---|
+    | V1. Datos, ELT, formato mínimo y portal con dos módulos | 15 % | ✔ |
+    | V2. Pronóstico de la venta de la semana siguiente | 25 % | ✔ (falta commit) |
+    | V3. Semanas anormales (anomalías), segmentación de tiendas y departamentos, ABC | 20 % | pendiente |
+    | V4. Pequeños negocios: subir un archivo propio en el portal (formato mínimo) y pronosticarlo; calendario colombiano (quincenas, primas, festivos) | 20 % | pendiente |
+    | V5. Gobernanza (ficha del modelo, deriva), documento del módulo y material para la sustentación | 20 % | pendiente |
+
+    Evidencias de esta etapa: `docs/evidencias/V2_01...png`, registradas como *"Figura V2.1 – descripción (Ventas 2)"*.
+  - **V2, pronóstico (`ventas/pronostico.py`, `analisis/14_ventas_pronostico.ipynb`):** rejilla semanal completa (462.053 filas, 40.483 semanas rellenadas con 0, para que el rezago de 52 semanas sea por fecha), 20 variables (rezagos 1-3 y 51-53, medias de 4 y 13 semanas, desviación y máximo de 13, calendario con `semana_antes_navidad` y `accion_gracias`, tienda). XGBoost con `reg:absoluteerror`, festivos con peso 5, semilla 42. Validación por 3 cortes de 13 semanas (fin de año 2011, inicio de 2012, final de los datos), pronóstico a 1 semana. Métrica WMAE de Kaggle sobre filas reales.
+    - **El modelo solo pierde en el fin de año** (2.556 frente a 2.254 de la regla estacional, −13,4 %) porque solo vio una Navidad y sin rezago anual. Se probó aprender el residuo sobre la regla estacional (3.219) y agregar variables de "cambio hace un año" (2.616): ninguno ganó. Por eso el **sistema combinado** usa la regla "igual que hace un año" en temporada alta (`TEMPORADA_ALTA = (-14, 35)` días a Navidad, más hasta el 8 de enero) y el modelo el resto.
+    - **Resultado (WMAE, sistema combinado frente a la mejor regla ingenua):** fin de año 2.118 frente a 2.254 (6,1 % mejor), inicio de 2012 1.468 frente a 1.928 (23,9 %), final 1.176 frente a 1.649 (28,7 %); promedio 19,6 %. Gana en el 68 % al 75 % de las series. El contexto (IPC, desempleo, combustible, temperatura, descuentos) empeora entre 0,1 % y 3,6 %. Holt-Winters sobre el total de la cadena le gana al modelo en el corte de inicio de 2012 (MAPE 3,5 % frente a 3,9 %) y pierde en el final (1,5 % frente a 1,3 %); en el primer corte no hay 2 años de historia. Importancia: `media4` 42 %, `lag1` 38 %, `media13` 16 %, `lag52` 1,5 %.
+    - **Salidas:** `modelos/artefactos/modelo_pronostico_ventas.joblib` (en el registro MLOps como `modelo_pronostico_ventas`, `evaluar: "ventas:v2_pronostico"`), `ventas/resultados/v2_pronostico.json`, oro `ventas_pronostico_validacion` y `ventas_pronostico_siguiente` (la API lee estas tablas; no carga el .joblib). Pronóstico de la semana del 2 de noviembre de 2012: US$ 48,5 M (3.101 series activas). Figuras V2_01 a V2_04. El notebook tarda unos 5 minutos.
+  - **Idea para pequeños negocios:** pronóstico ingenuo frente a modelo (WMAE de Kaggle, festivos ×5), Holt-Winters, alertas de semanas anormales (LOF), segmentación de tiendas, ABC de categorías y efecto de quincenas, primas y festivos colombianos. Para canasta y clientes (RFM) haría falta un dataset con tiquetes, por ejemplo Online Retail II (UCI, CC BY 4.0).

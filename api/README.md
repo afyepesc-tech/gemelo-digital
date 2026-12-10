@@ -41,7 +41,10 @@ La documentación interactiva queda en http://127.0.0.1:8000/docs. El botón **A
 | `/auditoria` | GET | admin | Últimos eventos (quién, qué ruta, resultado, IP, duración) |
 | `/datos/escenarios` | GET | analista, operador, admin | Lista de escenarios con SLIs del día y conjunto (prueba, no visto, etc.) |
 | `/datos/escenarios/{id}` | GET | analista, operador, admin | Serie del día, SLIs vs SLOs, modelo vs umbral fijo e incidentes con runbook |
-| `/tablero/` | GET | página pública (los datos piden login) | Tablero HTML con Chart.js |
+| `/datos/ventas/opciones` | GET | analista, operador, admin | Módulo Ventas: tiendas (tipo y tamaño), tipos y departamentos para los filtros |
+| `/datos/ventas/resumen?tienda=&tipo=&categoria=` | GET | analista, operador, admin | Módulo Ventas: KPIs, serie semanal, top de tiendas y departamentos, festivos, tipos de tienda y calidad del dato |
+| `/datos/ventas/pronostico?tienda=&tipo=&categoria=` | GET | analista, operador, admin | Módulo Ventas: pronóstico de la semana siguiente y validación por cortes (lo deja calculado el notebook 14; la API no carga el .joblib) |
+| `/tablero/` | GET | página pública (los datos piden login) | Portal HTML con los módulos Monitoreo (`#monitoreo`) y Ventas (`#ventas`), con Chart.js |
 
 ## Tablero (Hito 7.2)
 

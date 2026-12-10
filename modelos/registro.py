@@ -87,6 +87,11 @@ CATALOGO = {
         "estado": "archivado", "hito": 4, "notebook": "analisis/06_anomalias.ipynb",
         "tarea": "Anomalias con Isolation Forest (descartado en el simulador: 57 % de fallas)",
         "datos": ["oro/modelado/entrenamiento.parquet"], "evaluar": "anomalia"},
+    "modelo_pronostico_ventas": {
+        "estado": "produccion", "hito": "V2", "notebook": "analisis/14_ventas_pronostico.ipynb",
+        "tarea": "Ventas: venta de la semana siguiente por tienda y departamento (sistema combinado con la regla estacional en temporada alta)",
+        "datos": ["plata/ventas_semanal.parquet", "plata/ventas_contexto.parquet", "plata/ventas_tiendas.parquet"],
+        "evaluar": "ventas:v2_pronostico"},
     "modelo_regresion_latencia": {
         "estado": "experimento", "hito": 3, "notebook": "analisis/03_modelos_regresion.ipynb",
         "tarea": "Regresion de la latencia p95 (ejercicio de regresion regularizada)",
@@ -150,6 +155,15 @@ def metricas(nombre, art, tipo):
 
     if tipo is None:
         return {}
+    if tipo.startswith("ventas:"):
+        archivo = tipo.split(":")[1]
+        r = json.load(open(os.path.join(RAIZ, "ventas", "resultados", f"{archivo}.json"), encoding="utf-8"))
+        return {"fuente": f"ventas/resultados/{archivo}.json", "metrica": r["metrica"],
+                "wmae_promedio_cortes": r["promedio_cortes"],
+                "mejora_vs_mejor_ingenuo": r["mejora_promedio_vs_mejor_ingenuo"],
+                "cortes": [{k: (round(c[k], 4) if isinstance(c[k], float) else c[k]) for k in
+                            ("corte", "wmae_combinado", "wmae_modelo", "mejor_ingenuo", "mejora_vs_mejor_ingenuo")}
+                           for c in r["cortes"]]}
     if tipo.startswith("resultados:"):
         archivo = tipo.split(":")[1]
         return {"fuente": f"modelos/resultados/{archivo}.json", "nota": "metricas reportadas en el notebook del modelo"}

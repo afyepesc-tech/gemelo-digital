@@ -3,17 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tablero de incidentes</title>
+  <title>Gemelo digital · Portal</title>
   <link rel="stylesheet" href="estilos.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="ventas.js" defer></script>
 </head>
 <body>
   <header class="barra">
     <div>
-      <h1>Gemelo digital · Tablero de incidentes</h1>
-      <p class="sub">Plataforma de pagos simulada · SLIs, SLOs, alertas y runbook</p>
+      <h1>Gemelo digital · <span id="titulo-modulo">Portal analítico</span></h1>
+      <p id="sub-modulo" class="sub">Minería de datos · Universidad San Mateo</p>
     </div>
+    <nav id="modulos" class="modulos oculto" aria-label="Módulos">
+      <a href="#monitoreo" data-modulo="monitoreo">Monitoreo</a>
+      <a href="#ventas" data-modulo="ventas">Ventas</a>
+    </nav>
     <div id="sesion" class="sesion oculto">
       <span id="quien"></span>
       <button id="salir" class="boton secundario" type="button">Salir</button>
@@ -31,7 +36,7 @@
     </form>
   </main>
 
-  <!-- Tablero -->
+  <!-- Modulo Monitoreo: tablero de incidentes de la plataforma de pagos simulada (Hito 7.2) -->
   <main id="vista-tablero" class="oculto">
     <section class="filtros">
       <label>Escenario
@@ -101,6 +106,83 @@
       <p class="nota">Clic en una fila para ver ese incidente de cerca. “—” en MTTD = la alerta no detectó la falla.</p>
     </section>
   </main>
-  <footer class="pie">Proyecto integrador de Minería de datos · Universidad San Mateo · datos simulados</footer>
+
+  <!-- Modulo Ventas: ventas semanales de 45 tiendas (dataset Retail Data Analytics de Kaggle) -->
+  <main id="vista-ventas" class="oculto">
+    <section class="filtros">
+      <label>Tipo de tienda <select id="v-tipo"><option value="">Todos</option></select></label>
+      <label>Tienda <select id="v-tienda"><option value="">Todas</option></select></label>
+      <label>Departamento <select id="v-categoria"><option value="">Todos</option></select></label>
+      <button id="v-limpiar" class="boton secundario" type="button">Quitar filtros</button>
+    </section>
+    <p id="v-aviso" class="aviso oculto"></p>
+
+    <section class="kpis" aria-label="Indicadores de ventas">
+      <div class="kpi"><span class="kpi-titulo">Ventas totales</span><span id="v-total" class="kpi-valor">—</span><span id="v-total-pie" class="kpi-pie"></span></div>
+      <div class="kpi"><span class="kpi-titulo">Promedio semanal</span><span id="v-semanal" class="kpi-valor">—</span><span id="v-semanal-pie" class="kpi-pie"></span></div>
+      <div class="kpi"><span class="kpi-titulo">2012 frente a 2011 (mismas semanas)</span><span id="v-crec" class="kpi-valor">—</span><span id="v-crec-pie" class="kpi-pie"></span></div>
+      <div class="kpi"><span class="kpi-titulo">Semanas festivas frente a normales</span><span id="v-fest" class="kpi-valor">—</span><span id="v-fest-pie" class="kpi-pie"></span></div>
+    </section>
+
+    <section class="tarjeta grafico">
+      <h2>Ventas por semana <span class="leyenda"><i class="ley modelo"></i>semana normal <i class="ley umbral"></i>semana con festivo</span></h2>
+      <div class="lienzo alto"><canvas id="v-g-semanal"></canvas></div>
+      <p class="nota">El pico más alto es la semana anterior a Navidad; el dataset marca como festiva la semana siguiente (la del 31 de diciembre), que ya vende menos.</p>
+    </section>
+    <section class="fila par pronostico">
+      <div class="tarjeta">
+        <h2>Pronóstico de la semana siguiente</h2>
+        <p id="v-p-aviso" class="nota oculto"></p>
+        <div id="v-p-cuerpo">
+          <p class="kpi-titulo">Semana del <span id="v-p-fecha" class="mono">—</span></p>
+          <p id="v-p-valor" class="kpi-valor">—</p>
+          <dl class="datos">
+            <dt>Si se repite la semana pasada</dt><dd id="v-p-ingenuo">—</dd>
+            <dt>Si se repite la misma semana del año anterior</dt><dd id="v-p-estacional">—</dd>
+            <dt>Series pronosticadas (tienda × departamento)</dt><dd id="v-p-series">—</dd>
+            <dt>Cómo se calculó</dt><dd id="v-p-fuente">—</dd>
+            <dt>Modelo en el registro</dt><dd id="v-p-registro" class="mono">—</dd>
+          </dl>
+          <div class="lienzo"><canvas id="v-g-siguiente"></canvas></div>
+        </div>
+      </div>
+      <div class="tarjeta grafico">
+        <h2>¿Qué tan bien pronostica? Validación por cortes
+          <span class="leyenda"><i class="ley sli"></i>real <i class="ley anticipa"></i>sistema combinado <i class="ley umbral"></i>mejor regla ingenua <i class="ley inc"></i>temporada alta</span></h2>
+        <div class="cortes" id="v-cortes" role="tablist" aria-label="Corte de validación"></div>
+        <div class="lienzo"><canvas id="v-g-validacion"></canvas></div>
+        <table class="tabla">
+          <thead><tr><th>Método</th><th class="num">WMAE (US$)</th><th class="num">Frente a la mejor regla</th></tr></thead>
+          <tbody id="v-p-tabla"></tbody>
+        </table>
+        <p class="nota">Pronóstico a una semana con datos reales hasta la semana anterior. WMAE: error absoluto promedio por tienda, departamento y semana; las semanas con festivo pesan 5. El sistema combinado usa la regla "igual que hace un año" en temporada alta (Acción de Gracias a la primera semana de enero) y el modelo XGBoost el resto del año.</p>
+      </div>
+    </section>
+    <section class="fila par">
+      <div class="tarjeta grafico"><h2>Tiendas que más venden</h2><div class="lienzo barras"><canvas id="v-g-tiendas"></canvas></div><p id="v-g-tiendas-nota" class="nota"></p></div>
+      <div class="tarjeta grafico"><h2>Departamentos que más venden</h2><div class="lienzo barras"><canvas id="v-g-categorias"></canvas></div><p id="v-g-categorias-nota" class="nota"></p></div>
+    </section>
+    <section class="fila par">
+      <div class="tarjeta">
+        <h2>Efecto de cada festivo</h2>
+        <table class="tabla">
+          <thead><tr><th>Festivo</th><th>Semanas</th><th class="num">Venta promedio</th><th class="num">Frente a semana normal</th></tr></thead>
+          <tbody id="v-festivos"></tbody>
+        </table>
+        <h2 class="separado">Por tipo de tienda</h2>
+        <table class="tabla">
+          <thead><tr><th>Tipo</th><th class="num">Tiendas</th><th class="num">Tamaño mediano (pies²)</th><th class="num">Venta por tienda y semana</th><th class="num">Ventas totales</th></tr></thead>
+          <tbody id="v-tipos"></tbody>
+        </table>
+      </div>
+      <div class="tarjeta">
+        <h2>Calidad del dato</h2>
+        <dl id="v-calidad" class="datos"></dl>
+        <p class="nota">Fuente: dataset Retail Data Analytics (Kaggle), versión del repositorio del curso maxiarmesto/retail_data_analytics. Montos en dólares; tiendas anónimas de EE. UU.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer id="pie" class="pie">Proyecto integrador de Minería de datos · Universidad San Mateo</footer>
 </body>
 </html>

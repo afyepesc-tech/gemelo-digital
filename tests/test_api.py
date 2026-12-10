@@ -287,7 +287,8 @@ def test_auditoria_registra_quien_hizo_que(entorno):
 def test_tablero_estatico_con_csp(entorno):
     c = entorno["cliente"]
     r = c.get("/tablero/")
-    assert r.status_code == 200 and "Tablero de incidentes" in r.text
+    assert r.status_code == 200 and "Gemelo digital" in r.text
+    assert 'href="#monitoreo"' in r.text and 'href="#ventas"' in r.text   # los dos modulos del portal
     csp = r.headers["Content-Security-Policy"]
     assert "script-src 'self' https://cdnjs.cloudflare.com" in csp and "frame-ancestors 'none'" in csp
     assert "<script>" not in r.text and "style=" not in r.text            # nada en linea: la CSP lo bloquearia

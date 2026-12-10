@@ -36,13 +36,13 @@ CSP_TABLERO = ("default-src 'self'; script-src 'self' https://cdnjs.cloudflare.c
                "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
 
 
-def crear_app(cfg=None, almacen=None, servicio=None, tablero=None):
+def crear_app(cfg=None, almacen=None, servicio=None, tablero=None, ventas=None):
     """Fabrica de la aplicacion. Las pruebas le pasan un almacen en memoria."""
     cfg = cfg or cargar_config()
     almacen = almacen or AlmacenMongo(cfg.mongo_uri, cfg.mongo_db)
     servicio = servicio or ServicioModelos()
     limite = seguridad.LimiteIntentos(cfg.max_intentos_login, cfg.ventana_intentos_s)
-    estado_tablero = {"datos": tablero}
+    estado_tablero = {"datos": tablero, "ventas": ventas}
 
     def datos_tablero():
         if estado_tablero["datos"] is None:
@@ -52,6 +52,16 @@ def crear_app(cfg=None, almacen=None, servicio=None, tablero=None):
             except FileNotFoundError:
                 raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "No estan las tablas oro del lake")
         return estado_tablero["datos"]
+
+    def datos_ventas():
+        if estado_tablero["ventas"] is None:
+            try:
+                from api.ventas_datos import DatosVentas
+                estado_tablero["ventas"] = DatosVentas()
+            except FileNotFoundError:
+                raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE,
+                                    "Faltan las tablas de ventas: ejecute python -m ventas.etl")
+        return estado_tablero["ventas"]
 
     app = FastAPI(title="Gemelo digital de pagos - API de incidentes", version="1.0.0",
                   description="Deteccion, anticipacion y recomendacion de acciones para incidentes (Hito 7).")
@@ -196,6 +206,38 @@ def crear_app(cfg=None, almacen=None, servicio=None, tablero=None):
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Escenario no encontrado")
         request.state.detalle = {"escenario": esc}
         return r
+
+    # ------------------------------------------------------------------ modulo Ventas
+    @app.get("/datos/ventas/opciones", tags=["ventas"])
+    def ventas_opciones(_=Depends(requiere("analista", "operador", "admin"))):
+        return datos_ventas().opciones()
+
+    def ventas_filtradas(request, tienda, tipo, categoria):
+        dv = datos_ventas()
+        op = dv.opciones()
+        if tienda is not None and tienda not in {t["tienda"] for t in op["tiendas"]}:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Tienda no encontrada")
+        if tipo is not None and tipo not in op["tipos"]:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Tipo de tienda no encontrado")
+        if categoria is not None and categoria not in op["categorias"]:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Categoria no encontrada")
+        request.state.detalle = {"tienda": tienda, "tipo": tipo, "categoria": categoria}
+        return dv
+
+    @app.get("/datos/ventas/resumen", tags=["ventas"])
+    def ventas_resumen(request: Request, tienda: Optional[int] = Query(None, ge=1, le=9999),
+                       tipo: Optional[str] = Query(None, pattern=r"^[A-Z]$"),
+                       categoria: Optional[str] = Query(None, min_length=1, max_length=60),
+                       _=Depends(requiere("analista", "operador", "admin"))):
+        return ventas_filtradas(request, tienda, tipo, categoria).resumen(tienda, tipo, categoria)
+
+    @app.get("/datos/ventas/pronostico", tags=["ventas"])
+    def ventas_pronostico(request: Request, tienda: Optional[int] = Query(None, ge=1, le=9999),
+                          tipo: Optional[str] = Query(None, pattern=r"^[A-Z]$"),
+                          categoria: Optional[str] = Query(None, min_length=1, max_length=60),
+                          _=Depends(requiere("analista", "operador", "admin"))):
+        """Pronostico de la semana siguiente y su validacion por cortes en el tiempo (Ventas 2)."""
+        return ventas_filtradas(request, tienda, tipo, categoria).pronostico(tienda, tipo, categoria)
 
     @app.get("/", include_in_schema=False)
     def inicio():

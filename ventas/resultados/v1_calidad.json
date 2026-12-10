@@ -1,0 +1,59 @@
+{
+  "filas_sales": 425796,
+  "filas_features": 8190,
+  "filas_stores": 45,
+  "filas_users": 50,
+  "contexto_rango": [
+    "2010-02-05",
+    "2013-07-26"
+  ],
+  "contexto_ipc_nulo": 585,
+  "contexto_descuentos_nulos_pct": 55.8,
+  "descuentos_desde": "2011-11-11",
+  "filas_duplicadas": 4226,
+  "duplicadas_identicas": true,
+  "festivo_vacio": 41705,
+  "festivo_inconsistente": 0,
+  "ventas_negativas": 1285,
+  "ventas_cero": 73,
+  "filas_plata": 421570,
+  "rango_fechas": [
+    "2010-02-05",
+    "2012-10-26"
+  ],
+  "semanas": 143,
+  "tiendas": 45,
+  "categorias": 81,
+  "series": 3331,
+  "series_completas": 2660,
+  "semanas_festivas": [
+    "2010-02-12",
+    "2010-09-10",
+    "2010-11-26",
+    "2010-12-31",
+    "2011-02-11",
+    "2011-09-09",
+    "2011-11-25",
+    "2011-12-30",
+    "2012-02-10",
+    "2012-09-07"
+  ],
+  "tamano_imputado": [
+    4,
+    14,
+    17,
+    38,
+    39,
+    40
+  ],
+  "usuarios": 50,
+  "fuente": "https://github.com/maxiarmesto/retail_data_analytics (origen: kaggle.com/manjeetsingh/retaildataset)",
+  "sha256": {
+    "sales": "e1a1601dfbaed236",
+    "features": "cf5ee66fa943790e",
+    "stores": "0eb192643718ba81",
+    "users": "26bb3e4d9f385622"
+  },
+  "generado": "2026-12-09T20:24:34",
+  "duracion_s": 4.1
+}
