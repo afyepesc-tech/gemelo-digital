@@ -10,12 +10,15 @@ Roles:
   operador  pide predicciones y recomendaciones (el ingeniero de guardia)
   analista  solo consulta la informacion de los modelos
 """
+import asyncio
+import hashlib
 import os
 import time
 from typing import Optional
 
 import jwt
-from fastapi import Depends, FastAPI, HTTPException, Path, Query, Request, status
+from fastapi import Depends, FastAPI, File, HTTPException, Path, Query, Request, UploadFile, status
+from starlette.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
@@ -246,6 +249,35 @@ def crear_app(cfg=None, almacen=None, servicio=None, tablero=None, ventas=None):
                         _=Depends(requiere("analista", "operador", "admin"))):
         """Semanas anormales, segmentos de tiendas y clasificacion ABC-XYZ (Ventas 3)."""
         return ventas_filtradas(request, tienda, tipo, categoria).patrones(tienda, tipo, categoria)
+
+    # Pequenos negocios (Ventas 4): el usuario sube su propio CSV y recibe el pronostico.
+    # El archivo se procesa en memoria y NO se guarda; en la auditoria solo queda su huella y su tamano.
+    from ventas.negocio import LIMITE_BYTES
+    analisis_en_curso = asyncio.Semaphore(2)    # como mucho 2 archivos a la vez (cada uno tarda unos segundos)
+
+    @app.post("/datos/ventas/negocio", tags=["ventas"])
+    async def ventas_negocio(request: Request, archivo: UploadFile = File(...),
+                             _=Depends(requiere("analista", "operador", "admin"))):
+        """Pronostico de los proximos dias o semanas para un archivo propio en el formato minimo."""
+        from ventas.formato import FormatoInvalido
+        from ventas.negocio import analizar_archivo
+        largo = request.headers.get("content-length")
+        if largo and largo.isdigit() and int(largo) > LIMITE_BYTES + 64 * 1024:
+            raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "El archivo pesa mas de 5 MB")
+        contenido = await archivo.read(LIMITE_BYTES + 1)
+        if len(contenido) > LIMITE_BYTES:
+            raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "El archivo pesa mas de 5 MB")
+        extension = os.path.splitext(archivo.filename or "")[1].lower()[:6]
+        request.state.detalle = {"bytes": len(contenido), "extension": extension,
+                                 "sha256": hashlib.sha256(contenido).hexdigest()[:16]}
+        async with analisis_en_curso:
+            try:
+                r = await run_in_threadpool(analizar_archivo, contenido)
+            except FormatoInvalido as e:
+                request.state.detalle["error"] = str(e)[:200]
+                raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(e))
+        request.state.detalle.update(frecuencia=r["frecuencia"], periodos=r["periodos"], categorias=r["categorias"])
+        return r
 
     @app.get("/", include_in_schema=False)
     def inicio():

@@ -8,6 +8,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
   <script src="app.js" defer></script>
   <script src="ventas.js" defer></script>
+  <script src="negocio.js" defer></script>
 </head>
 <body>
   <header class="barra">
@@ -18,6 +19,7 @@
     <nav id="modulos" class="modulos oculto" aria-label="Módulos">
       <a href="#monitoreo" data-modulo="monitoreo">Monitoreo</a>
       <a href="#ventas" data-modulo="ventas">Ventas</a>
+      <a href="#negocio" data-modulo="negocio">Mi negocio</a>
     </nav>
     <div id="sesion" class="sesion oculto">
       <span id="quien"></span>
@@ -232,6 +234,83 @@
         <p class="nota">Fuente: dataset Retail Data Analytics (Kaggle), versión del repositorio del curso maxiarmesto/retail_data_analytics. Montos en dólares; tiendas anónimas de EE. UU.</p>
       </div>
     </section>
+  </main>
+
+  <!-- Modulo Mi negocio: el usuario sube su propio archivo de ventas y recibe el pronostico (Ventas 4) -->
+  <main id="vista-negocio" class="oculto">
+    <section class="fila par">
+      <form id="n-form" class="tarjeta">
+        <h2>Suba las ventas de su negocio</h2>
+        <p>Un archivo <b>CSV</b> (en Excel: <i>Archivo › Guardar como › CSV</i>) con una fila por día o por semana y por categoría. Columnas:</p>
+        <ul class="lista">
+          <li><b>fecha</b>: 15/01/2026 o 2026-01-15</li>
+          <li><b>categoria</b>: producto, sección o línea (opcional: si no viene, se pronostica el total)</li>
+          <li><b>ventas</b>: valor vendido; sirve 1.250.000, $ 1.250.000 o 1250000</li>
+          <li><b>tienda</b>, <b>cantidad</b>: opcionales</li>
+        </ul>
+        <label class="archivo">Archivo <input id="n-archivo" type="file" accept=".csv,text/csv,text/plain"></label>
+        <div class="acciones">
+          <button id="n-enviar" class="boton" type="submit">Pronosticar</button>
+          <button id="n-ejemplo" class="boton secundario" type="button">Probar con el ejemplo</button>
+        </div>
+        <p class="nota">Descargar: <a href="plantilla_ventas.csv" download>plantilla vacía</a> · <a href="ejemplo_tienda_barrio.csv" download>ejemplo de una tienda de barrio</a> (datos <b>simulados</b>). Máximo 5 MB. El archivo se procesa en memoria y no se guarda en el servidor.</p>
+        <p id="n-estado" class="nota" role="status"></p>
+        <p id="n-error" class="error" role="alert"></p>
+      </form>
+      <div class="tarjeta">
+        <h2>Qué hace</h2>
+        <p>Para cada categoría prueba cuatro formas de pronosticar y se queda con la que menos se equivocó con su propia historia (validación en las últimas semanas):</p>
+        <ol class="lista">
+          <li><b>Igual que la semana pasada.</b></li>
+          <li><b>Promedio de las últimas 4 semanas</b> (por día de la semana).</li>
+          <li><b>Holt-Winters</b>, que sigue la tendencia y el patrón semanal.</li>
+          <li><b>Promedio + calendario colombiano</b>: ajusta por pago de quincena, prima de junio y diciembre, festivos, puentes y Navidad, con el efecto que esas fechas tuvieron en <i>su</i> negocio.</li>
+        </ol>
+        <p class="nota">Con ventas diarias pronostica los próximos 14 días; con semanales, las próximas 4 semanas. Se necesitan al menos 10 semanas de historia para validar (30 si son semanas).</p>
+      </div>
+    </section>
+
+    <div id="n-resultado" class="oculto">
+      <p id="n-avisos" class="aviso oculto"></p>
+      <section class="kpis" aria-label="Resumen del pronóstico">
+        <div class="kpi"><span class="kpi-titulo">Pronóstico <span id="n-k-horizonte"></span></span><span id="n-k-total" class="kpi-valor">—</span><span id="n-k-total-pie" class="kpi-pie"></span></div>
+        <div class="kpi"><span class="kpi-titulo">Error esperado (validación)</span><span id="n-k-error" class="kpi-valor">—</span><span id="n-k-error-pie" class="kpi-pie"></span></div>
+        <div class="kpi"><span class="kpi-titulo">Historia leída</span><span id="n-k-historia" class="kpi-valor">—</span><span id="n-k-historia-pie" class="kpi-pie"></span></div>
+        <div class="kpi"><span class="kpi-titulo">Efecto del pago de quincena</span><span id="n-k-quincena" class="kpi-valor">—</span><span class="kpi-pie">frente a un día normal, en su negocio</span></div>
+      </section>
+      <section class="tarjeta grafico">
+        <h2>Ventas totales y pronóstico <span class="leyenda"><i class="ley sli"></i>real <i class="ley anticipa"></i>pronóstico <i class="ley inc"></i>rango aproximado</span></h2>
+        <div class="lienzo alto"><canvas id="n-g-serie"></canvas></div>
+        <p class="nota">El rango sale del error que tuvo cada método en la validación. No es un intervalo estadístico exacto: es una guía de cuánto se puede equivocar.</p>
+      </section>
+      <section class="fila par">
+        <div class="tarjeta">
+          <h2>Por categoría</h2>
+          <div class="desplazable">
+            <table class="tabla">
+              <thead><tr><th>Categoría</th><th>Método elegido</th><th class="num">Error</th><th class="num">Si repite la semana pasada</th><th class="num">Pronóstico</th></tr></thead>
+              <tbody id="n-categorias"></tbody>
+            </table>
+          </div>
+          <p class="nota">Error = WAPE de la validación: suma de los errores dividida por la suma de las ventas. 12 % quiere decir que, en promedio, el pronóstico se aleja un 12 % de lo que de verdad se vendió.</p>
+        </div>
+        <div class="tarjeta">
+          <h2>Efecto del calendario colombiano en su negocio</h2>
+          <table class="tabla">
+            <thead><tr><th>Fecha</th><th class="num">Días o semanas</th><th class="num">Venta frente a lo normal</th></tr></thead>
+            <tbody id="n-calendario"></tbody>
+          </table>
+          <p class="nota">Calculado con la venta total del archivo. Con pocos casos el efecto se acerca a 0 % para no exagerar.</p>
+          <h2 class="separado">Fechas especiales en el pronóstico</h2>
+          <ul id="n-especiales" class="lista"></ul>
+          <h2 class="separado">Cómo le fue a cada método</h2>
+          <table class="tabla">
+            <thead><tr><th>Método</th><th class="num">Error promedio</th><th class="num">Elegido en</th></tr></thead>
+            <tbody id="n-metodos"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
   </main>
 
   <footer id="pie" class="pie">Proyecto integrador de Minería de datos · Universidad San Mateo</footer>

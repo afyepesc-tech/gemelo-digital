@@ -45,6 +45,7 @@ La documentación interactiva queda en http://127.0.0.1:8000/docs. El botón **A
 | `/datos/ventas/resumen?tienda=&tipo=&categoria=` | GET | analista, operador, admin | Módulo Ventas: KPIs, serie semanal, top de tiendas y departamentos, festivos, tipos de tienda y calidad del dato |
 | `/datos/ventas/pronostico?tienda=&tipo=&categoria=` | GET | analista, operador, admin | Módulo Ventas: pronóstico de la semana siguiente y validación por cortes (lo deja calculado el notebook 14; la API no carga el .joblib) |
 | `/datos/ventas/patrones?tienda=&tipo=&categoria=` | GET | analista, operador, admin | Módulo Ventas: semanas anormales, segmentos de tiendas (los deja calculados el notebook 15) y clasificación ABC-XYZ de departamentos (se calcula con el filtro) |
+| `/datos/ventas/negocio` | POST (archivo) | analista, operador, admin | Mi negocio (Ventas 4): recibe un CSV propio en el formato mínimo (campo `archivo`, máximo 5 MB y 200.000 filas) y devuelve el pronóstico por categoría con el método que mejor validó y el efecto del calendario colombiano. El archivo se procesa en memoria y no se guarda; la auditoría solo registra su tamaño, su extensión y los primeros 16 caracteres de su SHA-256. Como mucho 2 archivos se procesan a la vez. |
 | `/tablero/` | GET | página pública (los datos piden login) | Portal HTML con los módulos Monitoreo (`#monitoreo`) y Ventas (`#ventas`), con Chart.js |
 
 ## Tablero (Hito 7.2)

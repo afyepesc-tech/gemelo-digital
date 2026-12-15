@@ -157,3 +157,10 @@ input, select { font: inherit; color: var(--tinta); background: var(--plano); bo
 .tabla.matriz td.celda-abc small { display: block; color: var(--tenue); font-size: 11px; }
 .tabla tr.elegida td { font-weight: 600; }
 .tabla td.num, .tabla th.num { white-space: nowrap; }
+
+/* Modulo Mi negocio (Ventas 4) */
+.lista { margin: 4px 0 10px; padding-left: 20px; }
+.lista li { margin: 3px 0; }
+.archivo { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; }
+.archivo input[type="file"] { color: var(--tinta-2); }
+.acciones { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 4px; }

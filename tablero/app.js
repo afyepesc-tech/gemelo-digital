@@ -19,6 +19,8 @@ function cerrarSesion(mensaje) {
   detener();
   $("vista-tablero").classList.add("oculto");
   $("vista-ventas").classList.add("oculto");
+  $("vista-negocio").classList.add("oculto");
+  $("n-resultado").classList.add("oculto");   // los resultados de un archivo no quedan a la vista de otro usuario
   $("modulos").classList.add("oculto");
   $("sesion").classList.add("oculto");
   $("vista-login").classList.remove("oculto");
@@ -63,6 +65,8 @@ const MODULOS = {
                pie: "datos simulados", cargar: cargarMonitoreo },
   ventas: { vista: "vista-ventas", titulo: "Ventas", sub: "Cadena de 45 tiendas · ventas semanales por departamento (2010-2012)",
             pie: "dataset Retail Data Analytics (Kaggle)", cargar: () => window.cargarVentas() },
+  negocio: { vista: "vista-negocio", titulo: "Mi negocio", sub: "Pronóstico con sus propias ventas y el calendario colombiano",
+             pie: "el archivo se procesa en memoria y no se guarda", cargar: () => window.cargarNegocio() },
 };
 const cargados = new Set();
 async function mostrarModulo() {
