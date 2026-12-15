@@ -87,6 +87,17 @@ def test_dias_cerrados_se_proyectan_en_cero():
     assert r["disponible"]
 
 
+def test_fecha_que_cierra_todos_los_anios():
+    t = tabla("2024-01-01", "2026-11-30")
+    for a in (2024, 2025):
+        t.loc[pd.Timestamp(f"{a}-12-25")] = 0.0      # cierra en Navidad
+    y = t.sum(axis=1)
+    fut = _futuro(y.index[-1], "D", 2)
+    c, _ = metodo_c(y, "D", fut)
+    assert c[list(fut).index(pd.Timestamp("2026-12-25"))] == 0
+    assert c[list(fut).index(pd.Timestamp("2026-12-24"))] > 0
+
+
 def test_semanal(larga):
     df = ej.generar().assign(tienda="1", festivo=False)
     df = df.assign(fecha=df["fecha"] - pd.to_timedelta(df["fecha"].dt.day_of_week, unit="D"))

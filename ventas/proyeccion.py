@@ -93,13 +93,22 @@ def _cerrados(y, frec, futuras, cal_hist, cal_fut):
     if frec != "D":
         return cerrado
     ult = y.iloc[-56:]
+    dias_cerrados = set()
     for k in range(7):
         dias = ult[ult.index.day_of_week == k]
         if len(dias) and (dias <= 0).mean() >= 0.8:
             cerrado |= futuras.day_of_week == k
+            dias_cerrados.add(k)
     fest = y[cal_hist["festivo_co"].to_numpy()]
     if len(fest) >= 3 and (fest <= 0).mean() >= 0.8:
         cerrado |= cal_fut["festivo_co"].to_numpy()
+    # Fechas fijas en que el negocio cierra todos los años (por ejemplo, 25 de diciembre y 1 de enero).
+    # No cuentan los años en que esa fecha cayó en un día de la semana que el negocio cierra siempre.
+    for i, f in enumerate(futuras):
+        antes = [f - pd.DateOffset(years=k) for k in (1, 2, 3)]
+        vistos = [y.get(d) for d in antes if y.index[0] <= d <= y.index[-1] and d.day_of_week not in dias_cerrados]
+        if vistos and all(v is not None and v <= 0 for v in vistos):
+            cerrado[i] = True
     return cerrado
 
 
