@@ -1,0 +1,211 @@
+{
+ "subgrupos": [
+  {
+   "dimension": "tipo",
+   "grupo": "A",
+   "filas": 59098,
+   "tiendas": 22,
+   "venta": 1212885460.76,
+   "error_combinado": 0.08666239291615209,
+   "mejor_regla": "estacional",
+   "error_mejor_regla": 0.11062477265470363,
+   "mejora": 0.21660952753635054
+  },
+  {
+   "dimension": "tipo",
+   "grupo": "B",
+   "filas": 45023,
+   "tiendas": 17,
+   "venta": 560666530.21,
+   "error_combinado": 0.10698755152554079,
+   "mejor_regla": "estacional",
+   "error_mejor_regla": 0.1383338416172208,
+   "mejora": 0.22659885480819164
+  },
+  {
+   "dimension": "tipo",
+   "grupo": "C",
+   "filas": 11904,
+   "tiendas": 6,
+   "venta": 113955910.97,
+   "error_combinado": 0.06862032444965466,
+   "mejor_regla": "media4",
+   "error_mejor_regla": 0.08425476028727241,
+   "mejora": 0.18556145414586744
+  },
+  {
+   "dimension": "tamano_grupo",
+   "grupo": "pequeñas",
+   "filas": 39145,
+   "tiendas": 17,
+   "venta": 400340994.83000004,
+   "error_combinado": 0.09816275327666851,
+   "mejor_regla": "estacional",
+   "error_mejor_regla": 0.13188660471474437,
+   "mejora": 0.2557033863371999
+  },
+  {
+   "dimension": "tamano_grupo",
+   "grupo": "medianas",
+   "filas": 40755,
+   "tiendas": 15,
+   "venta": 667989968.29,
+   "error_combinado": 0.09163266880094041,
+   "mejor_regla": "estacional",
+   "error_mejor_regla": 0.11723632419495501,
+   "mejora": 0.21839353604636813
+  },
+  {
+   "dimension": "tamano_grupo",
+   "grupo": "grandes",
+   "filas": 36125,
+   "tiendas": 13,
+   "venta": 819176938.82,
+   "error_combinado": 0.08839045477485093,
+   "mejor_regla": "estacional",
+   "error_mejor_regla": 0.11172676164621259,
+   "mejora": 0.20886944656336714
+  },
+  {
+   "dimension": "semana",
+   "grupo": "con festivo",
+   "filas": 11991,
+   "tiendas": 45,
+   "venta": 210975533.53,
+   "error_combinado": 0.11132198589111927,
+   "mejor_regla": "estacional",
+   "error_mejor_regla": 0.1228755528440292,
+   "mejora": 0.09402657148224869
+  },
+  {
+   "dimension": "semana",
+   "grupo": "normal",
+   "filas": 104034,
+   "tiendas": 45,
+   "venta": 1676532368.41,
+   "error_combinado": 0.08913013480110488,
+   "mejor_regla": "estacional",
+   "error_mejor_regla": 0.11733311159301556,
+   "mejora": 0.2403667337293176
+  },
+  {
+   "dimension": "temporada",
+   "grupo": "resto del año",
+   "filas": 94984,
+   "tiendas": 45,
+   "venta": 1487880772.25,
+   "error_combinado": 0.08184836760683586,
+   "mejor_regla": "ingenuo",
+   "error_mejor_regla": 0.10877313533850891,
+   "mejora": 0.24753141157402014
+  },
+  {
+   "dimension": "temporada",
+   "grupo": "temporada alta",
+   "filas": 21041,
+   "tiendas": 45,
+   "venta": 399627129.69,
+   "error_combinado": 0.12795711966267467,
+   "mejor_regla": "estacional",
+   "error_mejor_regla": 0.12795711966267467,
+   "mejora": 0.0
+  },
+  {
+   "dimension": "corte",
+   "grupo": "Fin de año 2011",
+   "filas": 38810,
+   "tiendas": 45,
+   "venta": 673155775.39,
+   "error_combinado": 0.10812161506549672,
+   "mejor_regla": "estacional",
+   "error_mejor_regla": 0.12087025425839587,
+   "mejora": 0.10547375176067031
+  },
+  {
+   "dimension": "corte",
+   "grupo": "Final de los datos",
+   "filas": 38530,
+   "tiendas": 45,
+   "venta": 601857990.5699999,
+   "error_combinado": 0.07251630947568377,
+   "mejor_regla": "ingenuo",
+   "error_mejor_regla": 0.09643548840685978,
+   "mejora": 0.2480329526642866
+  },
+  {
+   "dimension": "corte",
+   "grupo": "Inicio de 2012",
+   "filas": 38685,
+   "tiendas": 45,
+   "venta": 612494135.98,
+   "error_combinado": 0.0922271797142253,
+   "mejor_regla": "media4",
+   "error_mejor_regla": 0.12066467075956425,
+   "mejora": 0.23567371349318422
+  }
+ ],
+ "psi": {
+  "año 2 (feb 2011 - ene 2012)": {
+   "log_venta_tienda": 0.0224,
+   "cambio_semanal": 0.0074,
+   "series": 0.0182,
+   "devoluciones": 0.0011,
+   "log_venta_serie": 0.0008
+  },
+  "2012 (feb - oct)": {
+   "log_venta_tienda": 0.0286,
+   "cambio_semanal": 0.0251,
+   "series": 0.0474,
+   "devoluciones": 0.0029,
+   "log_venta_serie": 0.0016
+  },
+  "2012 + inflación 6 % y demanda +10 %": {
+   "log_venta_tienda": 0.1404,
+   "cambio_semanal": 0.0251,
+   "series": 0.0474,
+   "devoluciones": 0.0029,
+   "log_venta_serie": 0.0101
+  }
+ },
+ "nivel": {
+  "año 2 (feb 2011 - ene 2012)": {
+   "log_venta_tienda": "estable",
+   "cambio_semanal": "estable",
+   "series": "estable",
+   "devoluciones": "estable",
+   "log_venta_serie": "estable"
+  },
+  "2012 (feb - oct)": {
+   "log_venta_tienda": "estable",
+   "cambio_semanal": "estable",
+   "series": "estable",
+   "devoluciones": "estable",
+   "log_venta_serie": "estable"
+  },
+  "2012 + inflación 6 % y demanda +10 %": {
+   "log_venta_tienda": "moderada",
+   "cambio_semanal": "estable",
+   "series": "estable",
+   "devoluciones": "estable",
+   "log_venta_serie": "estable"
+  }
+ },
+ "limites": {
+  "moderada": 0.1,
+  "fuerte": 0.25
+ },
+ "periodos": {
+  "referencia (año 1)": [
+   "2010-02-05",
+   "2011-01-28"
+  ],
+  "año 2 (feb 2011 - ene 2012)": [
+   "2011-02-04",
+   "2012-01-27"
+  ],
+  "2012 (feb - oct)": [
+   "2012-02-03",
+   "2012-10-26"
+  ]
+ }
+}
