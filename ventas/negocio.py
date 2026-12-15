@@ -393,6 +393,8 @@ def analizar_archivo(contenido):
     df = leer_archivo(contenido, avisos)
     df, frec, info = preparar(df, avisos)
     r = pronosticar_negocio(df, frec)
+    from ventas.proyeccion import proyectar      # paso V4b: proyección mensual a 3 y 6 meses
+    r["proyeccion"] = proyectar(series(df, frec), frec)
     if not r["validado"]:
         avisos.append(f"Con menos de {HISTORIA_MINIMA[frec] + r['horizonte']} {'días' if frec == 'D' else 'semanas'} "
                       "de historia no se puede validar: se usa el promedio de las últimas 4 semanas")

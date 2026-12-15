@@ -310,6 +310,41 @@
           </table>
         </div>
       </section>
+
+      <!-- Proyeccion a 3 y 6 meses (Ventas 4b) -->
+      <section class="tarjeta" id="n-proyeccion">
+        <h2>Proyección a 3 y 6 meses
+          <span class="cortes" role="tablist" aria-label="Horizonte de la proyección">
+            <button type="button" class="corte" id="n-h3" role="tab" aria-selected="false">3 meses</button>
+            <button type="button" class="corte" id="n-h6" role="tab" aria-selected="true">6 meses</button>
+          </span>
+        </h2>
+        <p id="n-p-aviso" class="nota oculto"></p>
+        <div id="n-p-cuerpo">
+          <div class="kpis">
+            <div class="kpi"><span class="kpi-titulo">Venta proyectada <span id="n-p-periodo"></span></span><span id="n-p-total" class="kpi-valor">—</span><span id="n-p-rango" class="kpi-pie"></span></div>
+            <div class="kpi"><span class="kpi-titulo">Frente al mismo período del año anterior</span><span id="n-p-cambio" class="kpi-valor">—</span><span id="n-p-anterior" class="kpi-pie"></span></div>
+            <div class="kpi"><span class="kpi-titulo">Método</span><span id="n-p-metodo" class="kpi-valor chico">—</span><span id="n-p-validacion" class="kpi-pie"></span></div>
+            <div class="kpi"><span class="kpi-titulo">Tendencia de la venta</span><span id="n-p-tendencia" class="kpi-valor">—</span><span id="n-p-crec" class="kpi-pie"></span></div>
+          </div>
+          <div class="lienzo alto"><canvas id="n-g-meses"></canvas></div>
+          <div class="fila par">
+            <div class="desplazable">
+              <table class="tabla">
+                <thead><tr><th>Mes</th><th class="num">Proyección</th><th class="num">Rango</th><th class="num">Año anterior</th><th class="num">Cambio</th></tr></thead>
+                <tbody id="n-p-meses"></tbody>
+              </table>
+            </div>
+            <div class="desplazable">
+              <table class="tabla">
+                <thead><tr><th>Categoría</th><th class="num">3 meses</th><th class="num">6 meses</th></tr></thead>
+                <tbody id="n-p-categorias"></tbody>
+              </table>
+            </div>
+          </div>
+          <p class="nota">Se proyecta día por día con el calendario de los meses que vienen (festivos, quincenas, prima, Semana Santa, cantidad de sábados de cada mes) y se suma por mes. El método se elige proyectando los 6 meses anteriores al último dato sin verlos y comparando con lo que de verdad se vendió; ese error es el rango. Las ventas en pesos incluyen la inflación: parte del crecimiento puede ser solo de precios. Revise la proyección cada mes con lo que ya pasó.</p>
+        </div>
+      </section>
     </div>
   </main>
 

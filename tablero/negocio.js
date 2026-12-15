@@ -4,7 +4,7 @@
    y fechaCorta() de ventas.js (scripts clasicos que comparten el ambito global). */
 "use strict";
 
-const negocio = { grafico: null };
+const negocio = { grafico: null, graficoMeses: null, proyeccion: null, horizonte: 6 };
 
 // $ 1.250.000 · $ 17,9 millones (pesos colombianos, o la moneda que traiga el archivo)
 function pesos(x, corto = false) {
@@ -124,6 +124,95 @@ function pintarNegocio(d) {
     celda(tr, `${m.elegido_en} de ${d.categorias_detalle.length}`, "num");
     tm.appendChild(tr);
   }
+
+  negocio.proyeccion = d.proyeccion || { disponible: false, motivo: "La API no devolvió la proyección." };
+  pintarProyeccion();
+}
+
+// ---------------------------------------------------------------- proyección a 3 y 6 meses (Ventas 4b)
+const nombreMes = (iso) => {
+  const [a, m] = iso.split("-");
+  return `${["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"][Number(m) - 1]} ${a.slice(2)}`;
+};
+
+for (const [id, n] of [["n-h3", 3], ["n-h6", 6]]) {
+  $(id).addEventListener("click", () => {
+    negocio.horizonte = n;
+    $("n-h3").setAttribute("aria-selected", String(n === 3));
+    $("n-h6").setAttribute("aria-selected", String(n === 6));
+    pintarProyeccion();
+  });
+}
+
+function pintarProyeccion() {
+  const p = negocio.proyeccion;
+  if (!p) return;
+  $("n-p-aviso").textContent = p.disponible ? (p.avisos || []).join(" · ") : p.motivo;
+  $("n-p-aviso").classList.toggle("oculto", p.disponible && !(p.avisos || []).length);
+  $("n-p-cuerpo").classList.toggle("oculto", !p.disponible);
+  if (!p.disponible) return;
+
+  const n = negocio.horizonte, tot = n === 3 ? p.total_3 : p.total_6;
+  $("n-p-periodo").textContent = `(${nombreMes(tot.desde)} a ${nombreMes(tot.hasta)})`;
+  $("n-p-total").textContent = pesos(tot.proyeccion, true);
+  $("n-p-rango").textContent = `entre ${pesos(tot.bajo, true)} y ${pesos(tot.alto, true)}`;
+  const cambio = tot.anio_anterior ? tot.proyeccion / tot.anio_anterior - 1 : null;
+  $("n-p-cambio").textContent = cambio === null ? "—" : porcentaje(cambio, 1, true);
+  $("n-p-cambio").className = `kpi-valor ${cambio > 0 ? "ok" : cambio < 0 ? "mal" : ""}`;
+  $("n-p-anterior").textContent = tot.anio_anterior ? `el año anterior: ${pesos(tot.anio_anterior, true)}` : "Sin el mismo período del año anterior";
+  $("n-p-metodo").textContent = p.nombre_metodo;
+  const v = p.validacion && p.validacion.errores && p.validacion.errores[p.metodo];
+  $("n-p-validacion").textContent = v
+    ? `Validado en ${nombreMes(p.validacion.desde)} a ${nombreMes(p.validacion.hasta.slice(0, 7))}: error mes a mes ${porcentaje(v.mensual)}`
+    : "Sin validar (menos de 18 meses de historia)";
+  $("n-p-tendencia").textContent = p.tendencia_anual === null ? "—" : `${porcentaje(p.tendencia_anual, 1, true)} al año`;
+  $("n-p-crec").textContent = p.crecimiento_90_dias === null ? "Últimos 90 días: sin el año anterior para comparar"
+    : `Últimos 90 días frente a los mismos del año anterior: ${porcentaje(p.crecimiento_90_dias, 1, true)}`;
+
+  const filas = p.meses.filter((f) => f.parcial || p.meses.filter((x) => !x.parcial).indexOf(f) < n);
+  const tb = $("n-p-meses");
+  tb.replaceChildren();
+  for (const f of filas) {
+    const tr = document.createElement("tr");
+    celda(tr, f.nombre);
+    celda(tr, pesos(f.proyeccion), "num");
+    const m = (x) => (x / 1e6).toLocaleString("es-CO", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+    celda(tr, Math.abs(f.alto) >= 1e6 ? `${m(f.bajo)} – ${m(f.alto)} M` : `${pesos(f.bajo)} – ${pesos(f.alto)}`, "num");
+    celda(tr, f.anio_anterior === null ? "—" : pesos(f.anio_anterior), "num");
+    celda(tr, f.cambio === null ? "—" : porcentaje(f.cambio, 1, true), `num ${f.cambio > 0 ? "ok" : f.cambio < 0 ? "mal" : ""}`);
+    tb.appendChild(tr);
+  }
+  const tc = $("n-p-categorias");
+  tc.replaceChildren();
+  for (const c of p.categorias) {
+    const tr = document.createElement("tr");
+    celda(tr, c.categoria);
+    celda(tr, pesos(c.tres_meses), `num ${n === 3 ? "mejor" : ""}`);
+    celda(tr, pesos(c.seis_meses), `num ${n === 6 ? "mejor" : ""}`);
+    tc.appendChild(tr);
+  }
+
+  // Barras: últimos 12 meses reales y los meses proyectados con su rango
+  const hist = p.historia_mensual, proy = filas.filter((f) => !f.parcial);
+  const etiquetas = hist.map((h) => nombreMes(h.mes)).concat(proy.map((f) => nombreMes(f.mes)));
+  const nulos = (k) => Array(k).fill(null);
+  const op = opcionesBase();
+  op.scales = {
+    x: Object.assign(ejeComun(), { grid: { display: false }, stacked: true }),
+    y: Object.assign(ejeComun(), { stacked: false, ticks: { color: css("--tenue"), callback: (x) => pesos(x, true).replace(" millones", " M") } }),
+  };
+  op.plugins.tooltip = { filter: (it) => it.raw !== null,
+    callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${pesos(ctx.raw)}` } };
+  if (negocio.graficoMeses) negocio.graficoMeses.destroy();
+  negocio.graficoMeses = new Chart($("n-g-meses"), {
+    data: { labels: etiquetas, datasets: [
+      { type: "bar", label: "Real", data: hist.map((h) => h.valor).concat(nulos(proy.length)), backgroundColor: css("--sli"), borderRadius: 2 },
+      { type: "bar", label: "Proyección", data: nulos(hist.length).concat(proy.map((f) => f.proyeccion)), backgroundColor: css("--serie-anticipa"), borderRadius: 2 },
+      { type: "line", label: "Rango alto", data: nulos(hist.length).concat(proy.map((f) => f.alto)), borderColor: css("--tenue"), borderDash: [4, 3], borderWidth: 1, pointRadius: 2 },
+      { type: "line", label: "Rango bajo", data: nulos(hist.length).concat(proy.map((f) => f.bajo)), borderColor: css("--tenue"), borderDash: [4, 3], borderWidth: 1, pointRadius: 2 },
+    ] },
+    options: op,
+  });
 }
 
 function pintarSerieNegocio(d) {
