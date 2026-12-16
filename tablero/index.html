@@ -160,6 +160,24 @@
         <p class="nota">Pronóstico a una semana con datos reales hasta la semana anterior. WMAE: error absoluto promedio por tienda, departamento y semana; las semanas con festivo pesan 5. El sistema combinado usa la regla "igual que hace un año" en temporada alta (Acción de Gracias a la primera semana de enero) y el modelo XGBoost el resto del año.</p>
       </div>
     </section>
+    <section id="v-arbol" class="tarjeta oculto">
+      <h2>Árbol de decisión: el mismo pronóstico con un modelo que se puede leer</h2>
+      <p class="nota">Modelo supervisado: aprende de la venta real de cada semana con las mismas 20 variables de XGBoost. La profundidad del árbol se elige en cada corte con las 13 semanas anteriores, sin mirar la prueba. Error: WMAE (US$ por tienda, departamento y semana; festivos ×5). Modelo en el registro: <span id="v-arbol-registro" class="mono">—</span></p>
+      <div>
+        <div class="desplazable">
+          <table class="tabla">
+            <thead><tr><th>Corte</th><th class="num">Profundidad elegida</th><th class="num">Árbol de profundidad 3</th><th class="num">Árbol ajustado</th><th class="num">XGBoost</th><th class="num">Mejor regla ingenua</th></tr></thead>
+            <tbody id="v-arbol-cortes"></tbody>
+          </table>
+          <p class="nota">Variables que más usa el árbol ajustado: <span id="v-arbol-imp">—</span>.</p>
+        </div>
+        <div>
+          <h2 class="separado">Reglas del árbol de profundidad 3 (toda la cadena)</h2>
+          <ul id="v-arbol-reglas" class="lista"></ul>
+          <p class="nota">Es la versión legible: menos precisa que el árbol ajustado, pero muestra qué mira el pronóstico. En el portal se usa XGBoost (con la regla de hace un año en temporada alta); el árbol queda para comparar y explicar.</p>
+        </div>
+      </div>
+    </section>
     <section class="fila par patrones">
       <div class="tarjeta grafico">
         <h2>Semanas anormales

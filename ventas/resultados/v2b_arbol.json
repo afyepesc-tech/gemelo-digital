@@ -1,0 +1,344 @@
+{
+ "pregunta": "¿Un árbol de decisión (modelo supervisado) pronostica la venta de la semana siguiente tan bien como XGBoost?",
+ "metrica": "WMAE (festivos x5) sobre las filas reales; mismos cortes y filas que V2",
+ "variables": [
+  "lag1",
+  "lag2",
+  "lag3",
+  "lag51",
+  "lag52",
+  "lag53",
+  "media4",
+  "media13",
+  "desv13",
+  "max13",
+  "semana_anio",
+  "mes",
+  "festivo",
+  "accion_gracias",
+  "dias_a_navidad",
+  "semana_antes_navidad",
+  "tienda",
+  "dept",
+  "tipo_n",
+  "tamano"
+ ],
+ "cortes": [
+  {
+   "corte": "Fin de año 2011",
+   "profundidad_elegida": 15,
+   "hojas": 1530,
+   "wmae_modelo": 4023.1,
+   "wmae_arbol_3": 5667.9,
+   "wmae_combinado": 2241.0,
+   "wmae_xgboost": 2556.4,
+   "wmae_xgboost_combinado": 2117.8,
+   "mejor_ingenuo": "estacional",
+   "wmae_mejor_ingenuo": 2254.2,
+   "mejora_vs_mejor_ingenuo": 0.0058,
+   "wmae_interno": {
+    "4": 2523.3,
+    "6": 1990.3,
+    "8": 1713.1,
+    "10": 1593.6,
+    "12": 1552.9,
+    "15": 1541.3,
+    "18": 1549.1,
+    "22": 1556.4,
+    "28": 1557.0
+   }
+  },
+  {
+   "corte": "Inicio de 2012",
+   "profundidad_elegida": 15,
+   "hojas": 1482,
+   "wmae_modelo": 1731.0,
+   "wmae_arbol_3": 3640.5,
+   "wmae_combinado": 1731.0,
+   "wmae_xgboost": 1467.7,
+   "wmae_xgboost_combinado": 1467.7,
+   "mejor_ingenuo": "ingenuo",
+   "wmae_mejor_ingenuo": 1928.4,
+   "mejora_vs_mejor_ingenuo": 0.1024,
+   "wmae_interno": {
+    "4": 5192.7,
+    "6": 4581.6,
+    "8": 4210.2,
+    "10": 4106.9,
+    "12": 4054.8,
+    "15": 4043.0,
+    "18": 4043.5,
+    "22": 4045.1,
+    "28": 4045.3
+   }
+  },
+  {
+   "corte": "Final de los datos",
+   "profundidad_elegida": 15,
+   "hojas": 1772,
+   "wmae_modelo": 1435.2,
+   "wmae_arbol_3": 3535.1,
+   "wmae_combinado": 1435.2,
+   "wmae_xgboost": 1175.7,
+   "wmae_xgboost_combinado": 1175.7,
+   "mejor_ingenuo": "ingenuo",
+   "wmae_mejor_ingenuo": 1649.1,
+   "mejora_vs_mejor_ingenuo": 0.1297,
+   "wmae_interno": {
+    "4": 2727.1,
+    "6": 1838.8,
+    "8": 1707.2,
+    "10": 1542.5,
+    "12": 1462.9,
+    "15": 1424.6,
+    "18": 1425.4,
+    "22": 1432.2,
+    "28": 1434.0
+   }
+  }
+ ],
+ "promedio_cortes": {
+  "arbol": 2396.4,
+  "arbol_3": 4281.2,
+  "arbol_combinado": 1802.4,
+  "xgboost": 1733.3,
+  "xgboost_combinado": 1587.1,
+  "mejor_ingenuo": 1943.9
+ },
+ "mejora_promedio_vs_mejor_ingenuo": 0.0793,
+ "modelo_final": {
+  "profundidad": 15,
+  "hojas": 1873,
+  "entrenado_hasta": "2012-10-26"
+ },
+ "importancia": {
+  "media4": 0.6616,
+  "media13": 0.1487,
+  "lag1": 0.1238,
+  "lag52": 0.0369,
+  "semana_anio": 0.0057,
+  "dept": 0.0046,
+  "dias_a_navidad": 0.0046,
+  "lag2": 0.0046,
+  "accion_gracias": 0.0031,
+  "desv13": 0.0026,
+  "max13": 0.002,
+  "tamano": 0.0008,
+  "lag3": 0.0005,
+  "lag53": 0.0003,
+  "tienda": 0.0002,
+  "lag51": 0.0001,
+  "mes": 0.0,
+  "festivo": 0.0,
+  "tipo_n": 0.0,
+  "semana_antes_navidad": 0.0
+ },
+ "reglas_profundidad_3": [
+  {
+   "condiciones": [
+    {
+     "variable": "media4",
+     "nombre": "promedio de las últimas 4 semanas",
+     "signo": "<=",
+     "valor": 33386.646484375
+    },
+    {
+     "variable": "lag1",
+     "nombre": "venta de la semana pasada",
+     "signo": "<=",
+     "valor": 11743.43505859375
+    },
+    {
+     "variable": "lag1",
+     "nombre": "venta de la semana pasada",
+     "signo": "<=",
+     "valor": 4689.829833984375
+    }
+   ],
+   "venta_pronosticada": 1583.127014639308,
+   "parte_de_las_filas": 0.4448593545112305,
+   "texto": "promedio de las últimas 4 semanas ≤ US$ 33.387 y venta de la semana pasada ≤ US$ 11.743 y venta de la semana pasada ≤ US$ 4.690"
+  },
+  {
+   "condiciones": [
+    {
+     "variable": "media4",
+     "nombre": "promedio de las últimas 4 semanas",
+     "signo": "<=",
+     "valor": 33386.646484375
+    },
+    {
+     "variable": "lag1",
+     "nombre": "venta de la semana pasada",
+     "signo": "<=",
+     "valor": 11743.43505859375
+    },
+    {
+     "variable": "lag1",
+     "nombre": "venta de la semana pasada",
+     "signo": ">",
+     "valor": 4689.829833984375
+    }
+   ],
+   "venta_pronosticada": 8085.263344569555,
+   "parte_de_las_filas": 0.19675986633391143,
+   "texto": "promedio de las últimas 4 semanas ≤ US$ 33.387 y venta de la semana pasada ≤ US$ 11.743 y venta de la semana pasada > US$ 4.690"
+  },
+  {
+   "condiciones": [
+    {
+     "variable": "media4",
+     "nombre": "promedio de las últimas 4 semanas",
+     "signo": "<=",
+     "valor": 33386.646484375
+    },
+    {
+     "variable": "lag1",
+     "nombre": "venta de la semana pasada",
+     "signo": ">",
+     "valor": 11743.43505859375
+    },
+    {
+     "variable": "media4",
+     "nombre": "promedio de las últimas 4 semanas",
+     "signo": "<=",
+     "valor": 21480.4443359375
+    }
+   ],
+   "venta_pronosticada": 16499.443944246195,
+   "parte_de_las_filas": 0.14360306247620658,
+   "texto": "promedio de las últimas 4 semanas ≤ US$ 33.387 y venta de la semana pasada > US$ 11.743 y promedio de las últimas 4 semanas ≤ US$ 21.480"
+  },
+  {
+   "condiciones": [
+    {
+     "variable": "media4",
+     "nombre": "promedio de las últimas 4 semanas",
+     "signo": "<=",
+     "valor": 33386.646484375
+    },
+    {
+     "variable": "lag1",
+     "nombre": "venta de la semana pasada",
+     "signo": ">",
+     "valor": 11743.43505859375
+    },
+    {
+     "variable": "media4",
+     "nombre": "promedio de las últimas 4 semanas",
+     "signo": ">",
+     "valor": 21480.4443359375
+    }
+   ],
+   "venta_pronosticada": 27324.472459534925,
+   "parte_de_las_filas": 0.08132650903092085,
+   "texto": "promedio de las últimas 4 semanas ≤ US$ 33.387 y venta de la semana pasada > US$ 11.743 y promedio de las últimas 4 semanas > US$ 21.480"
+  },
+  {
+   "condiciones": [
+    {
+     "variable": "media4",
+     "nombre": "promedio de las últimas 4 semanas",
+     "signo": ">",
+     "valor": 33386.646484375
+    },
+    {
+     "variable": "media13",
+     "nombre": "promedio de las últimas 13 semanas",
+     "signo": "<=",
+     "valor": 78048.7734375
+    },
+    {
+     "variable": "media4",
+     "nombre": "promedio de las últimas 4 semanas",
+     "signo": "<=",
+     "valor": 54548.81640625
+    }
+   ],
+   "venta_pronosticada": 42527.72996138551,
+   "parte_de_las_filas": 0.07361279133708389,
+   "texto": "promedio de las últimas 4 semanas > US$ 33.387 y promedio de las últimas 13 semanas ≤ US$ 78.049 y promedio de las últimas 4 semanas ≤ US$ 54.549"
+  },
+  {
+   "condiciones": [
+    {
+     "variable": "media4",
+     "nombre": "promedio de las últimas 4 semanas",
+     "signo": ">",
+     "valor": 33386.646484375
+    },
+    {
+     "variable": "media13",
+     "nombre": "promedio de las últimas 13 semanas",
+     "signo": "<=",
+     "valor": 78048.7734375
+    },
+    {
+     "variable": "media4",
+     "nombre": "promedio de las últimas 4 semanas",
+     "signo": ">",
+     "valor": 54548.81640625
+    }
+   ],
+   "venta_pronosticada": 64208.10129165328,
+   "parte_de_las_filas": 0.03610168774586523,
+   "texto": "promedio de las últimas 4 semanas > US$ 33.387 y promedio de las últimas 13 semanas ≤ US$ 78.049 y promedio de las últimas 4 semanas > US$ 54.549"
+  },
+  {
+   "condiciones": [
+    {
+     "variable": "media4",
+     "nombre": "promedio de las últimas 4 semanas",
+     "signo": ">",
+     "valor": 33386.646484375
+    },
+    {
+     "variable": "media13",
+     "nombre": "promedio de las últimas 13 semanas",
+     "signo": ">",
+     "valor": 78048.7734375
+    },
+    {
+     "variable": "media13",
+     "nombre": "promedio de las últimas 13 semanas",
+     "signo": "<=",
+     "valor": 119323.09765625
+    }
+   ],
+   "venta_pronosticada": 91865.55331644147,
+   "parte_de_las_filas": 0.01802969417537329,
+   "texto": "promedio de las últimas 4 semanas > US$ 33.387 y promedio de las últimas 13 semanas > US$ 78.049 y promedio de las últimas 13 semanas ≤ US$ 119.323"
+  },
+  {
+   "condiciones": [
+    {
+     "variable": "media4",
+     "nombre": "promedio de las últimas 4 semanas",
+     "signo": ">",
+     "valor": 33386.646484375
+    },
+    {
+     "variable": "media13",
+     "nombre": "promedio de las últimas 13 semanas",
+     "signo": ">",
+     "valor": 78048.7734375
+    },
+    {
+     "variable": "media13",
+     "nombre": "promedio de las últimas 13 semanas",
+     "signo": ">",
+     "valor": 119323.09765625
+    }
+   ],
+   "venta_pronosticada": 144982.05603024,
+   "parte_de_las_filas": 0.005707034389408231,
+   "texto": "promedio de las últimas 4 semanas > US$ 33.387 y promedio de las últimas 13 semanas > US$ 78.049 y promedio de las últimas 13 semanas > US$ 119.323"
+  }
+ ],
+ "generado": "2026-12-15T20:01:40",
+ "duracion_s": 270.0,
+ "promedio_cortes_registro": {
+  "arbol": 2396.4,
+  "arbol_combinado": 1802.4
+ }
+}

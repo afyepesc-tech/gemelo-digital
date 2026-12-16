@@ -90,7 +90,7 @@ async function pintarVentas() {
 
 // ---------------------------------------------------------------- pronostico (Ventas 2)
 const NOMBRE_METODO = { combinado: "Sistema combinado", modelo: "Modelo XGBoost solo", ingenuo: "Ingenuo (semana pasada)",
-                        estacional: "Estacional (hace un año)", media4: "Media de 4 semanas" };
+                        estacional: "Estacional (hace un año)", media4: "Media de 4 semanas", arbol: "Árbol de decisión solo" };
 
 function pintarPronostico(p) {
   ventas.pronostico = p;
@@ -148,6 +148,36 @@ function pintarPronostico(p) {
     cont.appendChild(b);
   });
   pintarCorte(p.cortes[ventas.corte]);
+  pintarArbol(p.arbol);
+}
+
+// ---------------------------------------------------------------- árbol de decisión (Ventas 2b)
+function pintarArbol(a) {
+  $("v-arbol").classList.toggle("oculto", !a);
+  if (!a) return;
+  const tb = $("v-arbol-cortes");
+  tb.replaceChildren();
+  for (const c of a.cortes) {
+    const tr = document.createElement("tr");
+    celda(tr, c.corte);
+    celda(tr, `${c.profundidad_elegida} (${entero(c.hojas)} hojas)`, "num");
+    const mejor = Math.min(c.wmae_modelo, c.wmae_xgboost, c.wmae_mejor_ingenuo, c.wmae_arbol_3);
+    for (const v of [c.wmae_arbol_3, c.wmae_modelo, c.wmae_xgboost, c.wmae_mejor_ingenuo]) {
+      celda(tr, entero(Math.round(v)), `num ${v === mejor ? "mejor" : ""}`);
+    }
+    tb.appendChild(tr);
+  }
+  const ul = $("v-arbol-reglas");
+  ul.replaceChildren();
+  const reglas = [...a.reglas_profundidad_3].sort((x, y) => y.parte_de_las_filas - x.parte_de_las_filas);
+  for (const r of reglas) {
+    const li = document.createElement("li");
+    li.textContent = `Si ${r.texto} → ${dolares(r.venta_pronosticada)} por semana (${porcentaje(r.parte_de_las_filas)} de los casos)`;
+    ul.appendChild(li);
+  }
+  const imp = Object.entries(a.importancia).slice(0, 5);
+  $("v-arbol-imp").textContent = imp.map(([k, v]) => `${k} ${porcentaje(v, 0)}`).join(" · ");
+  $("v-arbol-registro").textContent = a.registro ? `v${a.registro.version} · ${a.registro.sha256}` : "sin registrar";
 }
 
 function pintarCorte(c) {
@@ -180,7 +210,7 @@ function pintarCorte(c) {
   const tb = $("v-p-tabla");
   tb.replaceChildren();
   const base = c.wmae[mejor];
-  for (const m of ["combinado", "modelo", "ingenuo", "estacional", "media4"]) {
+  for (const m of ["combinado", "modelo", "arbol", "ingenuo", "estacional", "media4"].filter((x) => x in c.wmae)) {
     const tr = document.createElement("tr");
     const v = c.wmae[m];
     celda(tr, NOMBRE_METODO[m] + (m === mejor ? " · mejor regla" : ""), m === "combinado" ? "mejor" : "");

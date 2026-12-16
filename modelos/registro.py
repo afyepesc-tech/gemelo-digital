@@ -100,6 +100,12 @@ CATALOGO = {
         "estado": "produccion", "hito": "V3", "notebook": "analisis/15_ventas_anomalias_segmentacion.ipynb",
         "tarea": "Ventas: segmentos de tiendas (k-means) y clasificacion ABC-XYZ de departamentos",
         "datos": ["plata/ventas_semanal.parquet", "plata/ventas_tiendas.parquet"], "evaluar": "ventas:v3_segmentacion"},
+    "modelo_arbol_ventas": {
+        "estado": "componente", "hito": "V2b", "notebook": "analisis/16_ventas_arbol.ipynb",
+        "tarea": "Ventas: arbol de decision (supervisado) para la venta de la semana siguiente; se compara con XGBoost y "
+                 "su version de profundidad 3 explica el pronostico con reglas en el portal",
+        "datos": ["plata/ventas_semanal.parquet", "plata/ventas_contexto.parquet", "plata/ventas_tiendas.parquet"],
+        "evaluar": "ventas:v2b_arbol"},
     "modelo_regresion_latencia": {
         "estado": "experimento", "hito": 3, "notebook": "analisis/03_modelos_regresion.ipynb",
         "tarea": "Regresion de la latencia p95 (ejercicio de regresion regularizada)",

@@ -23,6 +23,7 @@ ORO = os.path.join(RAIZ, "datos", "lake", "oro")
 CALIDAD = os.path.join(RAIZ, "ventas", "resultados", "v1_calidad.json")
 RES_V3 = {"anomalias": os.path.join(RAIZ, "ventas", "resultados", "v3_anomalias.json"),
           "segmentacion": os.path.join(RAIZ, "ventas", "resultados", "v3_segmentacion.json")}
+RES_ARBOL = os.path.join(RAIZ, "ventas", "resultados", "v2b_arbol.json")
 NOMBRES_METODO = {"regla_20": "Regla del 20 % (año pasado)", "regla_doble": "Regla doble (en uso)",
                   "iforest": "Isolation Forest", "lof": "LOF", "combinado": "Regla doble o LOF"}
 PESO_FESTIVO = 5
@@ -46,7 +47,7 @@ def _leer_registro(nombre="modelo_pronostico_ventas"):
 
 class DatosVentas:
     def __init__(self, ventas=None, tiendas=None, calidad=None, validacion=None, siguiente=None, registro=None,
-                 anomalias=None, segmentos=None, v3=None):
+                 anomalias=None, segmentos=None, v3=None, arbol=None):
         if ventas is None:
             ventas = pd.read_parquet(os.path.join(PLATA, "ventas_semanal.parquet"))
             tiendas = pd.read_parquet(os.path.join(PLATA, "ventas_tiendas.parquet"))
@@ -56,6 +57,13 @@ class DatosVentas:
                 validacion = pd.read_parquet(os.path.join(ORO, "ventas_pronostico_validacion.parquet"))
                 siguiente = pd.read_parquet(os.path.join(ORO, "ventas_pronostico_siguiente.parquet"))
                 registro = _leer_registro()
+            if arbol is None and os.path.exists(RES_ARBOL):
+                with open(RES_ARBOL, encoding="utf-8") as fh:
+                    r = json.load(fh)
+                arbol = {k: r[k] for k in ("cortes", "promedio_cortes", "modelo_final", "reglas_profundidad_3")}
+                from ventas.arbol import NOMBRES as NOMBRES_VARIABLE     # nombres en español para el portal
+                arbol["importancia"] = {NOMBRES_VARIABLE.get(k, k): x for k, x in r["importancia"].items()}
+                arbol["registro"] = _leer_registro("modelo_arbol_ventas")
             if os.path.exists(os.path.join(ORO, "ventas_anomalias.parquet")) and all(os.path.exists(r) for r in RES_V3.values()):
                 anomalias = pd.read_parquet(os.path.join(ORO, "ventas_anomalias.parquet"))
                 segmentos = pd.read_parquet(os.path.join(ORO, "ventas_segmentos_tiendas.parquet"))
@@ -68,6 +76,9 @@ class DatosVentas:
         self.validacion = None if validacion is None else validacion.assign(tipo=validacion["tienda"].map(tipo))
         self.siguiente = None if siguiente is None else siguiente.assign(tipo=siguiente["tienda"].map(tipo))
         self.registro = registro
+        self.arbol = arbol
+        # El árbol de decisión (V2b) agrega su columna a la validación; si no se ha corrido, no aparece
+        self.metodos = METODOS + (("arbol",) if self.validacion is not None and "arbol" in self.validacion else ())
         self.anomalias = None if anomalias is None else anomalias.assign(tipo=anomalias["tienda"].map(tipo))
         self.segmentos = segmentos
         self.v3 = v3
@@ -115,12 +126,12 @@ class DatosVentas:
         cortes = []
         for nombre, z in val.groupby("corte", sort=False):
             reales = z[~z["relleno"]]
-            semanal = z.groupby("fecha")[["real", *METODOS]].sum()
+            semanal = z.groupby("fecha")[["real", *self.metodos]].sum()
             fila = {"corte": nombre, "desde": str(z["fecha"].min().date()), "hasta": str(z["fecha"].max().date()),
-                    "wmae": {m: _wmae(reales, m) for m in METODOS},
+                    "wmae": {m: _wmae(reales, m) for m in self.metodos},
                     "semanas": {"fecha": semanal.index.strftime("%Y-%m-%d").tolist(),
                                 "temporada_alta": z.groupby("fecha")["temporada_alta"].max().astype(bool).tolist(),
-                                **{c: semanal[c].round(2).tolist() for c in ("real", *METODOS)}}}
+                                **{c: semanal[c].round(2).tolist() for c in ("real", *self.metodos)}}}
             ing = {m: fila["wmae"][m] for m in ("ingenuo", "estacional", "media4") if fila["wmae"][m] is not None}
             if ing and fila["wmae"]["combinado"] is not None:
                 mejor = min(ing, key=ing.get)
@@ -136,7 +147,7 @@ class DatosVentas:
                           **{c: float(sig[c].sum()) for c in ("pronostico", "ingenuo", "estacional", "media4")},
                           "fuente": sig["fuente"].value_counts().to_dict()},
             "historia": {"fecha": ultimas.index.strftime("%Y-%m-%d").tolist(), "ventas": ultimas.round(2).tolist()},
-            "cortes": cortes, "registro": self.registro,
+            "cortes": cortes, "registro": self.registro, "arbol": self.arbol,
         }
 
     def _calcular_patrones(self, tienda, tipo, categoria):

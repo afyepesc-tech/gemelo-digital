@@ -1039,7 +1039,89 @@
       ],
       "produccion": "1.0.0",
       "estado": "produccion"
+    },
+    "modelo_arbol_ventas": {
+      "versiones": [
+        {
+          "version": "1.0.0",
+          "sha256": "158f0f783ec33cbe110252f7e0630ce1a64b5ea2af8ed32b4a88af070b897477",
+          "bytes": 273563,
+          "registrado": "2026-12-16T01:02:04+00:00",
+          "algoritmo": "DecisionTreeRegressor",
+          "tarea": "Ventas: arbol de decision (supervisado) para la venta de la semana siguiente; se compara con XGBoost y su version de profundidad 3 explica el pronostico con reglas en el portal",
+          "hito": "V2b",
+          "notebook": "analisis/16_ventas_arbol.ipynb",
+          "descripcion": "Árbol de decisión de regresión (supervisado) con las variables de V2; se usa para comparar con XGBoost y para explicar con reglas (profundidad 3)",
+          "variables": 20,
+          "huella_datos": {
+            "combinado": "91c2fd6baafeb0e1",
+            "archivos": {
+              "plata/ventas_semanal.parquet": "c76e3c59323181b1",
+              "plata/ventas_contexto.parquet": "4673c8ff680b546f",
+              "plata/ventas_tiendas.parquet": "f5f711e33493408a",
+              "modelos/artefactos/particion.json": "1728cf5f9559c373",
+              "modelos/artefactos/variables_temporales.json": "73c48d464012aa52"
+            },
+            "ejecucion_lakehouse": "2026-11-23T19:55:19",
+            "semillas": {
+              "simulador": 2026,
+              "particion": 42
+            }
+          },
+          "entorno": {
+            "python": "3.13.14",
+            "librerias": {
+              "scikit-learn": "1.9.1",
+              "xgboost": "3.4.1",
+              "pandas": "3.1.1",
+              "numpy": "2.5.5",
+              "joblib": "1.6.0"
+            },
+            "git_commit": "c44ae12",
+            "git_cambios_sin_commit": true
+          },
+          "metricas": {
+            "fuente": "ventas/resultados/v2b_arbol.json",
+            "metrica": "WMAE (festivos x5) sobre las filas reales; mismos cortes y filas que V2",
+            "wmae_promedio_cortes": {
+              "arbol": 2396.4,
+              "arbol_3": 4281.2,
+              "arbol_combinado": 1802.4,
+              "xgboost": 1733.3,
+              "xgboost_combinado": 1587.1,
+              "mejor_ingenuo": 1943.9
+            },
+            "mejora_vs_mejor_ingenuo": 0.0793,
+            "cortes": [
+              {
+                "corte": "Fin de año 2011",
+                "wmae_combinado": 2241.0,
+                "wmae_modelo": 4023.1,
+                "mejor_ingenuo": "estacional",
+                "mejora_vs_mejor_ingenuo": 0.0058
+              },
+              {
+                "corte": "Inicio de 2012",
+                "wmae_combinado": 1731.0,
+                "wmae_modelo": 1731.0,
+                "mejor_ingenuo": "ingenuo",
+                "mejora_vs_mejor_ingenuo": 0.1024
+              },
+              {
+                "corte": "Final de los datos",
+                "wmae_combinado": 1435.2,
+                "wmae_modelo": 1435.2,
+                "mejor_ingenuo": "ingenuo",
+                "mejora_vs_mejor_ingenuo": 0.1297
+              }
+            ]
+          },
+          "nota": "V2b: arbol de decision de Ventas"
+        }
+      ],
+      "produccion": "1.0.0",
+      "estado": "componente"
     }
   },
-  "actualizado": "2026-12-10T06:17:28+00:00"
+  "actualizado": "2026-12-16T01:02:04+00:00"
 }
