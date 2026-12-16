@@ -405,7 +405,31 @@ document.addEventListener("keydown", (ev) => {
 });
 
 // ---------------------------------------------------------------- arranque
+// El portal habla con la API en su misma dirección. Si se abre con Live Server (puerto 5500) o con
+// doble clic en el archivo, no hay API detrás y el login no puede funcionar: se avisa con el enlace correcto.
+const URL_PORTAL = "http://127.0.0.1:8000/tablero/";
+async function hayApi() {
+  if (location.protocol === "file:") return false;
+  try {
+    const r = await fetch("/salud", { cache: "no-store" });
+    return r.ok && (await r.json()).estado === "ok";
+  } catch (e) {
+    return false;
+  }
+}
+
 window.addEventListener("DOMContentLoaded", async () => {
+  if (!(await hayApi())) {
+    $("error-login").textContent = "";
+    const aviso = document.createElement("p");
+    aviso.className = "aviso";
+    aviso.append("Esta página no está conectada a la API, así que no se puede iniciar sesión aquí. Encienda la API (uvicorn api.main:app --host 127.0.0.1 --port 8000) y abra el portal en ");
+    const a = document.createElement("a");
+    a.href = URL_PORTAL; a.textContent = URL_PORTAL;
+    aviso.append(a, ". No sirve abrirlo con Live Server ni con doble clic en el archivo.");
+    $("form-login").prepend(aviso);
+    return;
+  }
   if (typeof Chart === "undefined") {
     $("error-login").textContent = "No se pudo cargar Chart.js (revise la conexión a internet).";
   }
