@@ -22,6 +22,9 @@ class AlmacenMemoria:
     def listar_usuarios(self):
         return list(self.usuarios.values())
 
+    def hay_usuarios(self):
+        return bool(self.usuarios)
+
     def auditar(self, evento):
         self.eventos.append(dict(evento))
 
@@ -51,6 +54,9 @@ class AlmacenMongo:
 
     def listar_usuarios(self):
         return list(self.db.usuarios.find({}, {"_id": 0, "hash": 0}))
+
+    def hay_usuarios(self):
+        return self.db.usuarios.find_one({}, {"_id": 1}) is not None
 
     def auditar(self, evento):
         self.db.auditoria.insert_one(dict(evento))

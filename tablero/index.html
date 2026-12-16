@@ -36,6 +36,18 @@
       <button class="boton" type="submit">Entrar</button>
       <p id="error-login" class="error" role="alert"></p>
     </form>
+    <!-- Primer inicio: solo aparece si la base no tiene ningún usuario y se abre desde el mismo equipo -->
+    <form id="form-primer" class="tarjeta oculto" autocomplete="off">
+      <h2>Bienvenido: cree su usuario</h2>
+      <p class="nota">Es la primera vez que se abre el portal en este equipo y todavía no hay usuarios. Cree el suyo: será el administrador y con él podrá crear otros desde la API. Esta pantalla no vuelve a aparecer.</p>
+      <label>Usuario <input id="p-usuario" required minlength="3" maxlength="40" autocomplete="username" placeholder="por ejemplo, admin1"></label>
+      <label>Nombre (opcional) <input id="p-nombre" maxlength="80" autocomplete="name"></label>
+      <label>Contraseña <input id="p-clave" type="password" required minlength="12" maxlength="128" autocomplete="new-password"></label>
+      <label>Repita la contraseña <input id="p-clave2" type="password" required minlength="12" maxlength="128" autocomplete="new-password"></label>
+      <p class="nota">Mínimo 12 caracteres, con al menos 3 de estos tipos: minúsculas, mayúsculas, números y símbolos. El usuario no distingue mayúsculas.</p>
+      <button class="boton" type="submit">Crear usuario y entrar</button>
+      <p id="error-primer" class="error" role="alert"></p>
+    </form>
   </main>
 
   <!-- Modulo Monitoreo: tablero de incidentes de la plataforma de pagos simulada (Hito 7.2) -->

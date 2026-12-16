@@ -20,6 +20,8 @@ function cerrarSesion(mensaje) {
   $("vista-tablero").classList.add("oculto");
   $("vista-ventas").classList.add("oculto");
   $("vista-negocio").classList.add("oculto");
+  $("form-primer").classList.add("oculto");
+  $("form-login").classList.remove("oculto");
   $("n-resultado").classList.add("oculto");   // los resultados de un archivo no quedan a la vista de otro usuario
   $("modulos").classList.add("oculto");
   $("sesion").classList.add("oculto");
@@ -418,6 +420,50 @@ async function hayApi() {
   }
 }
 
+// Primer inicio: si la base no tiene usuarios, en lugar del login se muestra el formulario para crear el primero
+async function esPrimerInicio() {
+  try {
+    const r = await fetch("/auth/estado", { cache: "no-store" });
+    if (!r.ok || !(await r.json()).primer_inicio) return false;
+  } catch (e) {
+    return false;
+  }
+  $("form-login").classList.add("oculto");
+  $("form-primer").classList.remove("oculto");
+  return true;
+}
+
+$("form-primer").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const err = $("error-primer");
+  err.textContent = "";
+  if ($("p-clave").value !== $("p-clave2").value) { err.textContent = "Las contraseñas no coinciden."; return; }
+  const usuario = $("p-usuario").value.trim().toLowerCase();
+  try {
+    const r = await fetch("/auth/primer-usuario", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ usuario, contrasena: $("p-clave").value, rol: "admin", nombre: $("p-nombre").value.trim() }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 409) {   // otra pestaña ya lo creó: se vuelve al login normal
+      $("form-primer").classList.add("oculto"); $("form-login").classList.remove("oculto");
+      $("error-login").textContent = "Ya existe un usuario: inicie sesión.";
+      return;
+    }
+    if (!r.ok) {
+      err.textContent = typeof j.detail === "string" ? j.detail
+        : "Revise los datos: el usuario solo admite letras, números, punto, guion y guion bajo, y la contraseña debe cumplir las reglas.";
+      return;
+    }
+    $("p-clave").value = ""; $("p-clave2").value = "";
+    $("form-primer").classList.add("oculto"); $("form-login").classList.remove("oculto");
+    guardarSesion(j.access_token, j.rol, usuario);
+    await entrar(usuario, j.rol);
+  } catch (e) {
+    err.textContent = "No hay conexión con la API.";
+  }
+});
+
 window.addEventListener("DOMContentLoaded", async () => {
   if (!(await hayApi())) {
     $("error-login").textContent = "";
@@ -430,6 +476,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     $("form-login").prepend(aviso);
     return;
   }
+  if (await esPrimerInicio()) return;
   if (typeof Chart === "undefined") {
     $("error-login").textContent = "No se pudo cargar Chart.js (revise la conexión a internet).";
   }

@@ -146,6 +146,32 @@ def crear_app(cfg=None, almacen=None, servicio=None, tablero=None, ventas=None):
         return Token(access_token=seguridad.crear_token(cfg, u["usuario"], u["rol"]),
                      expira_en_min=cfg.jwt_minutos, rol=u["rol"])
 
+    # ------------------------------------------------------------------ primer inicio
+    # En un equipo nuevo (recién descargado de GitHub) la base no tiene usuarios. Para no depender de la
+    # consola, el portal deja crear el PRIMER administrador, y solo mientras no exista ningún usuario y la
+    # petición venga del mismo equipo. Cuando ya hay un usuario, la ruta responde 409 para siempre.
+    LOCALES = {"127.0.0.1", "::1", "localhost", "testclient"}
+    primer_inicio = asyncio.Lock()
+
+    @app.get("/auth/estado", tags=["autenticacion"])
+    def estado_autenticacion(request: Request):
+        local = (request.client.host if request.client else "") in LOCALES
+        return {"primer_inicio": (not almacen.hay_usuarios()) and local}
+
+    @app.post("/auth/primer-usuario", response_model=Token, status_code=201, tags=["autenticacion"])
+    async def crear_primer_usuario(nuevo: UsuarioNuevo, request: Request):
+        if (request.client.host if request.client else "") not in LOCALES:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "El primer usuario solo se puede crear desde el mismo equipo")
+        async with primer_inicio:                       # evita que dos pestañas creen dos administradores
+            if almacen.hay_usuarios():
+                raise HTTPException(status.HTTP_409_CONFLICT, "Ya existe un usuario: inicie sesión")
+            doc = {"usuario": nuevo.usuario, "hash": seguridad.hashear(nuevo.contrasena), "rol": "admin",
+                   "nombre": nuevo.nombre, "activo": True, "creado": ahora()}
+            almacen.crear_usuario(doc)
+        request.state.usuario, request.state.rol = nuevo.usuario, "admin"
+        request.state.detalle = {"primer_usuario": nuevo.usuario}
+        return Token(access_token=seguridad.crear_token(cfg, nuevo.usuario, "admin"), expira_en_min=cfg.jwt_minutos, rol="admin")
+
     @app.get("/usuarios/yo", response_model=UsuarioPublico, tags=["usuarios"])
     def yo(u=Depends(usuario_actual)):
         return UsuarioPublico(**{k: u.get(k) for k in ("usuario", "rol", "nombre", "activo") if u.get(k) is not None})

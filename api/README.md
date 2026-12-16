@@ -33,6 +33,8 @@ La documentación interactiva queda en http://127.0.0.1:8000/docs. El botón **A
 |---|---|---|---|
 | `/salud` | GET | cualquiera | Estado de la API y modelos cargados |
 | `/auth/token` | POST | cualquiera | Login (formulario `username`, `password`); devuelve un JWT de 30 min |
+| `/auth/estado` | GET | cualquiera | `{"primer_inicio": true}` solo si la base no tiene usuarios y la petición viene del mismo equipo |
+| `/auth/primer-usuario` | POST | cualquiera, **solo desde el mismo equipo y solo con la base vacía** | Crea el primer administrador (el rol siempre es `admin`) y devuelve su token. Con un usuario ya creado responde 409; desde otro equipo, 403. Es lo que usa la pantalla *"Bienvenido: cree su usuario"* del portal |
 | `/usuarios/yo` | GET | autenticado | Datos del usuario actual |
 | `/usuarios` | GET, POST | admin | Listar y crear usuarios |
 | `/prediccion` | POST | operador, admin | Estado del último minuto: detección, anticipación, anomalía (LOF) y umbral fijo |

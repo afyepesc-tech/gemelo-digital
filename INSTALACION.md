@@ -11,6 +11,16 @@ Esta guía es para Windows 10/11 con PowerShell. Los comandos se ejecutan en ord
 | **Ventas** | 45 tiendas (dataset de Kaggle): pronóstico de la semana siguiente con XGBoost y con un árbol de decisión, semanas anormales, segmentos y ABC-XYZ |
 | **Mi negocio** | La Tienda La Esquina (simulada) **sin subir nada**: pronóstico de 14 días, efecto del calendario colombiano y proyección a 3 y 6 meses. También se puede subir el CSV de un negocio propio |
 
+### Camino corto (recomendado)
+
+Con Python, Git y MongoDB instalados (sección 1) y el repositorio descargado (sección 2):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\primer_inicio.ps1 -Reconstruir -Abrir
+```
+
+El script crea el entorno de Python, el `.env` con la clave de la API, enciende MongoDB, reconstruye los datos y los modelos (45-60 minutos) y abre el portal. **La primera vez, el portal muestra un formulario para crear tu usuario** (será el administrador). No hace falta ningún usuario ni contraseña del equipo original. El resto de la guía explica cada paso por si algo falla.
+
 ## 1. Requisitos de software
 
 | Programa | Versión | Para qué | Instalación |
@@ -75,9 +85,9 @@ Usa `-Encoding ascii`: con `utf8`, Windows PowerShell 5.1 agrega un carácter in
 |---|---|---|
 | MongoDB | `mongodb://localhost:27017`, base `gemelo_digital`, sin usuario ni contraseña (solo escucha en el propio equipo) | Al instalar MongoDB |
 | Clave que firma los tokens de la API (`JWT_SECRETO`) | En el `.env`; nunca se sube a GitHub | `python -m scripts.configurar_api` (sección 7) |
-| Usuario del portal | Colección `usuarios` de MongoDB; la contraseña se guarda solo como hash argon2 | `python -m scripts.crear_usuario` (sección 7) |
+| Usuario del portal | Colección `usuarios` de MongoDB; la contraseña se guarda solo como hash argon2 | **En el propio portal la primera vez** (formulario de primer inicio), o con `python -m scripts.crear_usuario` (sección 7) |
 
-Cada persona crea su propio usuario y su propia contraseña: no hay contraseñas compartidas en el repositorio.
+Cada persona crea su propio usuario y su propia contraseña en su equipo: no hay contraseñas compartidas en el repositorio, y un usuario creado en otro computador **no** viaja con el proyecto (la base de datos es local).
 
 ## 5. Java para PySpark (solo el notebook 12)
 
@@ -139,17 +149,23 @@ Como el simulador y los modelos usan **semillas fijas**, los datos y los resulta
 
 ## 7. Levantar la API y el portal
 
-Solo la primera vez, crear la clave de la API y el usuario del portal:
+Solo la primera vez, crear la clave de la API (si se usó `primer_inicio.ps1`, ya está hecho):
 
 ```powershell
 python -m scripts.configurar_api
 ```
+
+`configurar_api` agrega al `.env` una clave `JWT_SECRETO` aleatoria. No cambia la que ya exista.
+
+**El primer usuario se crea en el portal.** Si la base de datos no tiene ningún usuario y el portal se abre desde el mismo equipo, en lugar del inicio de sesión aparece *"Bienvenido: cree su usuario"*. Ese usuario queda como administrador y la pantalla no vuelve a aparecer. La contraseña debe tener mínimo 12 caracteres y al menos 3 de estos tipos: minúsculas, mayúsculas, números y símbolos. El usuario no distingue mayúsculas.
+
+Si se prefiere la consola (o para crear más usuarios):
+
 ```powershell
 python -m scripts.crear_usuario admin1 admin "Nombre Apellido"
 ```
 
-- `configurar_api` agrega al `.env` una clave `JWT_SECRETO` aleatoria. No cambia la que ya exista.
-- `crear_usuario` pide la contraseña dos veces sin mostrarla. Debe tener mínimo 12 caracteres y al menos 3 de estos tipos: minúsculas, mayúsculas, números y símbolos. El nombre de usuario va en minúscula (el login no distingue mayúsculas). Los roles son `admin`, `operador` y `analista`.
+Pide la contraseña dos veces sin mostrarla. Los roles son `admin`, `operador` y `analista`.
 
 Cada vez que se quiera usar el portal:
 
@@ -167,7 +183,7 @@ Tarda unos 12 segundos en cargar los modelos. Después se abre **http://127.0.0.
 python -m pytest tests -v
 ```
 
-Son 132 pruebas de funcionalidad y seguridad (no tocan MongoDB). Si faltan los modelos o los datos, las que los necesitan se saltan solas.
+Son 141 pruebas de funcionalidad y seguridad (no tocan MongoDB). Si faltan los modelos o los datos, las que los necesitan se saltan solas.
 
 ## 8. Uso diario
 
@@ -197,6 +213,8 @@ En VS Code, al abrir un notebook, el kernel debe ser **.venv** o **Python (gemel
 | La API no arranca: `ModeloNoConfiable` | Un `.joblib` no coincide con el registro (por ejemplo, se reentrenó): `python -m modelos.registro registrar` y luego `verificar`. |
 | El portal dice "Faltan las tablas de ventas" | Faltan los pasos 6.6 a 6.8. |
 | No puedo entrar al portal (429) | 5 intentos fallidos en 5 minutos: esperar 5 minutos. |
+| "Usuario o contraseña incorrectos" en un equipo recién instalado | Los usuarios son de cada equipo: el de otro computador no existe aquí. Si la base no tiene usuarios, el portal muestra el formulario para crear el primero; si ya se creó uno y se olvidó la contraseña, crear otro con `python -m scripts.crear_usuario`. |
+| El portal pide iniciar sesión y no deja entrar con Live Server (puerto 5500) | El portal solo funciona servido por la API: http://127.0.0.1:8000/tablero/ |
 | Mi negocio rechaza un archivo de Excel | Guardarlo como CSV: Archivo › Guardar como › CSV (delimitado por comas). |
 | Los gráficos del portal no aparecen | Sin internet no carga Chart.js (cdnjs). La API sigue funcionando en `/docs`. |
 | Spark tarda mucho en arrancar la primera vez | Es normal (de 30 a 60 s). Los avisos de `winutils.exe` no son errores. |
