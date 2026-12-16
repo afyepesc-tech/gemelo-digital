@@ -157,6 +157,19 @@ def _archivo_ejemplo(desde="2025-10-01", hasta="2026-01-31"):
     return df.assign(fecha=df["fecha"].dt.strftime("%d/%m/%Y")).to_csv(sep=";", index=False).encode()
 
 
+def test_api_tienda_la_esquina_sin_subir_archivos(api):
+    import os
+    from api.config import RAIZ
+    if not os.path.exists(os.path.join(RAIZ, "docs", "ejemplos", "tienda_la_esquina_simulada.csv")):
+        pytest.skip("falta docs/ejemplos/tienda_la_esquina_simulada.csv")
+    assert api["c"].get("/datos/ventas/negocio/ejemplo").status_code == 401
+    r = api["c"].get("/datos/ventas/negocio/ejemplo", headers=api["cab"])
+    assert r.status_code == 200, r.text
+    j = r.json()
+    assert j["simulado"] and j["nombre_negocio"] == "Tienda La Esquina" and j["categorias"] == 10
+    assert j["proyeccion"]["disponible"] and j["proyeccion"]["metodo"] == "BC"
+
+
 def test_api_negocio_exige_token(api):
     r = api["c"].post("/datos/ventas/negocio", files={"archivo": ("v.csv", b"fecha;ventas\n", "text/csv")})
     assert r.status_code == 401

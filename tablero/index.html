@@ -250,10 +250,10 @@
         </ul>
         <label class="archivo">Archivo <input id="n-archivo" type="file" accept=".csv,text/csv,text/plain"></label>
         <div class="acciones">
-          <button id="n-enviar" class="boton" type="submit">Pronosticar</button>
-          <button id="n-ejemplo" class="boton secundario" type="button">Probar con el ejemplo</button>
+          <button id="n-enviar" class="boton" type="submit">Pronosticar mi archivo</button>
+          <button id="n-ejemplo" class="boton secundario" type="button">Volver a la Tienda La Esquina</button>
         </div>
-        <p class="nota">Descargar: <a href="plantilla_ventas.csv" download>plantilla vacía</a> · <a href="ejemplo_tienda_barrio.csv" download>ejemplo de una tienda de barrio</a> (datos <b>simulados</b>). Máximo 5 MB. El archivo se procesa en memoria y no se guarda en el servidor.</p>
+        <p class="nota">Al entrar se muestra la <b>Tienda La Esquina</b>, una tienda de barrio <b>simulada</b> (10 categorías, enero de 2024 a noviembre de 2026), sin subir nada. Para ver su propio negocio, suba su archivo. <a href="plantilla_ventas.csv" download>Plantilla vacía</a>. Máximo 5 MB. El archivo se procesa en memoria y no se guarda en el servidor.</p>
         <p id="n-estado" class="nota" role="status"></p>
         <p id="n-error" class="error" role="alert"></p>
       </form>
@@ -271,6 +271,7 @@
     </section>
 
     <div id="n-resultado" class="oculto">
+      <p id="n-fuente" class="aviso"></p>
       <p id="n-avisos" class="aviso oculto"></p>
       <section class="kpis" aria-label="Resumen del pronóstico">
         <div class="kpi"><span class="kpi-titulo">Pronóstico <span id="n-k-horizonte"></span></span><span id="n-k-total" class="kpi-valor">—</span><span id="n-k-total-pie" class="kpi-pie"></span></div>

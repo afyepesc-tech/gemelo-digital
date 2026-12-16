@@ -13,7 +13,24 @@ function pesos(x, corto = false) {
   return `$ ${Math.round(x).toLocaleString("es-CO")}`;
 }
 
-window.cargarNegocio = async function cargarNegocio() { /* nada que cargar hasta que suban un archivo */ };
+// Al entrar al módulo se muestra la Tienda La Esquina (simulada), sin subir ningún archivo
+window.cargarNegocio = async function cargarNegocio() { await verEjemplo(); };
+
+async function verEjemplo() {
+  $("n-ejemplo").disabled = true; $("n-enviar").disabled = true;
+  estadoNegocio("Cargando la Tienda La Esquina… (la primera vez tarda unos segundos)");
+  try {
+    const d = await api("/datos/ventas/negocio/ejemplo");
+    estadoNegocio("");
+    pintarNegocio(d, "Viendo: Tienda La Esquina, una tienda de barrio simulada (datos inventados para el proyecto). Para ver su negocio, suba su archivo arriba.");
+  } catch (e) {
+    if (e.message !== "401") estadoNegocio("", e.message === "Error 503"
+      ? "Falta el archivo de la Tienda La Esquina (python -m ventas.ejemplo_tienda_esquina)."
+      : `No se pudo cargar la Tienda La Esquina (${e.message}).`);
+  } finally {
+    $("n-ejemplo").disabled = false; $("n-enviar").disabled = false;
+  }
+}
 
 function estadoNegocio(texto, error) {
   $("n-estado").textContent = texto || "";
@@ -37,7 +54,7 @@ async function enviarArchivo(archivo, nombre) {
       return;
     }
     estadoNegocio(`Listo: ${nombre}.`);
-    pintarNegocio(j);
+    pintarNegocio(j, `Viendo: su archivo (${nombre}). Se procesó en memoria y no se guardó en el servidor.`);
   } catch (e) {
     estadoNegocio("", "No hay conexión con la API.");
   } finally {
@@ -53,18 +70,11 @@ $("n-form").addEventListener("submit", (ev) => {
   enviarArchivo(f, f.name);
 });
 
-$("n-ejemplo").addEventListener("click", async () => {
-  try {
-    const r = await fetch("ejemplo_tienda_barrio.csv");
-    if (!r.ok) throw new Error(String(r.status));
-    enviarArchivo(await r.blob(), "ejemplo_tienda_barrio.csv");
-  } catch (e) {
-    estadoNegocio("", "No se encontró el archivo de ejemplo (python -m ventas.ejemplo_negocio).");
-  }
-});
+$("n-ejemplo").addEventListener("click", verEjemplo);
 
-function pintarNegocio(d) {
+function pintarNegocio(d, fuente) {
   $("n-resultado").classList.remove("oculto");
+  $("n-fuente").textContent = fuente || "";
   $("n-avisos").textContent = (d.avisos || []).join(" · ");
   $("n-avisos").classList.toggle("oculto", !(d.avisos || []).length);
 

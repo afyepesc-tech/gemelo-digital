@@ -255,6 +255,25 @@ def crear_app(cfg=None, almacen=None, servicio=None, tablero=None, ventas=None):
     from ventas.negocio import LIMITE_BYTES
     analisis_en_curso = asyncio.Semaphore(2)    # como mucho 2 archivos a la vez (cada uno tarda unos segundos)
 
+    # La "Tienda La Esquina" (simulada) se muestra sin subir nada: se calcula una vez y queda en memoria
+    ejemplo = {"resultado": None, "candado": asyncio.Lock()}
+    RUTA_EJEMPLO = os.path.join(RAIZ, "docs", "ejemplos", "tienda_la_esquina_simulada.csv")
+
+    @app.get("/datos/ventas/negocio/ejemplo", tags=["ventas"])
+    async def ventas_negocio_ejemplo(_=Depends(requiere("analista", "operador", "admin"))):
+        """Pronostico y proyeccion de la Tienda La Esquina (datos simulados), sin subir archivos."""
+        from ventas.negocio import analizar_archivo
+        async with ejemplo["candado"]:
+            if ejemplo["resultado"] is None:
+                if not os.path.exists(RUTA_EJEMPLO):
+                    raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE,
+                                        "Falta el archivo de ejemplo: ejecute python -m ventas.ejemplo_tienda_esquina")
+                with open(RUTA_EJEMPLO, "rb") as fh:
+                    contenido = fh.read()
+                r = await run_in_threadpool(analizar_archivo, contenido)
+                ejemplo["resultado"] = {**r, "nombre_negocio": "Tienda La Esquina", "simulado": True}
+        return ejemplo["resultado"]
+
     @app.post("/datos/ventas/negocio", tags=["ventas"])
     async def ventas_negocio(request: Request, archivo: UploadFile = File(...),
                              _=Depends(requiere("analista", "operador", "admin"))):
