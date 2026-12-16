@@ -59,10 +59,12 @@ class Documento:
 
     # ------------------------------------------------------------------ bloques
     def parrafo(self, texto="", estilo=None, alineacion=None, antes=None, despues=None, tam=None, color=None,
-                negrita=False, mantener=False):
+                negrita=False, mantener=False, salto_antes=False):
         ppr = ""
         if estilo:
             ppr += f'<w:pStyle w:val="{estilo}"/>'
+        if salto_antes:
+            ppr += "<w:pageBreakBefore/>"
         if mantener:
             ppr += "<w:keepNext/>"
         if antes is not None or despues is not None:
@@ -74,9 +76,8 @@ class Documento:
         self.cuerpo.append(f"<w:p><w:pPr>{ppr}</w:pPr>{_runs(texto, base)}</w:p>")
 
     def titulo1(self, texto, salto=True):
-        if salto:
-            self.salto_pagina()
-        self.parrafo(texto, "Ttulo1")
+        # pageBreakBefore en el propio titulo: un parrafo aparte con salto podia dejar una pagina en blanco
+        self.parrafo(texto, "Ttulo1", salto_antes=salto)
 
     def titulo2(self, texto):
         self.parrafo(texto, "Ttulo2")

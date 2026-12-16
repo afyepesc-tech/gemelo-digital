@@ -24,7 +24,7 @@ Después se entra a http://127.0.0.1:8000/tablero/ con el usuario que crea cada 
 ## Documentos
 
 - **Plan y avance por hitos:** [docs/00_plan_proyecto.md](docs/00_plan_proyecto.md). Los documentos de cada hito están en [docs](docs) y las evidencias en [docs/evidencias](docs/evidencias).
-- **Informe final:** [docs/Informe_final_gemelo_digital.pdf](docs/Informe_final_gemelo_digital.pdf). La presentación está en [docs/presentaciones](docs/presentaciones).
+- **Informe final:** [docs/Informe_final_mi_tienda_inteligente.pdf](docs/Informe_final_mi_tienda_inteligente.pdf). La presentación está en [docs/presentaciones](docs/presentaciones).
 - **Fichas de los modelos:** [Monitoreo](docs/ficha_modelo.md) · [Ventas](docs/ficha_modelo_ventas.md).
 - **API, roles y seguridad:** [api/README.md](api/README.md). El registro de modelos está en [modelos/registro/README.md](modelos/registro/README.md).
 - **Ejemplo de tienda de barrio:** [docs/ejemplos/LEEME.md](docs/ejemplos/LEEME.md).

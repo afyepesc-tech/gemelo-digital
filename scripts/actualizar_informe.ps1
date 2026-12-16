@@ -1,6 +1,6 @@
 # Abre el informe en Word, actualiza la tabla de contenido y los numeros de pagina, guarda y exporta a PDF.
 # Uso (desde la raiz del proyecto): powershell -ExecutionPolicy Bypass -File scripts\actualizar_informe.ps1
-$docx = Join-Path (Get-Location) "docs\Informe_final_gemelo_digital.docx"
+$docx = Join-Path (Get-Location) "docs\Informe_final_mi_tienda_inteligente.docx"
 $pdf = [System.IO.Path]::ChangeExtension($docx, ".pdf")
 $word = New-Object -ComObject Word.Application
 $word.Visible = $false
