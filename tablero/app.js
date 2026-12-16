@@ -1,4 +1,4 @@
-/* Tablero del gemelo digital (Hito 7.2). Habla solo con la API de este mismo servidor. */
+/* Portal de Mi Tienda Inteligente (Hito 7.2 y módulo Ventas). Habla solo con la API de este mismo servidor. */
 "use strict";
 
 const $ = (id) => document.getElementById(id);
@@ -81,7 +81,7 @@ async function mostrarModulo() {
   $("titulo-modulo").textContent = m.titulo;
   $("sub-modulo").textContent = m.sub;
   $("pie").textContent = `Proyecto integrador de Minería de datos · Universidad San Mateo · ${m.pie}`;
-  document.title = `${m.titulo} · Gemelo digital`;
+  document.title = `${m.titulo} · Mi Tienda Inteligente`;
   if (!cargados.has(nombre)) { cargados.add(nombre); await m.cargar(); }
 }
 window.addEventListener("hashchange", mostrarModulo);

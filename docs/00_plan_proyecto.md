@@ -1,6 +1,6 @@
 # Plan del proyecto integrador: detección temprana de incidentes con minería de datos
 
-Proyecto: Gemelo digital de una plataforma de pagos para detectar y anticipar incidentes
+Proyecto: Mi Tienda Inteligente: minería de datos para pronóstico y alertas en pequeños negocios
 Integrantes: Andres Felipe Yepes Castillo, Yurley Molina González
 Materia principal: Minería de datos · Apoyo: Modelado y Simulación, SRE + Observabilidad
 

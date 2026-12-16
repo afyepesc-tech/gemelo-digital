@@ -1,6 +1,6 @@
 # Hito 5. Variables temporales, series de tiempo y minería de textos
 
-Proyecto: Detección temprana de incidentes con minería de datos
+Proyecto: Mi Tienda Inteligente: minería de datos para pronóstico y alertas en pequeños negocios · módulo Monitoreo (gemelo digital de una plataforma de pagos)
 Integrantes: Andres Felipe Yepes Castillo, Yurley Molina González
 Código: `modelos/variables_temporales.py`, `simulador/logs.py`
 Notebooks: `analisis/09_anticipacion.ipynb`, `analisis/10_series_tiempo.ipynb`, `analisis/11_logs_nlp.ipynb`

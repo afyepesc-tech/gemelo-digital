@@ -1,6 +1,6 @@
 # Hito 4. Aprendizaje no supervisado: anomalías, PCA, clustering y reglas de asociación
 
-Proyecto: Detección temprana de incidentes con minería de datos
+Proyecto: Mi Tienda Inteligente: minería de datos para pronóstico y alertas en pequeños negocios · módulo Monitoreo (gemelo digital de una plataforma de pagos)
 Integrantes: Andres Felipe Yepes Castillo, Yurley Molina González
 Notebooks: `analisis/06_anomalias.ipynb`, `analisis/07_pca_clustering.ipynb`, `analisis/08_reglas_asociacion.ipynb`
 

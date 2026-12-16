@@ -1,6 +1,6 @@
 # Fase 1. Comprensión del negocio
 
-Proyecto: Detección temprana de incidentes con minería de datos (gemelo digital de una plataforma de pagos)
+Proyecto: Mi Tienda Inteligente: minería de datos para pronóstico y alertas en pequeños negocios · módulo Monitoreo (gemelo digital de una plataforma de pagos)
 Integrantes: Andres Felipe Yepes Castillo, Yurley Molina González
 Metodología: CRISP-DM, fase 1
 

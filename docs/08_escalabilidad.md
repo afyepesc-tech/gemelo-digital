@@ -1,6 +1,6 @@
 # Hito 6. Escalabilidad con PySpark y recomendador de acciones
 
-Proyecto: Detección temprana de incidentes con minería de datos
+Proyecto: Mi Tienda Inteligente: minería de datos para pronóstico y alertas en pequeños negocios · módulo Monitoreo (gemelo digital de una plataforma de pagos)
 Integrantes: Andres Felipe Yepes Castillo, Yurley Molina González
 Código: `scripts/prueba_spark.py`, `modelos/runbook.py`, `modelos/recomendador.py`
 Notebooks: `analisis/12_escalabilidad.ipynb`, `analisis/13_recomendador.ipynb`

@@ -4,7 +4,7 @@ Este archivo resume una conversación larga de trabajo (noviembre de 2026) en la
 
 ## 1. Qué es el proyecto
 
-**Gemelo digital de una plataforma de pagos para detectar y anticipar incidentes con minería de datos.** Es el proyecto integrador de la materia **Minería de datos** (Universidad San Mateo), con apoyo de Modelado y Simulación y de SRE + Observabilidad.
+**Nombre (desde el 15 de diciembre de 2026): "Mi Tienda Inteligente: minería de datos para pronóstico y alertas en pequeños negocios".** El módulo Monitoreo sigue siendo el **gemelo digital de una plataforma de pagos para detectar y anticipar incidentes con minería de datos**, que fue el nombre original. Es el proyecto integrador de la materia **Minería de datos** (Universidad San Mateo), con apoyo de Modelado y Simulación y de SRE + Observabilidad.
 
 - **Equipo:** Andres Felipe Yepes Castillo (dueño del repo, usuario GitHub `afyepesc-tech`, correo afyepesc@sanmateo.edu.co) y Yurley Molina González. Hay invitaciones también a `ymolinag-wq`, `bccubillosa-arch` y `cenevaa-design`.
 - **Repositorio:** https://github.com/afyepesc-tech/gemelo-digital (privado). En local está en `C:\proyectos\gemelo-digital`.

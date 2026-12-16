@@ -1,6 +1,6 @@
 # Hito 7. API segura, tablero, MLOps, ética y gobernanza
 
-Proyecto: Detección temprana de incidentes con minería de datos
+Proyecto: Mi Tienda Inteligente: minería de datos para pronóstico y alertas en pequeños negocios · módulo Monitoreo (gemelo digital de una plataforma de pagos)
 Integrantes: Andres Felipe Yepes Castillo, Yurley Molina González
 Código: `api/`, `tablero/`, `modelos/registro.py`, `modelos/deriva.py`, `modelos/sesgos.py`, `scripts/linea_tiempo_incidente.py`, `tests/`
 Documentos de apoyo: `api/README.md`, `modelos/registro/README.md`, `docs/ficha_modelo.md`, `docs/gobernanza_etica.md`, `docs/pruebas_seguridad.md`, `docs/runbook.md`, `docs/postmortem.md`

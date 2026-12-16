@@ -1,6 +1,6 @@
 # Fase 3. Comprensión de los datos
 
-Proyecto: Detección temprana de incidentes con minería de datos
+Proyecto: Mi Tienda Inteligente: minería de datos para pronóstico y alertas en pequeños negocios · módulo Monitoreo (gemelo digital de una plataforma de pagos)
 Integrantes: Andres Felipe Yepes Castillo, Yurley Molina González
 Metodología: CRISP-DM, fase 2
 Notebooks: `analisis/01_eda_telemetria.ipynb` y `analisis/02_eda_dataset_real.ipynb`

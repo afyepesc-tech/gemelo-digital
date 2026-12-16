@@ -66,8 +66,9 @@ def crear_app(cfg=None, almacen=None, servicio=None, tablero=None, ventas=None):
                                     "Faltan las tablas de ventas: ejecute python -m ventas.etl")
         return estado_tablero["ventas"]
 
-    app = FastAPI(title="Gemelo digital de pagos - API de incidentes", version="1.0.0",
-                  description="Deteccion, anticipacion y recomendacion de acciones para incidentes (Hito 7).")
+    app = FastAPI(title="Mi Tienda Inteligente - API", version="1.0.0",
+                  description="Mineria de datos para pronostico y alertas en pequenos negocios: monitoreo de incidentes "
+                              "(gemelo digital de una plataforma de pagos), ventas de 45 tiendas y Mi negocio.")
     app.add_middleware(CORSMiddleware, allow_origins=list(cfg.origenes_cors), allow_methods=["GET", "POST"],
                        allow_headers=["Authorization", "Content-Type"])
 

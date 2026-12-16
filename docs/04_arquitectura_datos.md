@@ -1,6 +1,6 @@
 # Hito 2. Arquitectura de datos, ELT y datos limpios
 
-Proyecto: Detección temprana de incidentes con minería de datos
+Proyecto: Mi Tienda Inteligente: minería de datos para pronóstico y alertas en pequeños negocios · módulo Monitoreo (gemelo digital de una plataforma de pagos)
 Integrantes: Andres Felipe Yepes Castillo, Yurley Molina González
 Código: `lakehouse/pipeline_elt.py` · Diagrama: `docs/evidencias/H2_01_arquitectura_lakehouse.png`
 

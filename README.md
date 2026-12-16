@@ -1,9 +1,11 @@
-# Gemelo digital: detección temprana de incidentes y pronóstico de ventas con minería de datos
+# Mi Tienda Inteligente
+
+**Minería de datos para pronóstico y alertas en pequeños negocios.**
 
 Proyecto integrador de Minería de datos (apoyo: Modelado y Simulación, SRE + Observabilidad), Universidad San Mateo.
 Integrantes: Andres Felipe Yepes Castillo, Yurley Molina González.
 
-Tiene dos partes que se ven en un mismo portal web:
+El proyecto empezó como un gemelo digital de una plataforma de pagos para detectar incidentes. Después se amplió a ventas, con la meta de que sirva para una tienda pequeña. Tiene dos partes que se ven en un mismo portal web:
 
 - **Monitoreo.** Un simulador (gemelo digital) de una plataforma de pagos genera telemetría con fallas inyectadas. Sobre esos datos se construyen modelos que detectan, anticipan y diagnostican incidentes, y se comparan con la alerta tradicional por umbral fijo.
 - **Ventas.** Con datos reales de 45 tiendas (Kaggle) se pronostica la venta de la semana siguiente (XGBoost y un árbol de decisión), se encuentran semanas anormales y se segmentan tiendas y departamentos. El módulo **Mi negocio** lleva lo mismo a una tienda pequeña: pronóstico de 14 días, calendario colombiano (quincenas, prima, festivos) y proyección a 3 y 6 meses. Trae de ejemplo la **Tienda La Esquina** (simulada), que se ve sin subir archivos.

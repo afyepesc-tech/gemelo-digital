@@ -1,6 +1,6 @@
 # Ficha del modelo: módulo Ventas (pronóstico, semanas anormales, segmentos y Mi negocio)
 
-**Proyecto:** Gemelo digital de una plataforma de pagos · etapa Ventas
+**Proyecto:** Mi Tienda Inteligente: minería de datos para pronóstico y alertas en pequeños negocios · módulo Ventas
 **Materia:** Minería de datos, Universidad San Mateo
 **Integrantes:** Andres Felipe Yepes Castillo, Yurley Molina González
 **Paso:** V5 (gobernanza del módulo Ventas)

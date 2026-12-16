@@ -1,6 +1,6 @@
 # Hito 3. Primer modelo
 
-Proyecto: Detección temprana de incidentes con minería de datos
+Proyecto: Mi Tienda Inteligente: minería de datos para pronóstico y alertas en pequeños negocios · módulo Monitoreo (gemelo digital de una plataforma de pagos)
 Integrantes: Andres Felipe Yepes Castillo, Yurley Molina González
 Notebooks: `analisis/03_modelos_regresion.ipynb`, `analisis/04_modelos_arboles.ipynb`, `analisis/05_evaluacion_prueba.ipynb`
 Código: `modelos/preparacion.py`, `modelos/metricas.py`, `modelos/datos.py`

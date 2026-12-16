@@ -1,6 +1,6 @@
 # Fase 2. Simulador de la plataforma de pagos (gemelo digital)
 
-Proyecto: Detección temprana de incidentes con minería de datos
+Proyecto: Mi Tienda Inteligente: minería de datos para pronóstico y alertas en pequeños negocios · módulo Monitoreo (gemelo digital de una plataforma de pagos)
 Integrantes: Andres Felipe Yepes Castillo, Yurley Molina González
 Materia de apoyo: Modelado y Simulación
 

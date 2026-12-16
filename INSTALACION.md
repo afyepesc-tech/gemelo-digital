@@ -1,6 +1,6 @@
 # Guía para levantar el proyecto en otro computador
 
-Proyecto: Gemelo digital de una plataforma de pagos para detectar y anticipar incidentes, con un módulo de Ventas para pequeños negocios
+Proyecto: Mi Tienda Inteligente: minería de datos para pronóstico y alertas en pequeños negocios
 Repositorio: https://github.com/afyepesc-tech/gemelo-digital
 
 Esta guía es para Windows 10/11 con PowerShell. Los comandos se ejecutan en orden. Al final queda funcionando el **portal** (http://127.0.0.1:8000/tablero/) con sus tres módulos:

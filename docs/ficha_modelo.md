@@ -1,6 +1,6 @@
 # Ficha del modelo: detección y anticipación de incidentes en la plataforma de pagos
 
-**Proyecto:** Gemelo digital de una plataforma de pagos para detectar y anticipar incidentes con minería de datos
+**Proyecto:** Mi Tienda Inteligente: minería de datos para pronóstico y alertas en pequeños negocios · módulo Monitoreo (gemelo digital de una plataforma de pagos)
 **Materia:** Minería de datos, Universidad San Mateo
 **Integrantes:** Andres Felipe Yepes Castillo, Yurley Molina González
 **Hito:** 7.4 (ficha del modelo, ética y gobernanza)
