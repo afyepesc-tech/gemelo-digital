@@ -94,9 +94,15 @@ def introduccion(d):
         "**pequeño negocio** que quiere saber cuánto va a vender. Por eso el proyecto se amplió con un módulo de **Ventas** sobre "
         "datos reales de 45 tiendas, donde usamos **aprendizaje supervisado** (XGBoost y un árbol de decisión), y con un módulo "
         "**Mi negocio**, donde cualquier tienda puede ver su pronóstico y su proyección. De ahí el nombre: Mi Tienda Inteligente.")
+    d.p("El centro del trabajo es la **minería de datos**. Seguimos la metodología CRISP-DM y aplicamos las tareas que vimos en "
+        "la materia sobre los mismos datos: **clasificación** (¿este minuto es un incidente?), **regresión** (¿cuánto se va a "
+        "vender?), **detección de anomalías**, **agrupamiento**, **reglas de asociación**, **series de tiempo** y **minería de "
+        "textos** sobre los logs. La simulación, la API y el portal son el apoyo: sirven para tener datos con etiquetas "
+        "confiables y para que los modelos se puedan usar.")
     d.p("Cada paso tuvo su documento, sus evidencias y su commit en el repositorio. Este informe los reúne: primero el problema y "
         "la metodología, luego los datos y los resultados del Monitoreo, después el módulo de Ventas, el despliegue y, al final, "
-        "la discusión de lo que funcionó, lo que no y las limitaciones.")
+        "la discusión de lo que funcionó y lo que no. El código completo está en el repositorio del proyecto: "
+        "https://github.com/afyepesc-tech/gemelo-digital.")
 
 
 def problema(d):
@@ -174,7 +180,7 @@ def marco(d):
              ["Pequeños negocios", "Selección de método por validación, calendario colombiano, regresión ridge sobre log(venta)",
               "Pronóstico de 14 días y proyección a 3 y 6 meses"]],
             anchos=[2, 5, 3.4], titulo="Técnicas de minería de datos aplicadas en el proyecto.")
-    d.titulo2("3.4 Aprendizaje supervisado y árbol de decisión")
+    d.titulo2("3.4 Aprendizaje supervisado y no supervisado")
     d.p("En el **aprendizaje supervisado** el modelo aprende de ejemplos en los que ya se conoce la respuesta. En el Monitoreo la "
         "respuesta es si cada minuto estaba en incidente (lo sabemos porque nosotros inyectamos las fallas); en Ventas es la venta "
         "real de cada semana, que viene en los datos históricos. Con esos ejemplos el modelo aprende la relación entre las "
@@ -185,11 +191,38 @@ def marco(d):
         "solo árbol se sobreajusta con facilidad y es inestable. **Random Forest** promedia muchos árboles hechos con muestras "
         "distintas, y **XGBoost** construye cientos de árboles pequeños en los que cada uno corrige el error de los anteriores "
         "(Chen y Guestrin, 2016). Por eso en el proyecto usamos el árbol para entender y comparar, y XGBoost para pronosticar.")
+    d.p("En el **aprendizaje no supervisado** no hay respuesta conocida: el modelo busca estructura en los datos por sí solo. "
+        "Lo usamos para tres cosas. La primera es la **detección de anomalías**: Isolation Forest y LOF aprenden cómo es el "
+        "tráfico normal y marcan lo que se aleja de él, sin haber visto nunca una falla; LOF compara la densidad de cada punto "
+        "con la de sus vecinos (Breunig et al., 2000). Esa es la prueba de H2, porque en la realidad casi nunca hay fallas "
+        "etiquetadas. La segunda es el **agrupamiento**: PCA resume las variables en pocos ejes y K-means y el método jerárquico "
+        "forman grupos de incidentes parecidos; la silueta indica cuántos grupos tiene sentido formar (Rousseeuw, 1987). Si los "
+        "grupos coinciden con la causa de la falla sin que el modelo la conozca, se confirma H3. La tercera son las **reglas de "
+        "asociación** (Apriori), que encuentran síntomas que suelen aparecer juntos.")
+    d.p("En Ventas también aparecen las dos familias: el pronóstico es supervisado, y las semanas anormales y los segmentos de "
+        "tiendas son no supervisados.")
     d.titulo2("3.5 Metodologías CRISP-DM y TDSP")
     d.p("CRISP-DM (Chapman et al., 2000) organiza un proyecto de minería de datos en seis fases: comprensión del negocio, "
         "comprensión de los datos, preparación, modelado, evaluación y despliegue. El TDSP de Microsoft agrega prácticas para "
         "trabajar en equipo y desplegar: estructura estándar del repositorio, control de versiones, roles y aceptación del "
         "modelo. Usamos CRISP-DM como metodología principal y tomamos del TDSP lo que le faltaba.")
+    d.p("La tabla muestra cómo aplicamos cada fase de CRISP-DM en el proyecto y en qué parte de este informe está:")
+    d.tabla(["Fase de CRISP-DM", "Qué hicimos en el proyecto", "Dónde está"],
+            [["1. Comprensión del negocio", "Pregunta, hipótesis, SLI/SLO y criterio de éxito frente al umbral fijo; en Ventas, "
+              "qué necesita saber un tendero", "Capítulo 2"],
+             ["2. Comprensión de los datos", "Simulador, NAB real y ventas de 45 tiendas; análisis exploratorio, desbalance, "
+              "firmas de falla y estacionalidad", "Capítulos 5 y 7.1"],
+             ["3. Preparación de los datos", "Lakehouse bronce, plata y oro; limpieza de duplicados y vacíos; 47 variables "
+              "temporales; partición por escenarios", "Capítulos 4.3 y 5.3"],
+             ["4. Modelado", "Clasificación, regresión, anomalías, agrupamiento, asociación, series de tiempo y textos",
+              "Capítulos 6 y 7"],
+             ["5. Evaluación", "Métricas por evento (fallas detectadas, MTTD, falsas alarmas) y WMAE en cortes que el modelo no vio",
+              "Capítulos 4.4, 6, 7 y 9"],
+             ["6. Despliegue", "API segura, portal, registro de modelos, deriva y sesgos", "Capítulo 8"]],
+            anchos=[2.6, 5.6, 2.2], titulo="Fases de CRISP-DM en el proyecto.")
+    d.p("El trabajo no fue lineal: al evaluar volvimos varias veces a fases anteriores. Por ejemplo, al ver que XGBoost perdía en "
+        "Navidad regresamos a la preparación para probar variables nuevas, y el árbol de decisión de Ventas se agregó después, "
+        "como otra vuelta del ciclo de modelado y evaluación.")
 
 
 def metodologia(d):
@@ -259,8 +292,8 @@ def datos(d):
         "los minutos, y solo el 0,84 % de los minutos está en los 5 minutos previos a uno. La validación del simulador mostró "
         "una disponibilidad de 99,84 % en los escenarios sin fallas y una demanda 1,76 veces mayor en quincena.")
     d.figura(ev("F2_05_firmas_fallas.png"),
-             "Figura F2.5 – Firma de cada tipo de falla en la latencia p95, la tasa de error, el uso del pool de la base de datos "
-             "y la cola de la API, en los minutos con incidente activo (Hito 1).", 15.5)
+             "Figura F2.5 – Comparativa de métricas de latencia, tasa de error, uso del pool de base de datos y longitud de cola "
+             "de la API en distintos escenarios de operación (diagrama de cajas) (Hito 1).", 15.5)
     d.p("La figura muestra que cada falla deja una firma distinta. Los errores del banco casi no mueven la latencia, y la "
         "saturación se nota sobre todo en el pool de conexiones. Esta segunda observación es la que explica, más adelante, por qué "
         "el umbral fijo pierde la mitad de las saturaciones.")
@@ -422,8 +455,9 @@ def resultados(d):
 def ventas(d):
     d.titulo1("7. Módulo Ventas: minería de datos para el pequeño negocio")
     d.p("El Monitoreo usa datos simulados. Para Ventas quisimos datos reales y un problema que cualquier negocio entiende: "
-        "**¿cuánto voy a vender?** Aquí todo es aprendizaje supervisado sobre datos que ya existen: la respuesta (la venta real "
-        "de cada semana) viene en la historia, y los modelos aprenden de ella.")
+        "**¿cuánto voy a vender?** El pronóstico es aprendizaje supervisado sobre datos que ya existen: la respuesta (la venta "
+        "real de cada semana) viene en la historia, y los modelos aprenden de ella. Las semanas anormales y los segmentos son "
+        "minería no supervisada sobre los mismos datos.")
 
     d.titulo2("7.1 Datos")
     d.p("Usamos el dataset “Retail Data Analytics” de Kaggle, en la versión del repositorio del curso: la venta semanal de 45 "
@@ -609,26 +643,16 @@ def discusion(d):
              "**Las fallas abruptas** (sin precursor) no se pudieron anticipar con ningún método.",
              "**El recomendador sin logs** confundió 4 de las 13 fallas nuevas con latencia.",
              "**Las reglas de asociación solas** aciertan poco como recomendador (cerca del 50 %); sirven más para explicar."])
-    d.titulo2("9.4 Errores encontrados durante el proyecto")
-    d.p("Durante el hito 7 los controles que construimos encontraron cuatro errores reales, que se corrigieron y documentaron. "
-        "El artefacto del modelo de anticipación contenía en realidad el modelo de detección (una variable reutilizada en un "
-        "notebook). LOF se usaba en la API con una regla de 1 minuto cuando se había validado con 2, y daba 8,95 falsas alarmas "
-        "por día en lugar de 0,29. Los otros dos fueron los fallos de seguridad mencionados. En los dos primeros casos el modelo "
-        "estaba bien: lo que falló fue lo que lo rodea. Recalcular las métricas desde el archivo y mirar los resultados por "
-        "subgrupos fue lo que permitió encontrarlos.")
-    d.titulo2("9.5 Limitaciones")
-    d.lista(["**Los datos del Monitoreo son simulados.** Las fallas del simulador tienen firmas bastante limpias; en una plataforma real habría "
-             "fallas mezcladas, telemetría incompleta y cambios de versión. Los resultados de 100 % deben leerse con eso en mente.",
-             "**La validación con datos reales del Monitoreo** solo se hizo para el detector de anomalías (NAB). Los modelos supervisados de Ventas sí usan datos reales, pero de tiendas grandes de EE. UU. en dólares (2010-2012), no de tiendas de barrio colombianas.",
-             "**Las tiendas de barrio del proyecto son simuladas** (la Tienda La Esquina y el ejemplo pequeño): muestran que el sistema recupera efectos conocidos, no que funcione con una tienda real.",
-             "**Muestras pequeñas en algunos análisis:** 21 escenarios de prueba y solo 5 días de quincena. Por eso reportamos intervalos de confianza.",
-             "**El runbook** es una propuesta nuestra a partir del simulador, no viene de un equipo real de operaciones.",
-             "**El despliegue es local:** la API corre sin HTTPS en un solo equipo, y quedan riesgos de seguridad sin resolver, como el relleno de credenciales entre cuentas."])
+    d.p("Además, los resultados del Monitoreo se deben leer sabiendo que vienen de datos simulados, igual que la Tienda La "
+        "Esquina; los datos de Ventas sí son reales, pero de tiendas grandes de EE. UU.")
 
 
 def conclusiones(d):
     d.titulo1("10. Conclusiones")
-    d.lista(["Un gemelo digital permitió estudiar la detección de incidentes con etiquetas exactas, algo imposible con los datos "
+    d.lista(["La minería de datos le ganó a las reglas simples en los dos módulos: en el Monitoreo, a la alerta por umbral fijo, "
+             "y en Ventas, a repetir la semana o el año anterior. Cada tarea aportó algo distinto: la clasificación detecta, lo "
+             "no supervisado encuentra lo que nunca se vio, el agrupamiento explica la causa y la regresión pronostica.",
+             "Un gemelo digital permitió estudiar la detección de incidentes con etiquetas exactas, algo imposible con los datos "
              "de una plataforma real, y producir un dataset reproducible de 172.800 minutos y 289 fallas.",
              "La alerta por umbral fijo tiene dos debilidades medibles: no ve las fallas “silenciosas” (detecta el 53 % de las "
              "saturaciones) y se confunde con la demanda de quincena (5,4 falsas alarmas por día).",
@@ -711,7 +735,7 @@ def anexos(d):
     ]
     d.tabla(["Evidencias", "Contenido"], filas, anchos=[1.8, 8.6], titulo="Inventario de evidencias por hito.")
     d.titulo2("Anexo B. Cómo reproducir el proyecto")
-    d.p("El repositorio (privado) está en GitHub: `github.com/afyepesc-tech/gemelo-digital`. El archivo `INSTALACION.md` "
+    d.p("El repositorio (privado) está en GitHub: https://github.com/afyepesc-tech/gemelo-digital. El archivo `INSTALACION.md` "
         "explica cómo levantar todo en un equipo nuevo. El camino corto es un solo comando:")
     d.lista(["`powershell -ExecutionPolicy Bypass -File scripts\\primer_inicio.ps1 -Reconstruir -Abrir`: crea el entorno de "
              "Python y la clave de la API, enciende MongoDB, reconstruye datos y modelos (notebooks 03 a 16) y abre el portal.",

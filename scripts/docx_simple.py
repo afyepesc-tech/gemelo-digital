@@ -76,7 +76,12 @@ class Documento:
         self.cuerpo.append(f"<w:p><w:pPr>{ppr}</w:pPr>{_runs(texto, base)}</w:p>")
 
     def titulo1(self, texto, salto=True):
-        # pageBreakBefore en el propio titulo: un parrafo aparte con salto podia dejar una pagina en blanco
+        # pageBreakBefore en el propio titulo: un parrafo aparte con salto podia dejar una pagina en blanco.
+        # Por lo mismo se quita el parrafo vacio que cierra una lista o una tabla justo antes del capitulo.
+        vacios = ('<w:p><w:pPr><w:spacing w:after="0"/></w:pPr></w:p>', '<w:p><w:pPr><w:spacing w:after="60"/></w:pPr></w:p>')
+        if salto:
+            while self.cuerpo and self.cuerpo[-1] in vacios:
+                self.cuerpo.pop()
         self.parrafo(texto, "Ttulo1", salto_antes=salto)
 
     def titulo2(self, texto):
@@ -119,18 +124,22 @@ class Documento:
         xml += [f'<w:gridCol w:w="{w}"/>' for w in dxa]
         xml.append("</w:tblGrid>")
 
-        def celda(texto, w, cabecera):
+        # Las tablas cortas no se parten entre paginas: cada fila "se mantiene con la siguiente" (keepNext)
+        juntar = len(filas) <= 14
+
+        def celda(texto, w, cabecera, unir=False):
             sombra = '<w:shd w:val="clear" w:color="auto" w:fill="DCE3EE"/>' if cabecera else ""
             base = f'<w:sz w:val="{tam}"/><w:szCs w:val="{tam}"/>' + ("<w:b/>" if cabecera else "")
-            parrafos = "".join(f'<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr>'
+            parrafos = "".join(f'<w:p><w:pPr>{"<w:keepNext/>" if unir else ""}<w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr>'
                                f"{_runs(linea, base)}</w:p>" for linea in str(texto).split("\n"))
             return f'<w:tc><w:tcPr><w:tcW w:w="{w}" w:type="dxa"/>{sombra}</w:tcPr>{parrafos}</w:tc>'
 
         xml.append('<w:tr><w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>' +
-                   "".join(celda(h, w, True) for h, w in zip(encabezados, dxa)) + "</w:tr>")
-        for fila in filas:
+                   "".join(celda(h, w, True, True) for h, w in zip(encabezados, dxa)) + "</w:tr>")
+        for k, fila in enumerate(filas):
+            unir = juntar and k < len(filas) - 1
             xml.append('<w:tr><w:trPr><w:cantSplit/></w:trPr>' +
-                       "".join(celda(c, w, False) for c, w in zip(fila, dxa)) + "</w:tr>")
+                       "".join(celda(c, w, False, unir) for c, w in zip(fila, dxa)) + "</w:tr>")
         xml.append("</w:tbl>")
         self.cuerpo.append("".join(xml))
         if nota:

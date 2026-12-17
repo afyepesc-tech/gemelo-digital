@@ -1,6 +1,6 @@
 # Guion de la demostración en vivo (Hito 8.2)
 
-La demostración dura entre 5 y 6 minutos y va en la diapositiva 19 de `docs/presentaciones/Final_mi_tienda_inteligente.pptx`. La idea es mostrar con el sistema funcionando lo mismo que se contó en el postmortem INC-2026-001: el aviso llega antes de que empiece el incidente, el umbral fijo nunca alerta y el recomendador sugiere la acción correcta.
+La demostración dura entre 5 y 6 minutos y va en la diapositiva 20 de `docs/presentaciones/Final_mi_tienda_inteligente.pptx`. La idea es mostrar con el sistema funcionando lo mismo que se contó en el postmortem INC-2026-001: el aviso llega antes de que empiece el incidente, el umbral fijo nunca alerta y el recomendador sugiere la acción correcta.
 
 ## Antes de la sustentación (el mismo día)
 
